@@ -2405,6 +2405,24 @@ main.fine { padding-top: calc(env(safe-area-inset-top, 0px) + 48px); display: fl
   .tr-det h3 { margin-top: 22px; }
   .tr-det .es-kv > div { align-items: center; }
 }
+/* v31: ricette della community */
+.comm-barra { display: flex; gap: 8px; margin: 8px 0 14px; }
+.comm-barra input { flex: 1; min-width: 0; height: 48px; border-radius: 999px; padding: 0 18px; }
+.comm-barra button { width: auto; height: 48px; min-height: 0; padding: 0 18px; white-space: nowrap; margin: 0; }
+.comm-lista { display: flex; flex-direction: column; gap: 14px; }
+.comm-r { padding: 0; overflow: hidden; }
+.comm-r img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.comm-r.nascosta { opacity: .55; }
+.comm-c { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.comm-c h2 { margin: 0; font-size: 19px; }
+.comm-c ul { margin: 4px 0; padding-left: 18px; font-size: 14px; }
+.comm-proc { white-space: pre-wrap; font-size: 14px; line-height: 1.45; }
+.comm-az { display: flex; gap: 8px; flex-wrap: wrap; }
+.comm-az button { width: auto; padding: 0 14px; min-height: 40px; }
+.comm-form { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.comm-form textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.comm-num { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.comm-ant { width: 100%; max-height: 240px; object-fit: cover; border-radius: 14px; }
 /* v31: messaggi trainer ↔ cliente */
 .tr-msg { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; padding: 4px 0; }
 .tr-m { align-self: flex-start; max-width: 85%; background: var(--surface); border-radius: 16px 16px 16px 4px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
@@ -32566,6 +32584,126 @@ function collegaFine() {
 }
 
 
+/* ===== community.js ===== */
+/* ============================================================
+   RICETTE DELLA COMMUNITY (v31, Luigi 28/11)
+   Gli utenti con l'account pubblicano le loro ricette (titolo, foto, descrizione, ingredienti, procedimento) e vedono
+   quelle degli altri. Visibili subito; chi le trova sbagliate le segnala e con 3 segnalazioni si nascondono da sole
+   (decisione del grill-me). Le regole stanno nel database: sito/supabase/migrations/20261129120000_ricette_community.sql.
+   Per chi ha intestino delicato o reflusso ogni ricetta ha il suo semaforo, calcolato sul telefono dagli ingredienti.
+   ============================================================ */
+var COMM = { lista: null, cerca: '', foto: {}, nuova: false, msg: '' };
+
+function caricaCommunity() {
+  COMM.lista = null; COMM.caricando = true;
+  rpc('ricette_community', { p_cerca: COMM.cerca, p_salta: 0 }).then(function (j) { COMM.caricando = false; COMM.quando = Date.now(); COMM.msg = ''; COMM.lista = j || []; render(); },
+    function (e) { COMM.caricando = false; COMM.quando = Date.now(); COMM.lista = []; COMM.msg = e.message; render(); });
+}
+/* la ricetta della community nella forma delle ricette dell'app: così il semaforo è lo stesso */
+function comeRicetta(r) { return { nome: r.titolo, ing: (r.ingredienti || []).map(function (x) { return [String(x[0] || ''), String(x[1] || '')]; }) }; }
+
+function vCommunity() {
+  var h = testata('Ricette della community', 'Le ricette di chi usa l’app', 'nutrizione') + '<main class="comm">';
+  h += '<button class="torna" data-nsez="pasti">‹ Torna alla giornata</button>';
+  if (typeof SESSIONE === 'undefined' || !SESSIONE) return h + '<p class="dim">Serve l’account per vedere e pubblicare le ricette degli altri (Impostazioni › Account).</p></main>';
+  if (COMM.nuova) return h + formRicettaCommunity() + '</main>';
+  h += '<div class="comm-barra"><input type="search" id="comm-cerca" placeholder="Cerca: torta proteica, pancake, avena…" value="' + esc(COMM.cerca) + '">' +
+    '<button class="primary" id="comm-nuova">+ La tua ricetta</button></div>';
+  /* dopo un minuto (o dopo un errore, con «Riprova») l'elenco si rilegge: le ricette degli altri cambiano */
+  if (COMM.lista !== null && !COMM.caricando && Date.now() - (COMM.quando || 0) > 60000) caricaCommunity();
+  if (COMM.msg) h += '<p class="dim">' + esc(COMM.msg) + ' <button class="ghost" id="comm-riprova">Riprova</button></p>';
+  if (COMM.lista === null) { if (!COMM.caricando) caricaCommunity(); return h + '<p class="dim">Carico le ricette…</p></main>'; }
+  if (!COMM.lista.length) return h + '<p class="dim">' + (COMM.cerca ? 'Nessuna ricetta con queste parole.' : 'Ancora nessuna ricetta: pubblica la prima.') + '</p></main>';
+  var sem = typeof semaforoAttivo === 'function' && semaforoAttivo();
+  h += '<div class="comm-lista">' + COMM.lista.map(function (r) {
+    var f = COMM.foto[r.id];
+    if (r.ha_foto && f === undefined) { COMM.foto[r.id] = null; rpc('foto_ricetta', { p_id: r.id }).then(function (x) { COMM.foto[r.id] = x || ''; if (S.ctx.nsez === 'community') render(); }, function () {}); }
+    var liv = sem ? semRicetta(comeRicetta(r)) : null;
+    return '<article class="card comm-r' + (r.nascosta ? ' nascosta' : '') + '">' +
+      (f ? '<img src="' + esc(f) + '" alt="" loading="lazy">' : '') +
+      '<div class="comm-c"><h2>' + esc(r.titolo) + '</h2><span class="dim">di ' + esc(r.autore) + ' · ' + dataIt(String(r.creata_il).slice(0, 10)) +
+      (r.kcal ? ' · ' + r.kcal + ' kcal' : '') + (r.prot ? ' · ' + r.prot + ' g prot.' : '') + (r.nascosta ? ' · nascosta' : '') + '</span>' +
+      (liv ? pastigliaSem(liv) : '') +
+      (r.descrizione ? '<p>' + esc(r.descrizione) + '</p>' : '') +
+      ((r.ingredienti || []).length ? '<ul>' + r.ingredienti.map(function (x) { return '<li>' + esc(x[0]) + (x[1] ? ' <span class="dim">' + esc(x[1]) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
+      (r.procedimento ? '<p class="comm-proc">' + esc(r.procedimento) + '</p>' : '') +
+      '<div class="comm-az">' + (r.mia || (typeof sonoAdmin === 'function' && sonoAdmin()) ? '<button class="ghost danger" data-comm-via="' + r.id + '">Elimina</button>' : '') +
+      (!r.mia ? '<button class="ghost" data-comm-segnala="' + r.id + '">Segnala</button>' : '') +
+      (r.nascosta && typeof sonoAdmin === 'function' && sonoAdmin() ? '<button class="ghost" data-comm-rimetti="' + r.id + '">Rimetti visibile</button>' : '') + '</div></div></article>';
+  }).join('') + '</div>';
+  h += '<p class="dim">Le ricette le scrivono gli utenti: kcal e proteine sono le loro. Se una è sbagliata o non adatta, segnalala.</p>';
+  return h + '</main>';
+}
+
+function formRicettaCommunity() {
+  return '<div class="card comm-form"><h2>La tua ricetta</h2>' +
+    '<label class="field"><span>Titolo</span><input id="cf-titolo" maxlength="80" placeholder="Torta proteica al cacao"></label>' +
+    '<label class="field"><span>Foto (facoltativa)</span><input type="file" id="cf-foto" accept="image/*"></label><div id="cf-anteprima"></div>' +
+    '<label class="field"><span>Descrizione</span><textarea id="cf-desc" maxlength="1000" rows="2" placeholder="Soffice, si conserva 3 giorni in frigo"></textarea></label>' +
+    '<label class="field"><span>Ingredienti, uno per riga</span><textarea id="cf-ing" rows="5" placeholder="albumi 200 g&#10;farina d’avena 60 g&#10;cacao amaro 15 g"></textarea></label>' +
+    '<label class="field"><span>Procedimento</span><textarea id="cf-proc" maxlength="4000" rows="4"></textarea></label>' +
+    '<div class="comm-num"><label class="field"><span>kcal a porzione</span><input id="cf-kcal" inputmode="numeric"></label>' +
+    '<label class="field"><span>Proteine (g)</span><input id="cf-prot" inputmode="numeric"></label></div>' +
+    '<p class="dim">La vedono tutti quelli con l’account, con il tuo username. Non scrivere dati personali.</p>' +
+    '<div id="cf-err" class="note" role="status"></div>' +
+    '<button class="primary" id="cf-pubblica">Pubblica</button><button class="ghost" id="cf-annulla">Annulla</button></div>';
+}
+
+/* «albumi 200 g» → ["albumi", "200 g"] */
+function rigaIngrediente(t) {
+  var m = /^(.*?)[\s:,-]+(\d[\d.,]*\s*(?:g|kg|ml|l|cucchiai?n?[oi]?|pz|uova?)?\b.*)$/i.exec(t.trim());
+  return m ? [m[1].trim().slice(0, 80), m[2].trim().slice(0, 40)] : [t.trim().slice(0, 80), ''];
+}
+
+function collegaCommunity() {
+  if (S.ctx.nsez !== 'community') return;
+  var c = document.getElementById('comm-cerca');
+  if (c) c.onkeydown = function (e) { if (e.key === 'Enter') { COMM.cerca = c.value.trim().slice(0, 40); caricaCommunity(); render(); } };
+  var rp = document.getElementById('comm-riprova');
+  if (rp) rp.onclick = function () { caricaCommunity(); render(); };
+  var n = document.getElementById('comm-nuova');
+  if (n) n.onclick = function () { COMM.nuova = true; COMM.fotoNuova = ''; render(); window.scrollTo(0, 0); };
+  var an = document.getElementById('cf-annulla');
+  if (an) an.onclick = function () { COMM.nuova = false; render(); };
+  var fo = document.getElementById('cf-foto');
+  if (fo) fo.onchange = function () {
+    var file = fo.files && fo.files[0]; if (!file) return;
+    /* compressa sul telefono: il database accetta al massimo ~110 kB */
+    riduciFoto(file, 640).then(function (u) { return u.length < 140000 ? u : riduciFoto(file, 420); }).then(function (u) {
+      if (u.length >= 140000) throw new Error('foto troppo grande anche ridotta');
+      COMM.fotoNuova = u; document.getElementById('cf-anteprima').innerHTML = '<img class="comm-ant" src="' + u + '" alt="Anteprima della foto">';
+    }).catch(function (e) { document.getElementById('cf-err').textContent = e.message; });
+  };
+  var p = document.getElementById('cf-pubblica');
+  if (p) p.onclick = function () {
+    var v = function (id) { return document.getElementById(id).value.trim(); }, err = document.getElementById('cf-err');
+    var ing = v('cf-ing').split(/\r?\n/).map(function (r) { return r.trim(); }).filter(Boolean).slice(0, 40).map(rigaIngrediente);
+    var num = function (id, max) { var x = parseInt(v(id), 10); return x >= 0 && x <= max ? x : null; };
+    if (v('cf-titolo').length < 3) { err.textContent = 'Scrivi un titolo di almeno 3 lettere.'; return; }
+    p.disabled = true; err.textContent = 'Pubblico…';
+    rpc('pubblica_ricetta', { p_titolo: v('cf-titolo').slice(0, 80), p_descrizione: v('cf-desc').slice(0, 1000), p_ingredienti: ing,
+      p_procedimento: v('cf-proc').slice(0, 4000), p_foto: (COMM.fotoNuova && COMM.fotoNuova.replace('data:image/jpg', 'data:image/jpeg')) || null,
+      p_kcal: num('cf-kcal', 3000), p_prot: num('cf-prot', 300) })
+      .then(function () { COMM.nuova = false; COMM.cerca = ''; toast('Ricetta pubblicata'); caricaCommunity(); render(); },
+        function (e) { p.disabled = false; err.textContent = e.message; });
+  };
+  document.querySelectorAll('[data-comm-via]').forEach(function (b) {
+    b.onclick = function () {
+      if (b.dataset.sicuro !== '1') { b.dataset.sicuro = '1'; b.textContent = 'Tocca di nuovo per eliminare'; return; }
+      rpc('elimina_ricetta', { p_id: +b.dataset.commVia }).then(function () { toast('Ricetta eliminata'); caricaCommunity(); render(); }, function (e) { toast(e.message); });
+    };
+  });
+  document.querySelectorAll('[data-comm-segnala]').forEach(function (b) {
+    b.onclick = function () {
+      rpc('segnala_ricetta', { p_id: +b.dataset.commSegnala, p_motivo: 'segnalata dall’app' }).then(function () { b.disabled = true; b.textContent = 'Segnalata, grazie'; }, function (e) { toast(e.message); });
+    };
+  });
+  document.querySelectorAll('[data-comm-rimetti]').forEach(function (b) {
+    b.onclick = function () { rpc('nascondi_ricetta', { p_id: +b.dataset.commRimetti, p_nascosta: false }).then(function () { caricaCommunity(); render(); }, function (e) { toast(e.message); }); };
+  });
+}
+
+
 /* ===== dieta.js ===== */
 /* ============================================================
    DIETA DEL PROFESSIONISTA E CATALOGHI (v29, canvas WLhTb6: «Preferiti», «Carica dieta»)
@@ -37142,7 +37280,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmx120c1o';
+var BUILD = 'vmx129hck';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -40589,6 +40727,7 @@ function vNutrizione() {
   /* v24: i numeri e le regole sono una vista a parte */
   if (f && sez === 'numeri') return vNumeri(f);
   if (f && sez === 'menu' && !suMisura()) return vMenu(f);   /* v26 */
+  if (sez === 'community') return vCommunity();   /* v31 */
 
   /* v29 (canvas): i pulsanti tondi della Nutrizione; dal 23/11 il Gym Assistant solo dal pulsante in basso, come nelle altre schede */
   var h = sez === 'ricette' ? testata('Ricette e alimenti', 'Già tolte quelle che non vanno con le tue risposte', 'nutrizione') : testata('Nutrizione', sottotitoloNutrizione()).replace('</header>',
@@ -40611,6 +40750,7 @@ function vNutrizione() {
     h += giornataPasti(f);
     h += '<button class="ghost gp-ricette" data-nsez="ricette">Ricette e alimenti</button>';
     if (!suMisura()) h += '<button class="ghost" data-nsez="menu">Il tuo menù della settimana</button>';
+    h += '<button class="ghost" data-nsez="community">Ricette della community</button>';
     h += '<button class="ghost" data-nsez="numeri">Vedi i tuoi numeri e le regole</button>';
     return h + '</main>';
   }
@@ -41318,6 +41458,7 @@ function collegaNutrizione() {
     b.onclick = function () { S.ctx.nsez = b.dataset.nsez; render(); window.scrollTo(0, 0); };
   });
   if (typeof collegaMenu === 'function') collegaMenu();   /* v26: «cambia» e «un'altra settimana» */
+  if (typeof collegaCommunity === 'function') collegaCommunity();   /* v31 */
 
   /* ricerca: si ridisegna dopo una breve pausa, poi si rimette il cursore
      dov'era, altrimenti scrivere diventa impossibile */
