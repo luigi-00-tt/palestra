@@ -1480,6 +1480,7 @@ button { font-family: inherit; }
 .m-piatto { cursor: pointer; min-width: 0; }
 .m-piatto b { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; }
 .m-piatto span { display: block; font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.m-piatto .m-perche { color: var(--accent); font-size: 11.5px; }
 .m-cambia { font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--text-dim); }
 .m-nota { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; }
 .menu > p.dim { font-size: 13px; line-height: 1.5; }
@@ -32595,6 +32596,13 @@ function collegaRicettaCataloghi() {
       toast('Salvata in «' + c.nome + '»'); render();
     };
   });
+  document.querySelectorAll('[data-menu-scegli]').forEach(function (b) {
+    b.onclick = function () {
+      statoMenu().cambi[S.ctx.slot] = 's:' + b.dataset.menuScegli;
+      save(); toast('Cambiato nel menù');
+      vai('ricetta', { ricetta: b.dataset.ricNuova, slot: S.ctx.slot });
+    };
+  });
   var mg = document.getElementById('ric-mangio');
   if (mg) mg.onclick = function () {
     var d = S.diario[oggi()] || (S.diario[oggi()] = {});
@@ -35148,6 +35156,58 @@ function menuScatenantiReflusso(v) {
 }
 function menuChiave(v) { return v.s || v.nome; }
 
+/* v31 (28/11, Luigi: «acciughe fritte, ricotta fritta, anguilla e prosciutto cotto dappertutto»): la qualità del piatto.
+   fritto: al massimo uno a settimana, nessuno col reflusso [K34, C19]; salumi al massimo due volte [K36]; lo stesso
+   ingrediente principale al massimo due volte; verdura, legumi, pesce, cereali integrali, olio d'oliva e frutta secca
+   fanno passare avanti il piatto [K35]; un piatto con più del 45% delle kcal dai grassi va un po' indietro. */
+var MENU_PRINCIPALI_ING = [
+  ['salumi', /prosciutto|speck|bresaola|salame|mortadella|pancetta|w[uü]rstel|salsiccia|guanciale|coppa\b|lardo/],
+  ['tonno', /tonno/], ['salmone', /salmone/], ['acciughe e sarde', /acciug|alic[ie]|sardin|sarde\b/],
+  ['pesce bianco', /merluzz|nasello|\borat[ae]\b|branzino|spigola|platessa|sogliola|baccal|stoccafisso|cernia|pesce spada/],
+  ['molluschi e crostacei', /gamber|calamar|seppi|\bpolp[oi]\b|cozz|vongol|scamp|\bastic|aragost/],
+  ['pollo', /\bpoll[oi]\b/], ['tacchino', /tacchino/], ['manzo e vitello', /manzo|vitell|bovin|bistecc/],
+  ['maiale', /maiale|lonza\b|arista\b|braciol/], ['agnello', /agnell|capretto/], ['anguilla', /anguill|capitone/],
+  ['uova', /\buov|album|frittat/], ['ricotta', /ricotta/], ['formaggi', /mozzarell|parmigian|grana|pecorin|scamorz|provol|stracchin|fontina|gorgonzola|feta|emmental|caciocavallo|formagg/],
+  ['legumi', /cec[ei]|lenticch|fagiol|piselli|fave\b|soia|edamame|lupin|cicerchi/], ['tofu', /tofu|tempeh|seitan/]
+];
+var MENU_BUONI = [
+  ['verdura', /zucchin|melanz|spinac|bietol|brocc|cavol|carot|pomodor|peperon|insalat|lattug|rucol|finocch|fagiolin|carciof|asparag|zucca|cicori|verza|porri|sedano|cetriol|radicchi|scarola|funghi|cime di rapa|valerian/],
+  ['legumi', /cec[ei]|lenticch|fagiol(?!in)|piselli|fave\b|edamame|cicerchi/],
+  ['pesce', /salmone|tonno|merluzz|nasello|\borat[ae]\b|branzino|spigola|sgombr|alic[ie]|acciug|sardin|platessa|sogliola|pesce/],
+  ['cereali integrali', /integral|farro|orzo|avena|grano saraceno|quinoa|bulgur|riso venere|riso rosso/],
+  ['olio d’oliva', /olio extra|olio d.oliva|olio evo/], ['frutta secca', /noci\b|mandorl|nocciol|pistacch|anacard|pinoli/]
+];
+function menuQualita(v) {
+  if (v._q) return v._q;
+  var ing = (v.ing || []).map(function (r) { return String(r[0] || '').toLowerCase(); }).join(' · ');
+  var nome = (v.nome || '').toLowerCase(), come = [].concat(v.come || []).join(' ').toLowerCase();
+  var fritto = /fritt(?!at)|frittur|frigg|in pastella/.test(nome) || /olio (di semi )?per (la )?fri(gg|tt)/.test(ing) ||
+    /\bfriggete|\bfriggi\b|friggetel|friggerl|immergete nell.olio bollente|fate friggere/.test(come);
+  var princ = '';
+  for (var i = 0; i < MENU_PRINCIPALI_ING.length && !princ; i++) if (MENU_PRINCIPALI_ING[i][1].test(nome)) princ = MENU_PRINCIPALI_ING[i][0];
+  for (i = 0; i < MENU_PRINCIPALI_ING.length && !princ; i++) if (MENU_PRINCIPALI_ING[i][1].test(ing)) princ = MENU_PRINCIPALI_ING[i][0];
+  var buoni = MENU_BUONI.filter(function (b) { return b[1].test(nome + ' ' + ing); }).map(function (b) { return b[0]; });
+  var grassi = v.grassi && v.kcal ? v.grassi * 9 / v.kcal : 0;
+  v._q = { fritto: fritto, princ: princ, salumi: MENU_PRINCIPALI_ING[0][1].test(nome + ' ' + ing), buoni: buoni, grasso: grassi > 0.45 };
+  return v._q;
+}
+/* conteggi della settimana in corso: fritti, salumi, ingrediente principale */
+function menuContoQualita(conto, v) {
+  var q = menuQualita(v);
+  if (q.fritto) conto.fritti = (conto.fritti || 0) + 1;
+  if (q.salumi) conto.salumi = (conto.salumi || 0) + 1;
+  if (q.princ) conto[q.princ] = (conto[q.princ] || 0) + 1;
+}
+function menuPenaQualita(v, conto, cond, nome) {
+  var q = menuQualita(v), d = 0;
+  if (q.fritto && (cond.reflusso || (conto.fritti || 0) >= 1)) d += 3;
+  if (q.salumi && (conto.salumi || 0) >= 2) d += 3;
+  if (q.princ && q.princ !== 'salumi' && (conto[q.princ] || 0) >= 2) d += 1.2 * (conto[q.princ] - 1);
+  if (q.grasso) d += 0.15;
+  if (nome === 'Pranzo' || nome === 'Cena') d -= Math.min(0.12, 0.04 * q.buoni.length);
+  return d;
+}
+
 /* Le ricette che possono stare in un pasto: un elenco per gruppo, calcolato una volta. */
 function menuCandidati(gi, nome, cond) {
   var g = PASTI.gruppi[gi];
@@ -35175,6 +35235,8 @@ function menuDistanza(c, kT, pT, nome, cond) {
   var v = c.v, fatt = menuFattore(kT, v.kcal, nome !== 'Pranzo' && nome !== 'Cena' && nome !== 'Colazione');
   var k = v.kcal * fatt, p = (v.prot || 0) * fatt;
   var d = Math.abs(k - kT) / kT + 1.2 * Math.max(0, pT - p) / Math.max(pT, 1);
+  /* v31: oltre una volta e mezza le proteine del pasto non servono e tolgono spazio a verdura e carboidrati */
+  d += 0.4 * Math.max(0, p - 1.5 * pT) / Math.max(pT, 1);
   if (cond.intestino) d += menuSem(v) === 'giallo' ? 0.1 : 0;
   if (cond.reflusso) d += menuScatenantiReflusso(v) * (nome === 'Cena' ? 0.08 : 0.04);
   /* v28: un cibo che piace fa passare avanti il piatto, ma meno di quanto pesano i numeri */
@@ -35193,7 +35255,7 @@ function generaMenu(f, pasti, seme, cambi, cond) {
   });
   var cand = {};
   slot.forEach(function (s) { if (!cand[s.nome]) cand[s.nome] = menuCandidati(s.gi, s.nome, cond); });
-  var rnd = menuRng(seme), usati = {}, ieri = {}, giorni = [], classifiche = [];
+  var rnd = menuRng(seme), usati = {}, ieri = {}, giorni = [], classifiche = [], conto = {};
   var voce = function (s, m) {
     return { nome: s.nome, gi: s.gi, vi: m.c.vi, v: m.c.v, fatt: m.fatt, k: m.k, p: m.p, kT: Math.round(s.kT), pT: Math.round(s.pT) };
   };
@@ -35206,6 +35268,7 @@ function generaMenu(f, pasti, seme, cambi, cond) {
         return pool.map(function (c) {
           var m = menuDistanza(c, s.kT, s.pT, s.nome, cond);
           if (ieri[s.nome] && ieri[s.nome] === c.por) m.d += 0.08;
+          m.d += menuPenaQualita(c.v, conto, cond, s.nome);
           m.ord = m.d + rnd() * 0.12;
           m.c = c;
           return m;
@@ -35218,6 +35281,7 @@ function generaMenu(f, pasti, seme, cambi, cond) {
       classifiche[d].push(lista);
       if (!lista.length) { pastiGiorno.push({ nome: s.nome, kT: Math.round(s.kT), pT: Math.round(s.pT), vuoto: true }); return; }
       usati[menuChiave(lista[0].c.v)] = 1;
+      menuContoQualita(conto, lista[0].c.v);
       ieri[s.nome] = lista[0].c.por;
       var x = voce(s, lista[0]);
       x.ripetuto = ripetuto;
@@ -35229,8 +35293,19 @@ function generaMenu(f, pasti, seme, cambi, cond) {
   Object.keys(cambi).sort().forEach(function (k) {
     var ds = k.split('-'), d = +ds[0], si = +ds[1], n = cambi[k] | 0;
     var lista = classifiche[d] && classifiche[d][si];
+    /* v31: «Cambia» dentro la ricetta sceglie un piatto preciso ('s:<chiave>') */
+    if (typeof cambi[k] === 'string' && slot[si]) {
+      var chiave = cambi[k].slice(2), c = (cand[slot[si].nome] || []).filter(function (x) { return menuChiave(x.v) === chiave; })[0];
+      if (!c) return;
+      var mm = menuDistanza(c, slot[si].kT, slot[si].pT, slot[si].nome, cond), vec = giorni[d].pasti[si];
+      mm.c = c;
+      if (vec && vec.v) delete usati[menuChiave(vec.v)];
+      usati[chiave] = 1;
+      giorni[d].pasti[si] = voce(slot[si], mm);
+      return;
+    }
     if (!n || !lista || !lista.length) return;
-    var libere = lista.filter(function (m) { return !usati[menuChiave(m.c.v)]; });
+    var libere = lista.filter(function (m) { return !usati[menuChiave(m.c.v)] && !(menuQualita(m.c.v).fritto && (cond.reflusso || conto.fritti)); });
     if (!libere.length) return;
     var m = libere[(n - 1) % libere.length], vecchio = giorni[d].pasti[si];
     if (vecchio.v) delete usati[menuChiave(vecchio.v)];
@@ -35269,13 +35344,60 @@ function statoMenu() {
   return S.menu;
 }
 
+/* v31 (Luigi 28/11): i sintomi segnati oggi nel Diario contano come le condizioni, solo per oggi: con mal di pancia
+   medio o forte il menù toglie i piatti «da evitare» per l'intestino, con reflusso medio o forte quelli più grassi. */
+function sintomiDiOggi() {
+  var g = (S.diario || {})[oggi()] || {};
+  return { pancia: (g.dolore || 0) >= 2, reflusso: (g.reflusso || 0) >= 2 };
+}
 function condizioniMenu() {
-  return { intestino: ha('ibs') || ha('gonfiore'), reflusso: ha('reflusso') || ha('gastrite') };
+  var s = typeof oggi === 'function' ? sintomiDiOggi() : {};
+  return { intestino: ha('ibs') || ha('gonfiore') || !!s.pancia, reflusso: ha('reflusso') || ha('gastrite') || !!s.reflusso, oggi: s };
+}
+/* un sintomo che torna (3 giorni o più nelle ultime 2 settimane) senza la condizione dichiarata: lo si propone */
+function sintomiRicorrenti() {
+  var n = { pancia: 0, reflusso: 0 }, d = new Date();
+  for (var i = 0; i < 14; i++) {
+    var g = (S.diario || {})[dataIso(new Date(d.getTime() - i * 864e5))] || {};
+    if ((g.dolore || 0) >= 2) n.pancia++;
+    if ((g.reflusso || 0) >= 2) n.reflusso++;
+  }
+  var r = [];
+  if (n.pancia >= 3 && !ha('ibs') && !ha('gonfiore')) r.push('mal di pancia ' + n.pancia + ' giorni');
+  if (n.reflusso >= 3 && !ha('reflusso') && !ha('gastrite')) r.push('reflusso ' + n.reflusso + ' giorni');
+  return r;
 }
 
 function menuDiOggi(f) {
   var m = statoMenu();
   return generaMenu(f, S.questionario && S.questionario.pasti, m.sett * 31 + m.giro * 7919, m.cambi, condizioniMenu());
+}
+
+/* v31 (Luigi 28/11): «Cambia» in fondo alla ricetta consigliata, come per gli esercizi: piatti dello stesso pasto,
+   con kcal e proteine vicine, adatti alle risposte e senza fritti né salumi in più. slot = 'giorno-pasto'. */
+function alternativeMenu(f, slot, quante) {
+  var M = menuDiOggi(f), ds = String(slot).split('-'), x = M.giorni[+ds[0]] && M.giorni[+ds[0]].pasti[+ds[1]];
+  if (!x || x.vuoto) return [];
+  var cond = condizioniMenu(), nella = {};
+  M.giorni.forEach(function (g) { g.pasti.forEach(function (y) { if (y.v) nella[menuChiave(y.v)] = 1; }); });
+  return menuCandidati(x.gi, x.nome, cond).filter(function (c) {
+    var q = menuQualita(c.v);
+    return !nella[menuChiave(c.v)] && !q.fritto && !q.salumi;
+  }).map(function (c) {
+    var m = menuDistanza(c, x.kT, x.pT, x.nome, cond);
+    m.d += menuPenaQualita(c.v, {}, cond, x.nome);
+    m.c = c;
+    return m;
+  }).sort(function (a, b) { return a.d - b.d; }).slice(0, quante || 5).map(function (m) {
+    return { gi: x.gi, vi: m.c.vi, v: m.c.v, k: m.k, p: m.p, fatt: m.fatt };
+  });
+}
+/* perché il menù ha scelto il piatto: due o tre parole, con le fonti nella nota in testa */
+function perchePiatto(x) {
+  var q = menuQualita(x.v), r = [];
+  if (x.pT && x.p >= x.pT * 0.8) r.push(x.p + ' g di proteine per il pasto');
+  if (q.buoni.length) r.push(q.buoni.slice(0, 3).join(', '));
+  return r.length ? 'Perché: ' + r.join(' · ') : '';
 }
 
 /* ---------- la vista ---------- */
@@ -35284,9 +35406,10 @@ function rigaPastoMenu(x, d, si) {
   if (x.vuoto) return '<div class="m-riga"><div class="m-pasto">' + esc(x.nome) + '</div><div class="m-piatto dim">' +
     'Nessuna ricetta adatta: componi il pasto con circa ' + x.kT + ' kcal e ' + x.pT + ' g di proteine.</div></div>';
   return '<div class="m-riga"><div class="m-pasto">' + esc(x.nome) + '</div>' +
-    '<div class="m-piatto" data-ricetta="' + x.gi + '-' + x.vi + '"><b>' + esc(x.v.nome) + '</b>' +
+    '<div class="m-piatto" data-ricetta="' + x.gi + '-' + x.vi + '" data-menu-slot="' + d + '-' + si + '"><b>' + esc(x.v.nome) + '</b>' +
     '<span>' + testoPorzione(x.fatt) + ' · ' + x.k + ' kcal · ' + x.p + ' g prot.' +
-    (x.ripetuto ? ' · già in un altro giorno: per le tue risposte le ricette adatte sono poche' : '') + '</span></div>' +
+    (x.ripetuto ? ' · già in un altro giorno: per le tue risposte le ricette adatte sono poche' : '') + '</span>' +
+    (perchePiatto(x) ? '<span class="m-perche">' + esc(perchePiatto(x)) + '</span>' : '') + '</div>' +
     '<button class="m-cambia" data-cambia="' + d + '-' + si + '" aria-label="Cambia piatto">Cambia</button></div>';
 }
 
@@ -35320,9 +35443,18 @@ function vMenu(f) {
   h += '<div class="note"><b>Serve a orientarti.</b> È un esempio di come potresti mangiare in una settimana con i tuoi numeri (' +
     f.kcal + ' kcal e ' + f.prot + ' g di proteine al giorno), scelto fra le ricette dell\'app: non è una dieta da seguire alla lettera. ' +
     'Scambia i piatti, sposta i giorni, ripeti quelli che ti piacciono: conta il totale della giornata.</div>';
+  h += '<p class="dim m-nota"><b>Come scelgo i piatti.</b> Prima le tue kcal e proteine' + fonteSpan(['B05', 'B25']) + '; poi la qualità: al massimo un fritto a settimana, ' +
+    'nessuno col reflusso' + fonteSpan(['K34', 'C19']) + '; salumi al massimo due volte' + fonteSpan(['K36']) + '; lo stesso ingrediente principale non più di due volte; ' +
+    'prima i piatti con verdura, legumi, pesce, cereali integrali, olio d’oliva e frutta secca, come nella dieta mediterranea' + fonteSpan(['K35']) + '. ' +
+    'Tocca un piatto per la ricetta e, in fondo, «Cambia» con uno simile.</p>';
   var c = condizioniMenu(), dette = [];
   if (c.intestino) dette.push('niente ricette «da evitare» per l\'intestino');
   if (c.reflusso) dette.push('i piatti più grassi o con più scatenanti del reflusso vanno in fondo, soprattutto a cena');
+  if (c.oggi && (c.oggi.pancia || c.oggi.reflusso)) h += '<div class="hint warm">Oggi hai segnato ' + (c.oggi.pancia ? 'mal di pancia' : '') +
+    (c.oggi.pancia && c.oggi.reflusso ? ' e ' : '') + (c.oggi.reflusso ? 'reflusso' : '') + ': per oggi il menù sceglie piatti più leggeri.</div>';
+  var ric = sintomiRicorrenti();
+  if (ric.length) h += '<div class="hint warm">Nelle ultime due settimane hai segnato ' + ric.join(' e ') + '. Se vuoi, aggiungi la condizione in ' +
+    'Impostazioni › Salute: il menù ne terrà conto sempre. Se dura, parlane con il medico o il gastroenterologo.</div>';
   if (dette.length) h += '<p class="dim m-nota">Per le tue risposte: ' + dette.join('; ') + '. Conta come reagisci tu: segnalalo nel Diario. ' +
     'Per un piano alimentare vero, con i tuoi disturbi, serve il gastroenterologo o un dietista.</p>';
   h += cartaGiornoMenu(M.giorni[M.tipo], M.tipo, f, true);
@@ -36840,7 +36972,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmx0ghyte';
+var BUILD = 'vmx0qrwv2';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -39904,7 +40036,7 @@ function altreRicette(gi) {
 /* Tocchi sulle schede: legati a ogni pezzo nuovo che entra nell'elenco */
 function collegaRicette(radice) {
   radice.querySelectorAll('[data-ricetta]').forEach(function (n) {
-    n.onclick = function () { vai('ricetta', { ricetta: n.dataset.ricetta }); };
+    n.onclick = function () { vai('ricetta', { ricetta: n.dataset.ricetta, slot: n.dataset.menuSlot || null }); };
   });
   /* La stella sta DENTRO la card della ricetta: senza stopPropagation il tocco
      metterebbe il preferito e aprirebbe anche la ricetta. Si aggiorna la sola
@@ -40217,7 +40349,8 @@ function giornataPasti(f) {
       }).join('');
     } else if (piano) {
       var mot = motiviRicetta(piano.v).map(function (m) { return m[0]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 2);
-      h += '<button class="gp-c' + (adesso ? ' ora' : '') + '" data-ricetta="' + piano.gi + '-' + piano.vi + '"><span class="gp-ic foto">' + immaginePiatto(piano.v) + '</span>' +
+      h += '<button class="gp-c' + (adesso ? ' ora' : '') + '" data-ricetta="' + piano.gi + '-' + piano.vi + '"' +
+        (menu && menu.pasti.indexOf(piano) >= 0 ? ' data-menu-slot="' + ((new Date().getDay() + 6) % 7) + '-' + menu.pasti.indexOf(piano) + '"' : '') + '><span class="gp-ic foto">' + immaginePiatto(piano.v) + '</span>' +
         '<div><b>' + esc(piano.v.nome) + '</b>' + (mot.length ? '<span class="gp-tag">da controllare: ' + esc(mot.join(', ')) + '</span>' : '<span class="dim">' + (suMisura() ? 'proposta di oggi' : 'dal tuo menù di oggi') + '</span>') + '</div>' +
         '<span class="gp-k">' + piano.k + '</span></button>';
     } else {
@@ -40893,6 +41026,16 @@ function vRicetta() {
   if (S.ctx.salvaIn) h += '<div class="card pf-crea"><b>In quale catalogo?</b><div class="foglio-chip">' + miei.map(function (id) {
     return '<button data-salva-in="' + id + '">' + esc(cataloghi()[id].nome) + '</button>';
   }).join('') + '<button data-salva-in="nuovo">+ Nuovo catalogo</button></div></div>';
+  /* v31: la ricetta arriva dal menù: in fondo «Cambia» con i piatti simili */
+  if (S.ctx.slot && !suMisura()) {
+    var alt = [];
+    try { alt = alternativeMenu(fabbisogno(), S.ctx.slot, 5); } catch (e) { alt = []; }
+    if (alt.length) h += '<h2>Cambia con un piatto simile</h2><p class="dim">Stesso pasto, kcal e proteine vicine, adatti alle tue risposte. Scegline uno e prende il posto di questo nel menù.</p>' +
+      '<div class="foglio-lista">' + alt.map(function (a) {
+        return '<button data-menu-scegli="' + esc(menuChiave(a.v)) + '" data-ric-nuova="' + a.gi + '-' + a.vi + '"><span><b>' + esc(a.v.nome) + '</b><br><span class="dim">' +
+          testoPorzione(a.fatt) + ' · ' + a.k + ' kcal · ' + a.p + ' g prot.</span></span></button>';
+      }).join('') + '</div>';
+  }
   h += '</main><div class="cs-piede"><button class="ghost" id="ric-salva">Salva in un catalogo</button><button class="primary" id="ric-mangio">Lo mangio oggi</button></div>';
   return h;
 }
@@ -42104,7 +42247,9 @@ function vDiario() {
      per chi ha dichiarato disturbi di stomaco o intestino */
   var schede = [['cibo', 'Cibo'], ['agenda', 'Agenda']];   /* v28 (R27): l'agenda */
   if (semaforoAttivo()) schede.push(['cibi', 'I cibi']);
-  if (haStomaco() || ha('vescica')) schede.push(['sintomi', 'Sintomi'], ['storico', 'Andamento']);
+  /* v31 (Luigi 28/11): i sintomi del giorno per tutti; il menù di oggi e la seduta ne tengono conto */
+  schede.push(['sintomi', 'Sintomi']);
+  if (haStomaco() || ha('vescica')) schede.push(['storico', 'Andamento']);
   if (!schede.some(function (s) { return s[0] === sez; })) sez = 'cibo';
 
   /* v29 (canvas «Diario alimentare»): mese e settimana sopra il titolo, il + apre «Aggiungi alimento» */
@@ -42325,7 +42470,7 @@ function vDiario() {
          [0, 1, 2, 3].map(function (n) {
            return '<button data-v="' + n + '" class="' + (g.dolore === n ? 'on' : '') + '">' +
                   ['nessuno', 'lieve', 'medio', 'forte'][n] + '</button>'; }).join('') + '</div></div>';
-    if (ha('reflusso') || ha('gastrite')) h += '<div class="field-seg" role="group" aria-label="Reflusso"><span>Reflusso</span><div class="seg" id="s-reflusso">' +
+    h += '<div class="field-seg" role="group" aria-label="Reflusso"><span>Reflusso o bruciore</span><div class="seg" id="s-reflusso">' +
          [0, 1, 2, 3].map(function (n) {
            return '<button data-v="' + n + '" class="' + (g.reflusso === n ? 'on' : '') + '">' +
                   ['nessuno', 'lieve', 'medio', 'forte'][n] + '</button>'; }).join('') + '</div></div>';
