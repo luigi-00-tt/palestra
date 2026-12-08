@@ -31609,7 +31609,7 @@ function applicaScambi(base) {
       /* v29: le sostituzioni scelte dal foglio «Sostituisci» possono valere solo oggi o solo in una palestra */
       if (!x || (x.fino && x.fino < oggi()) || (x.luogo && x.luogo !== luoghi().attivo)) return e;
       /* il sostituto non deve essere già nella seduta: le serie si salvano per id */
-      var con = [x.con].concat(x.alt || []).filter(function (id) { return ESERCIZI[id] && presenti.indexOf(id) < 0; })[0];
+      var con = [x.con].concat(x.alt || []).filter(function (id) { return (ESERCIZI[id] || (S.exExtra && S.exExtra[id])) && presenti.indexOf(id) < 0; })[0];   /* 08/12: anche uno scritto a mano */
       if (!con) return e;
       presenti.push(con);
       var n = {}; for (var k in e) n[k] = e[k];
@@ -31885,7 +31885,7 @@ function sezioneDoloriImpostazioni() {
   }).join('') + '</ul>';
   sc.forEach(function (o) {
     var x = S.scambi[o];
-    h += '<div class="cd-sc"><span>' + esc(ESERCIZI[o].nome) + ' → <b>' + esc(ESERCIZI[x.con] ? ESERCIZI[x.con].nome : x.con) + '</b></span>' +
+    h += '<div class="cd-sc"><span>' + esc(ESERCIZI[o].nome) + ' → <b>' + esc((esercizioDi(x.con) || { nome: x.con }).nome) + '</b></span>' +
       '<button class="link" data-torna="' + o + '">Torna a ' + esc(ESERCIZI[o].nome.toLowerCase()) + '</button></div>';
   });
   h += '<p class="dim">A ogni cambio di blocco l\'app ti chiede come vanno i dolori; se uno è passato, gli esercizi rientrano poco alla volta.</p></div>';
@@ -31903,6 +31903,7 @@ function sezioneDoloriImpostazioni() {
    «Mi dà fastidio» passa al pannello del fastidio (dolori.js), che chiede dove e propone solo esercizi che
    caricano meno quella zona. Lo scambio scelto va in S.scambi con tipo 'scelta' e, se serve, `fino` (solo oggi)
    o `luogo` (questa palestra): applicaScambi lo ignora fuori da lì.
+   08/12: «Oppure scegli tu» cerca fra tutti gli esercizi dell'app o ne usa uno scritto a mano (S.exExtra, id «l:…»).
    Recupero: il tempo di questo esercizio, ±15 s o un valore pronto; vale per le sedute dopo (S.prefEsercizi).
    ============================================================ */
 var SOST = null, FOGLIO_REC = false;
@@ -31933,6 +31934,7 @@ function vicinanza(da, a) {
   return (famigliaAttrezzo(da) === famigliaAttrezzo(a) ? 2 : 0) + ((CATALOGO[da] || {}).m === (CATALOGO[a] || {}).m ? 1 : 0) + comuni;
 }
 function alternativeDi(e, g) {
+  e = { ex: e.scambiato || e.ex };   /* già sostituito: le alternative sono quelle dell'originale */
   var presenti = eserciziDi(g).map(function (x) { return x.ex; });
   var tipo = SOST && SOST.motivo === 'manca' ? 'limitazione' : 'scelta';
   try {
@@ -31961,6 +31963,21 @@ function foglioSostituisci(e, g) {
       (i === 0 ? '<span class="fl-vicina">la più vicina</span>' : '') + '</span></button>';
   }).join('') + '</div>'
     : '<p class="dim">Con gli attrezzi di «' + esc(luogoAttivo().nome) + '» non ne trovo un altro dello stesso tipo.</p>';
+  /* 08/12 (Luigi): oltre ai consigliati, qualsiasi esercizio dell'app o uno scritto a mano */
+  var q = (SOST.q || '').trim(), presenti = eserciziDi(g).map(function (x) { return x.ex; });
+  h += '<span class="foglio-lbl">Oppure scegli tu<i>qualsiasi esercizio</i></span><label class="lib-cerca">' +
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
+    '<input id="sost-q" placeholder="Cerca o scrivi, es. piegamenti" value="' + esc(SOST.q || '') + '" autocomplete="off" aria-label="Cerca un esercizio da mettere al suo posto"></label>';
+  if (q.length >= 2) {
+    var tue = eserciziAppCerca(q).map(function (v) { return v.id; })
+      .filter(function (id) { return presenti.indexOf(id) < 0 && alt.indexOf(id) < 0; }).slice(0, 6);
+    h += '<div class="foglio-lista">' + tue.map(function (id) {
+      var a = ESERCIZI[id];
+      return '<button data-sost-con="' + id + '" aria-pressed="' + (SOST.scelta === id) + '"><span class="fl-mini">' + miniatura(id, a.nome) + '</span>' +
+        '<span><b>' + esc(a.nome) + '</b><span class="dim">' + esc(a.gruppo) + (a.attrezzo ? ', ' + esc(a.attrezzo.toLowerCase()) : '') + '</span></span></button>';
+    }).join('') + '<button data-sost-mio="1" aria-pressed="' + (!!SOST.mio && SOST.scelta === idMio(q)) + '"><span class="fl-mini"></span>' +
+      '<span><b>Usa «' + esc(q) + '»</b><span class="dim">scritto da te: senza foto né spiegazione, le serie si registrano come le altre</span></span></button></div>';
+  }
   if (SOST.motivo === 'manca') {
     /* v28 «qui non c'è»: l'attrezzo esce dal luogo attivo e la scheda si adatta in tutte le sedute */
     var fuoriSala = S.questionario && conAmbito(S.questionario) !== S.questionario;
@@ -31973,9 +31990,11 @@ function foglioSostituisci(e, g) {
     return '<button data-sost-durata="' + d[0] + '" aria-pressed="' + (SOST.durata === d[0]) + '">' + d[1] + '</button>';
   }).join('') + '</div>';
   h += '<p class="dim foglio-nota">«Mi dà fastidio» ti chiede dove e propone solo esercizi che caricano meno quella zona.</p>';
-  h += '<button class="primary" id="sost-ok"' + (alt.length ? '' : ' disabled') + '>Sostituisci</button>';
+  h += '<button class="primary" id="sost-ok"' + (SOST.scelta ? '' : ' disabled') + '>Sostituisci</button>';
   return foglio('Sostituisci ' + ex.nome.charAt(0).toLowerCase() + ex.nome.slice(1), '', h, 'sost');
 }
+
+function idMio(nome) { return 'l:' + nome.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40); }   /* come in Libreria › Scrivilo tu */
 
 function foglioRecupero(e) {
   if (!FOGLIO_REC) return '';
@@ -32018,17 +32037,29 @@ function collegaFogli() {
     if (SOST.motivo === 'manca') SOST.durata = 'palestra';
     render();
   });
-  clic('[data-sost-con]', function (n) { SOST.scelta = n.dataset.sostCon; render(); });
+  clic('[data-sost-con]', function (n) { SOST.scelta = n.dataset.sostCon; SOST.mio = null; render(); });
+  clic('[data-sost-mio]', function () { SOST.mio = SOST.q.trim().slice(0, 80); SOST.scelta = idMio(SOST.mio); render(); });
+  var sq = document.getElementById('sost-q');
+  if (sq) sq.oninput = function () {
+    var pos = sq.selectionStart; SOST.q = sq.value; render();
+    var n = document.getElementById('sost-q');   /* render() riscrive il foglio: il cursore resta dov'era */
+    if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (err) {} }
+  };
   clic('[data-sost-durata]', function (n) { SOST.durata = n.dataset.sostDurata; render(); });
   clic('#sost-ok', function () {
     var g = giornoDi(S.ctx.giorno), e = eserciziDi(g).filter(function (x) { return x.ex === S.ctx.ex; })[0];
     var orig = e.scambiato || e.ex, con = SOST.scelta;
+    if (!ESERCIZI[con] && SOST.mio) {   /* scritto a mano: conta per lo stesso muscolo dell'originale */
+      if (!S.exExtra) S.exExtra = {};
+      var gr = (ESERCIZI[orig] || {}).gruppo || 'Aggiunto';
+      S.exExtra[con] = { nome: SOST.mio, en: 'scritto da te', media: null, attrezzo: '', muscolo: gr.toLowerCase(), gruppo: gr };
+    }
     S.scambi[orig] = { con: con, alt: [], tipo: 'scelta', motivo: SOST.motivo, dal: oggi() };
     if (SOST.durata === 'oggi') S.scambi[orig].fino = oggi();
     if (SOST.durata === 'palestra') S.scambi[orig].luogo = luoghi().attivo;
     SOST = null;
     applicaScheda(); save();
-    toast('Sostituito: ' + ESERCIZI[con].nome.toLowerCase());
+    toast('Sostituito: ' + esercizioDi(con).nome.toLowerCase());
     applica('esercizio', { giorno: g.id, ex: con });
   });
   clic('[data-rec-imposta]', function (n) {
@@ -37280,7 +37311,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmx129hck';
+var BUILD = 'vmxf9d2tr';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -39661,7 +39692,7 @@ function vEsercizio() {
        (ex.attrezzo ? '<span>' + esc(ex.attrezzo) + '</span>' : '') +
        '<span>' + esc(ex.gruppo) + '</span>' +
        (e.tecnica_speciale ? '<span class="warm">' + esc(e.tecnica_speciale) + '</span>' : '') + '</div>' +
-       (CATALOGO[e.ex] && !e.extra ? '<button class="es-sost" id="sost-apri"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Sostituisci</button>' : '') +
+       ((CATALOGO[e.ex] || e.scambiato) && !e.extra ? '<button class="es-sost" id="sost-apri"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Sostituisci</button>' : '') +
        '</div>';
   h += '<p class="es-pos">Esercizio ' + (lista.indexOf(e) + 1) + ' di ' + lista.length + ', serie ' + Math.min(daFare + 1, nSerie) + ' di ' + nSerie +
        (e.rip && !aTempo(e) ? ' &middot; <b>' + esc(e.rip) + ' ripetizioni</b>' : '') +
