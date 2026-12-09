@@ -37636,6 +37636,13 @@ var ESEMPI_SEZIONE = {
   progressi: ['Record di panca', 'Come va il mio peso?', 'Quante serie a settimana per crescere?'],
   chiaro: ['Come carico la mia scheda?', 'Come si usa la dispensa?', 'Come funziona il cloud?']
 };
+/* 09/12: le risposte del dataset senza codici di fonte (943 su 4183) dicono almeno da quale documento vengono */
+function origineRisposta(doc) {
+  if (!doc) return '';
+  var m = /temi\/(\d+)/.exec(doc);
+  var nome = m ? 'rassegna, tema ' + m[1] : /uso-app/.test(doc) ? 'guida dell’app' : /regole dell/.test(doc) ? 'regole dell’app' : String(doc).split('/').pop().replace(/\.md$/, '');
+  return ' <span class="fonte">[' + esc(nome) + ']</span>';
+}
 function esempiChat() { return ESEMPI_SEZIONE[SEZIONE_DI[S.ctx.da]] || ESEMPI_CHAT; }
 /* il bottone tondo sopra la barra: non durante l'esercizio (coprirebbe le serie) e non dove la barra non c'è */
 function bottoneAssistente() {
@@ -37653,7 +37660,7 @@ function chatTeoria(q, prima, giaData) {
      («quante serie per un muscolo?» prima di «… per i quadricipiti?») */
   var top = ris[0].punteggio, x = ris.filter(function (y) { return y.punteggio >= top * 0.9; })
     .sort(function (p, r) { return p.d.length - r.d.length; })[0];
-  return { html: '<b>' + esc(x.d) + '</b><p>' + esc(x.r) + (x.fonti && x.fonti.length ? fonti(x.fonti) : '') + '</p>',
+  return { html: '<b>' + esc(x.d) + '</b><p>' + esc(x.r) + (x.fonti && x.fonti.length ? fonti(x.fonti) : origineRisposta(x.doc)) + '</p>',
     vedi: ris.filter(function (y) { return y !== x; }).map(function (y) { return y.d; }), teoria: x.d };
 }
 
@@ -37921,7 +37928,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmxgove0t';
+var BUILD = 'vmxgp04b0';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
