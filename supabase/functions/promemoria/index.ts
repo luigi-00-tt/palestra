@@ -1,7 +1,7 @@
 // v29: i promemoria push (decisione di Luigi del 19/11/2026). La chiama pg_cron ogni 15 minuti con il
 // segreto condiviso (x-segreto); legge le scelte di ognuno (promemoria_imp) e manda quelli dovuti:
 // allenamento (giorni e ora scelti), scadenze in dispensa (fra due giorni, alle 18), pasti non segnati
-// (alle 21), scheda nuova dal trainer. Le chiavi VAPID stanno nei segreti della funzione.
+// (alle 21), scheda, menù e messaggi nuovi dal trainer. Le chiavi VAPID stanno nei segreti della funzione.
 import webpush from 'npm:web-push@3.6.7';
 
 const URL_DB = Deno.env.get('SUPABASE_URL')!;
@@ -61,6 +61,19 @@ Deno.serve(async (req) => {
         if (s && s.aggiornata_il !== ultimo.trainer) {
           if (ultimo.trainer) messaggi.push({ t: 'Scheda nuova', b: 'Il tuo trainer ti ha mandato la scheda aggiornata.' });
           ultimo.trainer = s.aggiornata_il;
+        }
+        // 09/12/2026 (v31, punto 3): anche il menù e i messaggi del trainer; solo se arrivati negli ultimi 30 minuti,
+        // così un arretrato vecchio non manda una raffica. Il testo del messaggio non va sullo schermo bloccato.
+        const recente = (iso: string) => Date.now() - new Date(iso).getTime() < 30 * 60000;
+        const d = (await leggi('diete_trainer?select=aggiornata_il&cliente_id=eq.' + u.utente_id))[0];
+        if (d && d.aggiornata_il !== ultimo.dieta) {
+          if (recente(d.aggiornata_il)) messaggi.push({ t: 'Menù nuovo', b: 'Il tuo trainer ti ha mandato il menù aggiornato.' });
+          ultimo.dieta = d.aggiornata_il;
+        }
+        const msg = (await leggi('messaggi_trainer?select=id,creato_il&dal_trainer=eq.true&cliente_id=eq.' + u.utente_id + '&order=id.desc&limit=1'))[0];
+        if (msg && msg.id > (ultimo.msg || 0)) {
+          if (recente(msg.creato_il)) messaggi.push({ t: 'Messaggio dal trainer', b: 'Il tuo trainer ti ha scritto: apri l’app per leggerlo.' });
+          ultimo.msg = msg.id;
         }
       }
       if (JSON.stringify(ultimo) !== JSON.stringify(u.ultimo || {})) await scrivi('promemoria_imp?utente_id=eq.' + u.utente_id, 'PATCH', { ultimo });
