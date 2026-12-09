@@ -31903,7 +31903,7 @@ function sezioneDoloriImpostazioni() {
    «Mi dà fastidio» passa al pannello del fastidio (dolori.js), che chiede dove e propone solo esercizi che
    caricano meno quella zona. Lo scambio scelto va in S.scambi con tipo 'scelta' e, se serve, `fino` (solo oggi)
    o `luogo` (questa palestra): applicaScambi lo ignora fuori da lì.
-   08/12: «Oppure scegli tu» cerca fra tutti gli esercizi dell'app o ne usa uno scritto a mano (S.exExtra, id «l:…»).
+   08/12: «Scegli tu l’esercizio» (in cima al foglio) cerca fra tutti gli esercizi dell'app o ne usa uno scritto a mano (S.exExtra, id «l:…»).
    Recupero: il tempo di questo esercizio, ±15 s o un valore pronto; vale per le sedute dopo (S.prefEsercizi).
    ============================================================ */
 var SOST = null, FOGLIO_REC = false;
@@ -31954,29 +31954,31 @@ function foglioSostituisci(e, g) {
     return '<button data-sost-motivo="' + m[0] + '" aria-pressed="' + (SOST.motivo === m[0]) + '">' + m[1] + '</button>';
   }).join('') + '</div>';
   var alt = alternativeDi(e, g);
-  if (!SOST.scelta && alt.length) SOST.scelta = alt[0];
-  h += '<span class="foglio-lbl">' + (SOST.motivo === 'manca' ? 'Stessi muscoli, con altro' : 'Stessi muscoli') + '<i>dal catalogo</i></span>';
-  h += alt.length ? '<div class="foglio-lista">' + alt.map(function (id, i) {
+  /* 08/12 (Luigi): prima di tutto il campo per scegliere tu, qualsiasi esercizio dell'app o uno scritto a mano
+     (09/12: in fondo al foglio, sotto i consigliati, sul telefono non si vedeva). Mentre cerchi, i consigliati spariscono. */
+  var q = (SOST.q || '').trim(), presenti = eserciziDi(g).map(function (x) { return x.ex; });
+  h += '<span class="foglio-lbl">Scegli tu l’esercizio<i>qualsiasi</i></span><label class="lib-cerca">' +
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
+    '<input id="sost-q" placeholder="Scrivi il nome, es. piegamenti" value="' + esc(SOST.q || '') + '" autocomplete="off" aria-label="Scrivi l’esercizio da mettere al suo posto"></label>';
+  var riga = function (id, vicina) {
     var a = ESERCIZI[id];
     return '<button data-sost-con="' + id + '" aria-pressed="' + (SOST.scelta === id) + '"><span class="fl-mini">' + miniatura(id, a.nome) + '</span>' +
       '<span><b>' + esc(a.nome) + '</b><span class="dim">' + esc(a.gruppo) + (a.attrezzo ? ', ' + esc(a.attrezzo.toLowerCase()) : '') + '</span>' +
-      (i === 0 ? '<span class="fl-vicina">la più vicina</span>' : '') + '</span></button>';
-  }).join('') + '</div>'
-    : '<p class="dim">Con gli attrezzi di «' + esc(luogoAttivo().nome) + '» non ne trovo un altro dello stesso tipo.</p>';
-  /* 08/12 (Luigi): oltre ai consigliati, qualsiasi esercizio dell'app o uno scritto a mano */
-  var q = (SOST.q || '').trim(), presenti = eserciziDi(g).map(function (x) { return x.ex; });
-  h += '<span class="foglio-lbl">Oppure scegli tu<i>qualsiasi esercizio</i></span><label class="lib-cerca">' +
-    '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
-    '<input id="sost-q" placeholder="Cerca o scrivi, es. piegamenti" value="' + esc(SOST.q || '') + '" autocomplete="off" aria-label="Cerca un esercizio da mettere al suo posto"></label>';
+      (vicina ? '<span class="fl-vicina">la più vicina</span>' : '') + '</span></button>';
+  };
   if (q.length >= 2) {
     var tue = eserciziAppCerca(q).map(function (v) { return v.id; })
-      .filter(function (id) { return presenti.indexOf(id) < 0 && alt.indexOf(id) < 0; }).slice(0, 6);
-    h += '<div class="foglio-lista">' + tue.map(function (id) {
-      var a = ESERCIZI[id];
-      return '<button data-sost-con="' + id + '" aria-pressed="' + (SOST.scelta === id) + '"><span class="fl-mini">' + miniatura(id, a.nome) + '</span>' +
-        '<span><b>' + esc(a.nome) + '</b><span class="dim">' + esc(a.gruppo) + (a.attrezzo ? ', ' + esc(a.attrezzo.toLowerCase()) : '') + '</span></span></button>';
-    }).join('') + '<button data-sost-mio="1" aria-pressed="' + (!!SOST.mio && SOST.scelta === idMio(q)) + '"><span class="fl-mini"></span>' +
+      .filter(function (id) { return presenti.indexOf(id) < 0; }).slice(0, 6);
+    /* niente scelta nascosta: si sostituisce solo con quello che si vede selezionato */
+    if (tue.indexOf(SOST.scelta) < 0 && SOST.scelta !== idMio(q)) SOST.scelta = null;
+    h += '<div class="foglio-lista">' + tue.map(function (id) { return riga(id, false); }).join('') +
+      '<button data-sost-mio="1" aria-pressed="' + (!!SOST.mio && SOST.scelta === idMio(q)) + '"><span class="fl-mini"></span>' +
       '<span><b>Usa «' + esc(q) + '»</b><span class="dim">scritto da te: senza foto né spiegazione, le serie si registrano come le altre</span></span></button></div>';
+  } else {
+    if (alt.indexOf(SOST.scelta) < 0) SOST.scelta = alt[0] || null;
+    h += '<span class="foglio-lbl">' + (SOST.motivo === 'manca' ? 'Oppure uno consigliato, con altro' : 'Oppure uno consigliato') + '<i>stessi muscoli</i></span>';
+    h += alt.length ? '<div class="foglio-lista">' + alt.map(function (id, i) { return riga(id, i === 0); }).join('') + '</div>'
+      : '<p class="dim">Con gli attrezzi di «' + esc(luogoAttivo().nome) + '» non ne trovo un altro dello stesso tipo.</p>';
   }
   if (SOST.motivo === 'manca') {
     /* v28 «qui non c'è»: l'attrezzo esce dal luogo attivo e la scheda si adatta in tutte le sedute */
@@ -37311,7 +37313,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmxg8ihvl';
+var BUILD = 'vmxg8qgc5';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
