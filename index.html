@@ -2674,6 +2674,14 @@ main.qz-pag input:not([type=checkbox]):not([type=radio]):not([type=range]) { bac
 .eh-due figcaption { position: absolute; left: 8px; bottom: 56px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
   background: var(--bg); color: var(--text); }
 .ex-ill { display: block; width: 100%; max-width: 280px; aspect-ratio: 1; object-fit: contain; margin: 0 auto 10px; border-radius: 12px; background: #fff; }
+
+/* v31 L4b: seduta guidata di yoga e pilates */
+.guidata { display: flex; flex-direction: column; gap: 12px; }
+.guidata-media img, .guidata-media canvas { display: block; margin: 0 auto; width: auto; max-width: 100%; max-height: 28vh; object-fit: contain; border-radius: 16px; }
+.guidata-tempo { font-size: 2.8rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.guidata-tasti { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 8px; }
+.guidata-elenco { margin: 0; padding-left: 1.4em; line-height: 1.7; }
+.guidata-rip { text-align: center; margin-top: -8px; }
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icona-192.png">
@@ -8402,7 +8410,54 @@ var ILLUSTRAZIONI = {
 "trazioni": "foto/es/trazioni.webp",
 "trazioni-assistite": "foto/es/trazioni-assistite.webp",
 "verticale-muro": "foto/es/verticale-muro.webp",
-"vogatore": "foto/es/vogatore.webp"
+"vogatore": "foto/es/vogatore.webp",
+"yp-90-90": "foto/es/yp-90-90.webp",
+"yp-abduzione": "foto/es/yp-abduzione.webp",
+"yp-affondo-basso": "foto/es/yp-affondo-basso.webp",
+"yp-affondo-dietro": "foto/es/yp-affondo-dietro.webp",
+"yp-affondo-incrociato": "foto/es/yp-affondo-incrociato.webp",
+"yp-ago-filo": "foto/es/yp-ago-filo.webp",
+"yp-aquila": "foto/es/yp-aquila.webp",
+"yp-bambino": "foto/es/yp-bambino.webp",
+"yp-bambino-felice": "foto/es/yp-bambino-felice.webp",
+"yp-barca": "foto/es/yp-barca.webp",
+"yp-bicycle": "foto/es/yp-bicycle.webp",
+"yp-bird-dog": "foto/es/yp-bird-dog.webp",
+"yp-cerchi-anca": "foto/es/yp-cerchi-anca.webp",
+"yp-clamshell": "foto/es/yp-clamshell.webp",
+"yp-cobra": "foto/es/yp-cobra.webp",
+"yp-coccodrillo": "foto/es/yp-coccodrillo.webp",
+"yp-dead-bug": "foto/es/yp-dead-bug.webp",
+"yp-donkey": "foto/es/yp-donkey.webp",
+"yp-double-leg": "foto/es/yp-double-leg.webp",
+"yp-farfalla": "foto/es/yp-farfalla.webp",
+"yp-femorali": "foto/es/yp-femorali.webp",
+"yp-flessori-anca": "foto/es/yp-flessori-anca.webp",
+"yp-forbici": "foto/es/yp-forbici.webp",
+"yp-gatto-mucca": "foto/es/yp-gatto-mucca.webp",
+"yp-glute-bridge": "foto/es/yp-glute-bridge.webp",
+"yp-guerriero-1": "foto/es/yp-guerriero-1.webp",
+"yp-guerriero-2": "foto/es/yp-guerriero-2.webp",
+"yp-guerriero-3": "foto/es/yp-guerriero-3.webp",
+"yp-guerriero-rovescio": "foto/es/yp-guerriero-rovescio.webp",
+"yp-idrante": "foto/es/yp-idrante.webp",
+"yp-locusta": "foto/es/yp-locusta.webp",
+"yp-mezzo-piccione": "foto/es/yp-mezzo-piccione.webp",
+"yp-montagna": "foto/es/yp-montagna.webp",
+"yp-mountain": "foto/es/yp-mountain.webp",
+"yp-plank": "foto/es/yp-plank.webp",
+"yp-plank-gamba": "foto/es/yp-plank-gamba.webp",
+"yp-ponte": "foto/es/yp-ponte.webp",
+"yp-ponte-una": "foto/es/yp-ponte-una.webp",
+"yp-push-up": "foto/es/yp-push-up.webp",
+"yp-reverse-crunch": "foto/es/yp-reverse-crunch.webp",
+"yp-side-plank": "foto/es/yp-side-plank.webp",
+"yp-squat": "foto/es/yp-squat.webp",
+"yp-sumo": "foto/es/yp-sumo.webp",
+"yp-swimming": "foto/es/yp-swimming.webp",
+"yp-teaser": "foto/es/yp-teaser.webp",
+"yp-torsione-supina": "foto/es/yp-torsione-supina.webp",
+"yp-triangolo": "foto/es/yp-triangolo.webp"
 };
 /* le due immagini ferme: partenza e arrivo */
 var ILLUSTRAZIONI_FOTO = {
@@ -9037,6 +9092,194 @@ var ILLUSTRAZIONI_FOTO = {
 "vogatore": [
 "foto/es/vogatore.a.webp",
 "foto/es/vogatore.b.webp"
+],
+"yp-90-90": [
+"foto/es/yp-90-90.a.webp",
+"foto/es/yp-90-90.b.webp"
+],
+"yp-abduzione": [
+"foto/es/yp-abduzione.a.webp",
+"foto/es/yp-abduzione.b.webp"
+],
+"yp-affondo-basso": [
+"foto/es/yp-affondo-basso.a.webp",
+"foto/es/yp-affondo-basso.b.webp"
+],
+"yp-affondo-dietro": [
+"foto/es/yp-affondo-dietro.a.webp",
+"foto/es/yp-affondo-dietro.b.webp"
+],
+"yp-affondo-incrociato": [
+"foto/es/yp-affondo-incrociato.a.webp",
+"foto/es/yp-affondo-incrociato.b.webp"
+],
+"yp-ago-filo": [
+"foto/es/yp-ago-filo.a.webp",
+"foto/es/yp-ago-filo.b.webp"
+],
+"yp-aquila": [
+"foto/es/yp-aquila.a.webp",
+"foto/es/yp-aquila.b.webp"
+],
+"yp-bambino": [
+"foto/es/yp-bambino.a.webp",
+"foto/es/yp-bambino.b.webp"
+],
+"yp-bambino-felice": [
+"foto/es/yp-bambino-felice.a.webp",
+"foto/es/yp-bambino-felice.b.webp"
+],
+"yp-barca": [
+"foto/es/yp-barca.a.webp",
+"foto/es/yp-barca.b.webp"
+],
+"yp-bicycle": [
+"foto/es/yp-bicycle.a.webp",
+"foto/es/yp-bicycle.b.webp"
+],
+"yp-bird-dog": [
+"foto/es/yp-bird-dog.a.webp",
+"foto/es/yp-bird-dog.b.webp"
+],
+"yp-cerchi-anca": [
+"foto/es/yp-cerchi-anca.a.webp",
+"foto/es/yp-cerchi-anca.b.webp"
+],
+"yp-clamshell": [
+"foto/es/yp-clamshell.a.webp",
+"foto/es/yp-clamshell.b.webp"
+],
+"yp-cobra": [
+"foto/es/yp-cobra.a.webp",
+"foto/es/yp-cobra.b.webp"
+],
+"yp-coccodrillo": [
+"foto/es/yp-coccodrillo.a.webp",
+"foto/es/yp-coccodrillo.b.webp"
+],
+"yp-dead-bug": [
+"foto/es/yp-dead-bug.a.webp",
+"foto/es/yp-dead-bug.b.webp"
+],
+"yp-donkey": [
+"foto/es/yp-donkey.a.webp",
+"foto/es/yp-donkey.b.webp"
+],
+"yp-double-leg": [
+"foto/es/yp-double-leg.a.webp",
+"foto/es/yp-double-leg.b.webp"
+],
+"yp-farfalla": [
+"foto/es/yp-farfalla.a.webp",
+"foto/es/yp-farfalla.b.webp"
+],
+"yp-femorali": [
+"foto/es/yp-femorali.a.webp",
+"foto/es/yp-femorali.b.webp"
+],
+"yp-flessori-anca": [
+"foto/es/yp-flessori-anca.a.webp",
+"foto/es/yp-flessori-anca.b.webp"
+],
+"yp-forbici": [
+"foto/es/yp-forbici.a.webp",
+"foto/es/yp-forbici.b.webp"
+],
+"yp-gatto-mucca": [
+"foto/es/yp-gatto-mucca.a.webp",
+"foto/es/yp-gatto-mucca.b.webp"
+],
+"yp-glute-bridge": [
+"foto/es/yp-glute-bridge.a.webp",
+"foto/es/yp-glute-bridge.b.webp"
+],
+"yp-guerriero-1": [
+"foto/es/yp-guerriero-1.a.webp",
+"foto/es/yp-guerriero-1.b.webp"
+],
+"yp-guerriero-2": [
+"foto/es/yp-guerriero-2.a.webp",
+"foto/es/yp-guerriero-2.b.webp"
+],
+"yp-guerriero-3": [
+"foto/es/yp-guerriero-3.a.webp",
+"foto/es/yp-guerriero-3.b.webp"
+],
+"yp-guerriero-rovescio": [
+"foto/es/yp-guerriero-rovescio.a.webp",
+"foto/es/yp-guerriero-rovescio.b.webp"
+],
+"yp-idrante": [
+"foto/es/yp-idrante.a.webp",
+"foto/es/yp-idrante.b.webp"
+],
+"yp-locusta": [
+"foto/es/yp-locusta.a.webp",
+"foto/es/yp-locusta.b.webp"
+],
+"yp-mezzo-piccione": [
+"foto/es/yp-mezzo-piccione.a.webp",
+"foto/es/yp-mezzo-piccione.b.webp"
+],
+"yp-montagna": [
+"foto/es/yp-montagna.a.webp",
+"foto/es/yp-montagna.b.webp"
+],
+"yp-mountain": [
+"foto/es/yp-mountain.a.webp",
+"foto/es/yp-mountain.b.webp"
+],
+"yp-plank": [
+"foto/es/yp-plank.a.webp",
+"foto/es/yp-plank.b.webp"
+],
+"yp-plank-gamba": [
+"foto/es/yp-plank-gamba.a.webp",
+"foto/es/yp-plank-gamba.b.webp"
+],
+"yp-ponte": [
+"foto/es/yp-ponte.a.webp",
+"foto/es/yp-ponte.b.webp"
+],
+"yp-ponte-una": [
+"foto/es/yp-ponte-una.a.webp",
+"foto/es/yp-ponte-una.b.webp"
+],
+"yp-push-up": [
+"foto/es/yp-push-up.a.webp",
+"foto/es/yp-push-up.b.webp"
+],
+"yp-reverse-crunch": [
+"foto/es/yp-reverse-crunch.a.webp",
+"foto/es/yp-reverse-crunch.b.webp"
+],
+"yp-side-plank": [
+"foto/es/yp-side-plank.a.webp",
+"foto/es/yp-side-plank.b.webp"
+],
+"yp-squat": [
+"foto/es/yp-squat.a.webp",
+"foto/es/yp-squat.b.webp"
+],
+"yp-sumo": [
+"foto/es/yp-sumo.a.webp",
+"foto/es/yp-sumo.b.webp"
+],
+"yp-swimming": [
+"foto/es/yp-swimming.a.webp",
+"foto/es/yp-swimming.b.webp"
+],
+"yp-teaser": [
+"foto/es/yp-teaser.a.webp",
+"foto/es/yp-teaser.b.webp"
+],
+"yp-torsione-supina": [
+"foto/es/yp-torsione-supina.a.webp",
+"foto/es/yp-torsione-supina.b.webp"
+],
+"yp-triangolo": [
+"foto/es/yp-triangolo.a.webp",
+"foto/es/yp-triangolo.b.webp"
 ]
 };
 var ILLUSTRAZIONI_FONTE = 'Illustrazione di Fitness Programer (fitnessprogramer.com)';
@@ -11083,6 +11326,7 @@ function secRec(rec) {
 /* `realistica`: con il margine sui pesi (il cardio resta com'è, è a tempo).
    È questa che deve stare nei minuti dichiarati dalla persona (v22). */
 function durataGiorno(g, realistica) {
+  if (g.guidata && typeof secondiGuidata === 'function') return Math.round(secondiGuidata(g) / 60);   /* v31 L4b */
   var s = TEMPI_M.generale, prec = null;
   g.esercizi.forEach(function (e) {
     if (e.opzionale) return;
@@ -11518,6 +11762,8 @@ function conAmbito(q) {
 }
 
 function generaScheda(q) {
+  /* v31 L4b: yoga e pilates a casa hanno il loro generatore (yoga.js) */
+  if (q && q.ambito === 'yoga' && typeof generaYoga === 'function') return generaYoga(q);
   q = conAmbito(q);
   var fam = famiglia(q.obiettivo);
   var str = struttura(q.giorni, q.esperienza | 0, q);
@@ -11916,6 +12162,333 @@ function nomeSeconda(sec) {
 if (false) module.exports = { generaScheda: generaScheda, generaSchede: generaSchede, REGOLE: REGOLE, CONDIZIONI: CONDIZIONI,
   volumeSettimana: volumeSettimana, durataGiorno: durataGiorno, motivoEsclusione: motivoEsclusione, flagEsclusi: flagEsclusi,
   alternativaPer: alternativaPer, zonePlausibili: zonePlausibili, faseRientro: faseRientro, RIENTRO: RIENTRO };
+
+
+/* ===== youtube-yoga.js ===== */
+/* youtube-yoga.js — v31 L4b: un video per posa, scelto a mano su canali di istruttori e fisioterapisti.
+   Scritto a mano (09/12/2026): ogni link è stato aperto e controllato. Si apre solo con la rete. */
+var YOUTUBE_YOGA_DATI = {
+};
+
+
+/* ===== yoga.js ===== */
+/* yoga.js — v31 L4b (grill-me con Luigi del 23/11 e del 09/12/2026): l'ambito «Yoga e pilates a casa».
+
+   - Catalogo POSE: pose di yoga, esercizi di pilates, glutei/gambe, addome, mobility e total body a corpo libero
+     (o con un elastico). Ogni voce ha l'animazione di fitnessprogramer (strumenti/illustrazioni.py, chiavi yp-),
+     i tag di rischio uguali a quelli del motore (prono, supino, capovolto, polso, ginocchio…) e un consiglio.
+   - generaYoga(q): la settimana con i tipi scelti nel questionario, nei minuti scelti (vincolo rigido, come per
+     le altre schede: riscaldamento e rilassamento finale sono dentro il tempo). La forma della scheda è quella del
+     motore, così Home, settimana, registro e storico funzionano uguali.
+   - vGuidata(): la seduta guidata col conto alla rovescia; prima di partire si può cambiare il tipo di oggi.
+
+   Fonti (bibliografia.csv): K27 cos'è il pilates (centro, controllo, respiro, precisione, fluidità); K15 pilates nel
+   colon irritabile; K16 lo yoga non riduce in modo significativo i sintomi del colon irritabile; K28, K29, K30
+   pilates, yoga ed esercizio nel mal di schiena (piccolo beneficio, nessun tipo migliore); K31 la forza a tutto
+   ROM migliora la mobilità quanto lo stretching; K18 respirazione diaframmatica (reflusso, ansia); K25 pavimento
+   pelvico; A02 serie vicine al cedimento anche con carichi leggeri. Struttura delle sedute di pilates e tenute
+   «per alcuni respiri» dai libri L69 (pp. 270-271) e L70 (pp. 182, 190), che servono a impostare, non a citare. */
+
+var TIPI_YOGA = {
+  pilates:  { nome: 'Pilates', fonti: ['K27', 'K15', 'K28'],
+              idea: 'Controllo del centro, respiro e movimenti precisi: poche ripetizioni fatte bene.' },
+  yoga:     { nome: 'Yoga', fonti: ['K29', 'K18'],
+              idea: 'Pose tenute per alcuni respiri lenti: equilibrio, forza e mobilità insieme.' },
+  glutei:   { nome: 'Glutei e gambe', fonti: ['A02', 'K19'],
+              idea: 'A corpo libero o con l\'elastico: serie vicine alla fatica, il carico leggero basta se ci arrivi vicino.' },
+  addome:   { nome: 'Addome', fonti: ['K30', 'K27'],
+              idea: 'Tenute e movimenti lenti del centro, senza trattenere il fiato.' },
+  mobility: { nome: 'Mobilità', fonti: ['K31'],
+              idea: 'Movimenti ampi e controllati: la mobilità migliora anche con la forza a tutto movimento, non solo allungando.' },
+  total:    { nome: 'Total body', fonti: ['A02', 'K30'],
+              idea: 'Tutto il corpo in un circuito a corpo libero, con un ritmo che ti fa sudare ma ti lascia parlare.' }
+};
+var ORDINE_TIPI_YOGA = ['pilates', 'yoga', 'glutei', 'addome', 'mobility', 'total'];
+
+/* [id, nome, pagina fitnessprogramer, tipi, dose (s = secondi, r = ripetizioni), per lato, livello 0-2,
+    tag di rischio, consiglio, fase: 'r' riscaldamento, 'c' corpo, 'f' finale] */
+var POSE_DATI = [
+  ['yp-gatto-mucca', 'Gatto e mucca', 'cat-cow-pose', ['pilates', 'yoga', 'mobility'], { r: 8 }, false, 0, ['polso'],
+   'A quattro zampe: inspirando inarca piano la schiena e guarda avanti, espirando arrotondala e porta il mento al petto. Una vertebra alla volta.', 'r'],
+  ['yp-cerchi-anca', 'Cerchi con le anche', 'hip-circles', ['mobility', 'glutei', 'total'], { r: 8 }, true, 0, [],
+   'In piedi, mani sui fianchi: cerchi ampi e lenti col bacino, prima in un senso e poi nell\'altro.', 'r'],
+  ['yp-ago-filo', 'Ago nel filo', 'parsva-balasana-thread-the-needle-pose', ['yoga', 'mobility'], { s: 30 }, true, 0, ['polso'],
+   'A quattro zampe, fai passare un braccio sotto l\'altro e appoggia spalla e tempia: la schiena alta ruota, il bacino resta fermo.', 'r'],
+  ['yp-montagna', 'Posizione della montagna', 'tadasana-mountain-pose', ['yoga'], { s: 30 }, false, 0, [],
+   'Piedi uniti o alla larghezza dei fianchi, peso distribuito su tutta la pianta, testa che cresce verso l\'alto. Respira col diaframma.', 'r'],
+  ['yp-guerriero-1', 'Guerriero 1', 'warrior-1-pose', ['yoga'], { s: 40 }, true, 0, ['ginocchio', 'sopratesta'],
+   'Affondo lungo, piede dietro a 45 gradi, braccia in alto. Il ginocchio avanti resta sopra la caviglia.', 'c'],
+  ['yp-guerriero-2', 'Guerriero 2', 'warrior-2-pose', ['yoga', 'glutei'], { s: 40 }, true, 0, ['ginocchio'],
+   'Gambe larghe, ginocchio avanti piegato in linea col piede, braccia aperte all\'altezza delle spalle, sguardo sopra la mano.', 'c'],
+  ['yp-guerriero-rovescio', 'Guerriero rovesciato', 'reverse-warrior-pose', ['yoga'], { s: 30 }, true, 0, ['ginocchio'],
+   'Dal guerriero 2 porta il braccio avanti in alto e indietro, la mano dietro scivola sulla gamba: allunghi il fianco.', 'c'],
+  ['yp-triangolo', 'Triangolo', 'utthita-trikonasana-extended-triangle-pose', ['yoga', 'mobility'], { s: 40 }, true, 1, [],
+   'Gambe dritte e larghe, scendi di lato con il busto lungo: la mano va sulla tibia o su un mattoncino, non per forza a terra.', 'c'],
+  ['yp-guerriero-3', 'Guerriero 3', 'warrior-3-pose', ['yoga', 'glutei'], { s: 30 }, true, 2, ['caviglia'],
+   'In equilibrio su una gamba, busto e gamba dietro paralleli al pavimento. Bacino dritto: l\'anca della gamba alta non si apre.', 'c'],
+  ['yp-aquila', 'Aquila', 'garudasana-eagle-pose', ['yoga'], { s: 30 }, true, 2, ['ginocchio', 'caviglia'],
+   'Gambe e braccia intrecciate, ginocchia piegate: l\'equilibrio viene dal guardare un punto fermo.', 'c'],
+  ['yp-affondo-basso', 'Affondo basso', 'anjaneyasana-low-lunge-pose', ['yoga', 'mobility'], { s: 40 }, true, 0, ['ginocchio'],
+   'Ginocchio dietro a terra (su un cuscino), bacino che scende in avanti: senti allungare la parte davanti dell\'anca.', 'c'],
+  ['yp-mezzo-piccione', 'Allungamento del gluteo da sdraiato', 'lying-glute-stretch', ['yoga', 'mobility', 'glutei'], { s: 45 }, true, 0, ['supino'],
+   'Supino, appoggia una caviglia sul ginocchio opposto e tira verso di te la coscia di sotto: è il piccione, ma senza carico sul ginocchio.', 'c'],
+  ['yp-90-90', 'Anche 90-90', '90-90-hip-stretch', ['mobility', 'glutei'], { r: 6 }, true, 0, ['anca'],
+   'Seduto, tutte e due le ginocchia piegate a 90 gradi: ruota piano le gambe da un lato all\'altro tenendo il busto alto.', 'c'],
+  ['yp-farfalla', 'Farfalla', 'badhakonasana-butterfly-pose', ['yoga', 'mobility'], { s: 45 }, false, 0, [],
+   'Seduto con le piante dei piedi unite: schiena lunga, ginocchia che scendono da sole, niente rimbalzi.', 'f'],
+  ['yp-cobra', 'Cobra', 'cobra-abdominal-stretch', ['yoga', 'pilates', 'mobility'], { s: 30 }, false, 0, ['prono', 'lombare', 'addome'],
+   'Pancia a terra, spingi con le mani e alza il petto quanto basta a sentire la schiena lavorare senza fastidio.', 'c'],
+  ['yp-locusta', 'Locusta (superman)', 'superman', ['yoga', 'pilates'], { s: 25 }, false, 1, ['prono', 'lombare', 'addome'],
+   'Pancia a terra, alza petto, braccia e gambe di pochi centimetri allungandoti: è la schiena a lavorare, non il collo.', 'c'],
+  ['yp-swimming', 'Swimming (nuoto a terra)', 'swimming', ['pilates'], { s: 30 }, false, 1, ['prono', 'lombare', 'addome'],
+   'A pancia in giù, braccia e gambe tese e appena sollevate: muovile alternate e piccole, come uno sbattere di gambe, respirando a ritmo.', 'c'],
+  ['yp-ponte', 'Ponte', 'bridge-pose', ['yoga', 'pilates', 'glutei'], { s: 30 }, false, 0, ['supino'],
+   'Supino, piedi vicini ai glutei: alza il bacino una vertebra alla volta e riscendi allo stesso modo.', 'c'],
+  ['yp-barca', 'Barca', 'boat-pose', ['yoga', 'addome'], { s: 25 }, false, 1, ['flesso', 'addome', 'lombare'],
+   'Seduto, busto inclinato indietro e gambe alzate (piegate all\'inizio): schiena dritta, respira.', 'c'],
+  ['yp-torsione-supina', 'Torsione da sdraiato', 'supine-spinal-twist', ['yoga', 'mobility', 'pilates'], { s: 40 }, true, 0, ['supino'],
+   'Supino, porta un ginocchio dall\'altra parte e lascia le spalle a terra: espira e lascia andare.', 'f'],
+  ['yp-bambino-felice', 'Bambino felice', 'happy-baby-pose', ['yoga', 'mobility'], { s: 40 }, false, 0, ['supino'],
+   'Supino, afferra i piedi con le ginocchia larghe verso le ascelle: il sacro resta appoggiato.', 'f'],
+  ['yp-bambino', 'Posizione del bambino', 'balasana-child-pose', ['yoga', 'pilates', 'mobility'], { s: 45 }, false, 0, ['ginocchio', 'addome'],
+   'In ginocchio, siediti sui talloni e porta la fronte a terra con le braccia avanti: respira nella schiena.', 'f'],
+  ['yp-coccodrillo', 'Respiro col diaframma (coccodrillo)', 'makarasana-crocodile-pose', ['yoga', 'pilates', 'addome', 'mobility', 'glutei', 'total'], { s: 90 }, false, 0, ['prono'],
+   'Prono, fronte sulle mani: piega piano una gamba alla volta per sciogliere i fianchi, poi resta fermo. Inspira dal naso sentendo la pancia premere a terra, espira più lungo di come inspiri.', 'f'],
+  ['yp-dead-bug', 'Dead bug', 'dead-bug', ['pilates', 'addome', 'total'], { r: 8 }, true, 0, ['supino'],
+   'Supino, braccia e ginocchia in alto: allunga braccio e gamba opposti senza che la schiena si stacchi dal pavimento.', 'c'],
+  ['yp-bird-dog', 'Bird dog', 'bird-dog', ['pilates', 'addome', 'glutei'], { r: 8 }, true, 0, ['polso'],
+   'A quattro zampe, allunga braccio e gamba opposti: bacino fermo come se avessi un bicchiere sulla schiena.', 'c'],
+  ['yp-double-leg', 'Double leg stretch', 'double-leg-stretch', ['pilates', 'addome'], { r: 8 }, false, 1, ['supino', 'flesso', 'addome'],
+   'Supino con testa e spalle alzate: allunga braccia e gambe, poi richiudi abbracciando le ginocchia. Espira allungando.', 'c'],
+  ['yp-forbici', 'Forbici', 'leg-scissors', ['pilates', 'addome'], { r: 10 }, false, 1, ['supino', 'lombare'],
+   'Supino, gambe alte che si incrociano: più scendono più è difficile, la schiena resta appoggiata.', 'c'],
+  ['yp-teaser', 'Teaser', 'teaser-pilates', ['pilates', 'addome'], { r: 5 }, false, 2, ['flesso', 'addome', 'lombare'],
+   'Da sdraiato sali a V arrotolando la colonna, braccia verso i piedi, e riscendi lentamente. Gambe piegate per cominciare.', 'c'],
+  ['yp-reverse-crunch', 'Crunch inverso', 'reverse-crunch', ['addome'], { r: 10 }, false, 0, ['supino', 'flesso', 'addome'],
+   'Supino, ginocchia piegate: porta il bacino verso il petto staccandolo appena da terra, senza slancio.', 'c'],
+  ['yp-plank', 'Plank', 'plank', ['pilates', 'addome', 'total'], { s: 30 }, false, 0, ['polso', 'valsalva'],
+   'Avambracci a terra, corpo in linea dalla testa ai talloni, glutei contratti. Respira normalmente.', 'c'],
+  ['yp-side-plank', 'Plank laterale', 'side-bridge', ['pilates', 'addome'], { s: 25 }, true, 0, ['spalla'],
+   'Su una mano (o sull\'avambraccio, più facile), corpo in linea di lato e bacino alto. Ginocchia a terra per cominciare.', 'c'],
+  ['yp-plank-gamba', 'Plank con gamba alzata', 'plank-leg-lift', ['pilates', 'glutei', 'total'], { r: 8 }, true, 1, ['polso', 'valsalva'],
+   'Dal plank alza una gamba tesa di pochi centimetri senza ruotare il bacino.', 'c'],
+  ['yp-ponte-una', 'Ponte su una gamba', 'single-leg-bridge', ['glutei', 'pilates'], { r: 10 }, true, 1, ['supino'],
+   'Supino, un piede a terra e l\'altra gamba tesa: spingi col tallone e tieni il bacino dritto.', 'c'],
+  ['yp-glute-bridge', 'Ponte per i glutei', 'glute-bridge', ['glutei', 'total'], { r: 15 }, false, 0, ['supino'],
+   'Supino, spingi coi talloni e stringi i glutei in alto per un secondo. Con l\'elastico sopra le ginocchia è più duro.', 'c'],
+  ['yp-clamshell', 'Conchiglia', 'side-lying-clam', ['glutei', 'pilates'], { r: 15 }, true, 0, [],
+   'Sul fianco, ginocchia piegate: apri il ginocchio di sopra tenendo i piedi uniti, il bacino non rotola indietro.', 'c'],
+  ['yp-idrante', 'Idrante', 'fire-hydrant', ['glutei'], { r: 12 }, true, 0, ['polso'],
+   'A quattro zampe, alza di lato il ginocchio piegato fino all\'altezza dell\'anca, senza inclinare il busto.', 'c'],
+  ['yp-donkey', 'Calcio dietro a quattro zampe', 'banded-donkey-kicks', ['glutei'], { r: 12 }, true, 0, ['polso'],
+   'A quattro zampe, spingi il tallone verso il soffitto con il ginocchio piegato: lavora il gluteo, non la schiena. Con l\'elastico sopra le ginocchia è più duro.', 'c'],
+  ['yp-abduzione', 'Gamba di lato in piedi', 'standing-hip-abduction', ['glutei'], { r: 15 }, true, 0, [],
+   'In piedi, tieniti a una sedia e porta la gamba tesa di lato, lenta in salita e in discesa. Con l\'elastico se ce l\'hai.', 'c'],
+  ['yp-sumo', 'Squat sumo', 'bodyweight-sumo-squat', ['glutei', 'total'], { r: 15 }, false, 0, ['ginocchio'],
+   'Piedi larghi e punte in fuori, scendi con le ginocchia che seguono le punte e risali spingendo coi talloni.', 'c'],
+  ['yp-squat', 'Squat a corpo libero', 'bodyweight-squat', ['total', 'glutei'], { r: 15 }, false, 0, ['ginocchio'],
+   'Piedi alla larghezza delle spalle, scendi come per sederti e risali senza fermarti in alto.', 'c'],
+  ['yp-affondo-dietro', 'Affondo all\'indietro', 'reverse-lunge', ['glutei', 'total'], { r: 10 }, true, 0, ['ginocchio'],
+   'Fai un passo lungo indietro e scendi finché il ginocchio sfiora il pavimento, poi torna su spingendo col piede davanti.', 'c'],
+  ['yp-affondo-incrociato', 'Affondo incrociato', 'curtsy-lunge', ['glutei'], { r: 10 }, true, 1, ['ginocchio'],
+   'Porta il piede indietro e in diagonale, dietro l\'altro, e scendi: lavora molto il gluteo medio.', 'c'],
+  ['yp-push-up', 'Piegamenti (anche sulle ginocchia)', 'push-up', ['total'], { r: 10 }, false, 0, ['polso', 'spalla-ant'],
+   'Mani poco più larghe delle spalle, corpo in linea: sulle ginocchia finché 10 piegamenti pieni non diventano facili.', 'c'],
+  ['yp-mountain', 'Mountain climber', 'mountain-climber', ['total', 'addome'], { s: 30 }, false, 1, ['polso', 'impatto'],
+   'Da plank con le braccia tese porta le ginocchia al petto alternandole: ritmo sostenuto ma bacino basso.', 'c'],
+  ['yp-bicycle', 'Crunch bicicletta', 'bicycle-crunch', ['addome'], { r: 12 }, false, 1, ['supino', 'flesso', 'crunch', 'addome'],
+   'Supino, porta il gomito verso il ginocchio opposto mentre l\'altra gamba si allunga: lento, senza tirare il collo.', 'c'],
+  ['yp-flessori-anca', 'Allungamento dei flessori dell\'anca', 'kneeling-hip-flexor-stretch', ['mobility', 'glutei', 'total'], { s: 40 }, true, 0, ['ginocchio'],
+   'In ginocchio su un lato, bacino in avanti e gluteo dietro contratto: senti tirare davanti all\'anca.', 'f'],
+  ['yp-femorali', 'Allungamento dei femorali da sdraiato', 'lying-hamstring-stretch', ['mobility', 'total', 'pilates'], { s: 40 }, true, 0, ['supino'],
+   'Supino, porta una gamba tesa in alto tenendola dietro la coscia o con un asciugamano: niente strappi.', 'f']
+];
+
+var POSE = {};
+POSE_DATI.forEach(function (p) {
+  POSE[p[0]] = { id: p[0], nome: p[1], fp: p[2], tipi: p[3], dose: p[4], lati: p[5], liv: p[6], f: p[7], cue: p[8], fase: p[9] };
+});
+/* le pose entrano anche in ESERCIZI, così registro, storico, ricerca e illustrazioni le trattano come le altre */
+if (typeof ESERCIZI !== 'undefined') Object.keys(POSE).forEach(function (id) {
+  var p = POSE[id];
+  if (ESERCIZI[id]) return;
+  ESERCIZI[id] = {
+    nome: p.nome, gruppo: 'Yoga e pilates', target: p.tipi.map(function (t) { return TIPI_YOGA[t].nome.toLowerCase(); }).join(', '),
+    tempo_s: p.dose.s || undefined, props: ['floor'], yoga: true,
+    setup: [['Attrezzo', 'Un tappetino; l\'elastico solo dove lo dice']],
+    tecnica: [p.cue, p.lati ? 'Fai prima un lato e poi l\'altro.' : 'Respira con calma: non trattenere mai il fiato.'],
+    errori: [], alternativa: ''
+  };
+});
+
+var SEC_RIP = 4, SEC_CAMBIO = 10;
+function secondiPosa(p, liv) {
+  var b = p.dose.s ? p.dose.s + (liv >= 2 ? 15 : liv === 1 ? 5 : 0) : (p.dose.r + (liv >= 2 ? 2 : 0)) * SEC_RIP;
+  return b * (p.lati ? 2 : 1);
+}
+function dosePosa(p, liv) {
+  return p.dose.s ? (p.dose.s + (liv >= 2 ? 15 : liv === 1 ? 5 : 0)) + ' sec' : String(p.dose.r + (liv >= 2 ? 2 : 0));
+}
+
+/* Le pose che la persona può fare: niente tag esclusi da dolori, rientri e condizioni (come nel motore), e il livello. */
+function poseAdatte(q) {
+  var esclusi = typeof flagEsclusi === 'function' ? flagEsclusi(q) : {};
+  var livMax = (q.esperienza | 0) >= 2 ? 2 : (q.esperienza | 0) === 1 ? 1 : 0;
+  return Object.keys(POSE).filter(function (id) {
+    var p = POSE[id];
+    return p.liv <= livMax && !p.f.some(function (x) { return esclusi[x]; });
+  });
+}
+
+/* Una seduta di un tipo, dentro `minuti`: riscaldamento (circa il 15%), corpo, rilassamento finale col respiro.
+   `giro` sposta la scelta fra pose equivalenti, così le sedute e i blocchi non sono tutti uguali. */
+function sedutaYoga(tipo, q, minuti, giro, blocco) {
+  var adatte = poseAdatte(q), liv = Math.min(blocco | 0, 2);
+  var del = function (fase) {
+    var l = adatte.filter(function (id) { return POSE[id].fase === fase && POSE[id].tipi.indexOf(tipo) >= 0; });
+    var k = l.length ? (giro | 0) % l.length : 0;
+    return l.slice(k).concat(l.slice(0, k));
+  };
+  var tot = minuti * 60, usati = 0, seq = [];
+  var metti = function (id) {
+    var s = secondiPosa(POSE[id], liv) + SEC_CAMBIO;
+    if (usati + s > tot) return false;
+    seq.push({ ex: id, blocco: { r: 'Riscaldamento', c: TIPI_YOGA[tipo].nome, f: 'Rilassamento' }[POSE[id].fase],
+               serie: 1, rip: dosePosa(POSE[id], liv), rir: '', rec: SEC_CAMBIO + ' sec', guidata: true });
+    usati += s; return true;
+  };
+  var fin = del('f'), risc = del('r'), corpo = del('c');
+  /* il finale si tiene da parte: col respiro (K18) chiude sempre la seduta */
+  var finale = fin.slice(0, minuti >= 30 ? 2 : 1), riservati = finale.reduce(function (a, id) { return a + secondiPosa(POSE[id], liv) + SEC_CAMBIO; }, 0);
+  tot -= riservati;
+  risc.forEach(function (id) { if (usati < tot * 0.15) metti(id); });
+  /* il corpo gira finché c'è tempo (i minuti scelti sono un vincolo rigido, in tutti e due i sensi): a ogni giro
+     lo stesso flusso, come un circuito; nello yoga il secondo giro è la ripetizione del flusso */
+  for (var g = 0; g < 60 && corpo.length; g++) {
+    var prima = usati;
+    corpo.forEach(function (id) { metti(id); });
+    if (usati === prima) break;
+  }
+  tot += riservati;
+  finale.forEach(metti);
+  return seq;
+}
+function secondiGuidata(g) {
+  return (g.esercizi || []).reduce(function (a, e) {
+    var p = POSE[e.ex]; if (!p) return a;
+    var n = /sec/.test(e.rip) ? parseInt(e.rip, 10) : parseInt(e.rip, 10) * SEC_RIP;
+    return a + n * (p.lati ? 2 : 1) + SEC_CAMBIO;
+  }, 0);
+}
+
+/* La settimana: i tipi scelti, alternati nei giorni. */
+function generaYoga(q) {
+  var tipi = (q.tipiYoga && q.tipiYoga.length ? q.tipiYoga : ['pilates', 'yoga', 'mobility']).filter(function (t) { return TIPI_YOGA[t]; });
+  var giorni = Math.max(1, Math.min(7, q.giorni | 0 || 3)), minuti = q.minuti || 30, lettere = 'ABCDEFG';
+  var settimana = []; for (var i = 0; i < giorni; i++) settimana.push(tipi[i % tipi.length]);
+  var blocchi = [0, 1, 2].map(function (b) {
+    return {
+      id: b + 1,
+      nome: 'Blocco ' + (b + 1) + ' — ' + ['imparare le pose', 'tenute più lunghe', 'varianti più difficili'][b],
+      idea: ['Le pose e il respiro: meglio poche ripetizioni fatte bene.', 'Qualche secondo e qualche ripetizione in più.',
+             'Entrano le varianti di livello più alto, se la tua esperienza lo permette.'][b],
+      giorni: settimana.map(function (t, i) {
+        return { id: lettere[i], nome: 'Seduta ' + lettere[i] + ' — ' + TIPI_YOGA[t].nome.toLowerCase(), focus: TIPI_YOGA[t].nome,
+                 tipoYoga: t, guidata: true, riscaldamento: [], esercizi: sedutaYoga(t, q, minuti, i + b * 2, b) };
+      })
+    };
+  });
+  var voci = tipi.map(function (t) { return [TIPI_YOGA[t].nome, TIPI_YOGA[t].idea + ' [' + TIPI_YOGA[t].fonti.join(', ') + ']']; });
+  if (tipi.indexOf('yoga') >= 0 && typeof condizioniAttive === 'function' && condizioniAttive(q).indexOf('ibs') >= 0)
+    voci.push(['Yoga e colon irritabile', 'Lo yoga fa bene a respiro e mobilità, ma non riduce in modo dimostrato i sintomi del colon irritabile; il pilates e l\'attività aerobica moderata hanno prove migliori. Resta valido il parere del gastroenterologo. [K16, K15]']);
+  voci.push(['Respiro', 'Ogni seduta finisce con un paio di minuti di respirazione col diaframma: aiuta a calmarsi ed è utile anche col reflusso. [K18]']);
+  return {
+    versione: 'yoga-1', generata: true,
+    nome: 'Yoga e pilates a casa — ' + tipi.map(function (t) { return TIPI_YOGA[t].nome.toLowerCase(); }).join(', '),
+    settimanePerBlocco: 4, settimanaScarico: 0, ciclo: 1, target: {},
+    blocchi: blocchi,
+    perche: { voci: voci, mancanti: {}, avvisi: [], yoga: true },
+    core: null, tempo: null, riscaldamento: null, extra: [], glossario: [], primaVolta: [],
+    principi: voci.map(function (v) { return { t: v[0], d: v[1] }; })
+  };
+}
+
+/* ---------- la seduta guidata ---------- */
+var GUIDA = { t: null, resto: 0, pausa: false };
+function sequenzaGuidata(g) {
+  var o = S.yogaOggi;
+  if (o && o.data === oggi() && o.giorno === g.id && TIPI_YOGA[o.tipo] && o.tipo !== g.tipoYoga)
+    return sedutaYoga(o.tipo, S.questionario, S.questionario.minuti || 30, 0, statoCiclo().indice);
+  return g.esercizi;
+}
+function vGuidata() {
+  var g = giornoDi(S.ctx.giorno);
+  if (!g) return vHome();
+  var seq = sequenzaGuidata(g), i = S.ctx.i | 0, tipo = (S.yogaOggi && S.yogaOggi.data === oggi() && S.yogaOggi.giorno === g.id && S.yogaOggi.tipo) || g.tipoYoga;
+  var h = testata(TIPI_YOGA[tipo] ? TIPI_YOGA[tipo].nome : 'Seduta guidata', g.nome, 'giorno') + '<main class="guidata">';
+  if (!S.ctx.via) {
+    h += '<p class="dim">' + esc(TIPI_YOGA[tipo] ? TIPI_YOGA[tipo].idea : '') + '</p><h2>Oggi preferisci altro?</h2><div class="qz-pills">' +
+      ORDINE_TIPI_YOGA.map(function (t) { return '<button class="pill' + (t === tipo ? ' on' : '') + '" data-tipo-oggi="' + t + '">' + esc(TIPI_YOGA[t].nome) + '</button>'; }).join('') +
+      '</div><ol class="guidata-elenco">' + seq.map(function (e) { return '<li>' + esc(POSE[e.ex] ? POSE[e.ex].nome : nomeDi(e.ex)) + ' <span class="dim">' + esc(e.rip + (/sec/.test(e.rip) ? '' : ' ripetizioni') + (POSE[e.ex] && POSE[e.ex].lati ? ' per lato' : '')) + '</span></li>'; }).join('') +
+      '</ol><p class="dim">Circa ' + Math.round(secondiGuidata({ esercizi: seq }) / 60) + ' minuti.</p><button class="primary continua" id="gd-via">Comincia</button></main>';
+    return h;
+  }
+  if (i >= seq.length) return h + '<h2>Fatto</h2><button class="primary continua" id="gd-fine">Chiudi la seduta</button></main>';
+  var e = seq[i], p = POSE[e.ex] || {}, prossima = seq[i + 1];
+  h += '<p class="dim">' + (i + 1) + ' di ' + seq.length + ' · ' + esc(e.blocco || '') + '</p>' +
+    (typeof ILLUSTRAZIONI !== 'undefined' && ILLUSTRAZIONI[e.ex] ? '<div class="guidata-media"><img src="' + ILLUSTRAZIONI[e.ex] + '" alt="' + esc(p.nome || '') + '"></div>' : '') +
+    '<h2>' + esc(p.nome || nomeDi(e.ex)) + '</h2><p>' + esc(p.cue || '') + '</p>' +
+    '<div class="guidata-tempo" id="gd-tempo" aria-live="polite"></div>' + (/sec/.test(e.rip) ? '' : '<p class="dim guidata-rip">' + esc(e.rip) + ' ripetizioni' + (p.lati ? ' per lato' : '') + ', al tuo ritmo</p>') +
+    (p.lati ? '<p class="dim" id="gd-lato"></p>' : '') +
+    '<div class="guidata-tasti"><button class="ghost" id="gd-indietro">Indietro</button><button class="primary" id="gd-pausa">Pausa</button><button class="ghost" id="gd-salta">Avanti</button></div>' +
+    (prossima ? '<p class="dim">Dopo: ' + esc(POSE[prossima.ex] ? POSE[prossima.ex].nome : nomeDi(prossima.ex)) + '</p>' : '') +
+    (YOUTUBE_YOGA[e.ex] ? '<p><a href="' + YOUTUBE_YOGA[e.ex] + '" target="_blank" rel="noopener">Guarda il video (serve la rete)</a></p>' : '') + '</main>';
+  return h;
+}
+function collegaGuidata() {
+  var g = giornoDi(S.ctx.giorno); if (!g) return;
+  document.querySelectorAll('[data-tipo-oggi]').forEach(function (b) {
+    b.onclick = function () { S.yogaOggi = { data: oggi(), giorno: g.id, tipo: b.dataset.tipoOggi }; save(); render(); };
+  });
+  var via = document.getElementById('gd-via');
+  if (via) via.onclick = function () { var l = logDi(oggi(), true); l.giorno = g.id; l.inizio = l.inizio || Date.now(); delete l.fine; save(); S.ctx.via = true; S.ctx.i = 0; render(); };
+  var fine = document.getElementById('gd-fine');
+  if (fine) fine.onclick = function () { fermaGuida(); var l = S.log[oggi()]; if (l) l.fine = Date.now(); save(); vai('fine', {}); };
+  var seq = sequenzaGuidata(g), e = seq[S.ctx.i | 0];
+  if (!S.ctx.via || !e) return;
+  var p = POSE[e.ex] || {}, perLato = /sec/.test(e.rip) ? parseInt(e.rip, 10) : parseInt(e.rip, 10) * SEC_RIP;
+  var totale = perLato * (p.lati ? 2 : 1);
+  if (GUIDA.ex !== e.ex + (S.ctx.i | 0)) { GUIDA.ex = e.ex + (S.ctx.i | 0); GUIDA.resto = totale; GUIDA.pausa = false; }
+  var segna = function () {
+    var l = logDi(oggi(), true); (l.serie[e.ex] = l.serie[e.ex] || []).push({ fatto: true, rip: perLato, t: Date.now() }); save();
+  };
+  var avanti = function (fatto) { fermaGuida(); if (fatto) segna(); S.ctx.i = (S.ctx.i | 0) + 1; render(); };
+  var disegna = function () {
+    var t = document.getElementById('gd-tempo'); if (!t) return fermaGuida();
+    var r = GUIDA.resto;
+    t.textContent = r + ' s';
+    var lato = document.getElementById('gd-lato');
+    if (lato) lato.textContent = r > perLato ? 'Primo lato' : 'Secondo lato';
+  };
+  disegna();
+  fermaGuida();
+  GUIDA.t = setInterval(function () {
+    if (GUIDA.pausa) return;
+    GUIDA.resto--;
+    if (p.lati && GUIDA.resto === perLato && typeof bip === 'function') bip();
+    if (GUIDA.resto <= 0) { if (typeof bip === 'function') bip(); return avanti(true); }
+    disegna();
+  }, 1000);
+  document.getElementById('gd-pausa').onclick = function () { GUIDA.pausa = !GUIDA.pausa; this.textContent = GUIDA.pausa ? 'Riprendi' : 'Pausa'; };
+  document.getElementById('gd-salta').onclick = function () { avanti(true); };
+  document.getElementById('gd-indietro').onclick = function () { fermaGuida(); S.ctx.i = Math.max(0, (S.ctx.i | 0) - 1); GUIDA.ex = null; render(); };
+}
+function fermaGuida() { if (GUIDA.t) clearInterval(GUIDA.t); GUIDA.t = null; }
+
+/* I video «guarda il video»: scelti a mano su canali di istruttori e fisioterapisti, uno per voce (youtube-yoga.js). */
+var YOUTUBE_YOGA = typeof YOUTUBE_YOGA_DATI !== 'undefined' ? YOUTUBE_YOGA_DATI : {};
+
+if (false) module.exports = { POSE: POSE, TIPI_YOGA: TIPI_YOGA, generaYoga: generaYoga, sedutaYoga: sedutaYoga, secondiGuidata: secondiGuidata };
 
 
 /* ===== nutrizione.js: solo nella copia locale ===== */
@@ -33515,7 +34088,7 @@ function bozzaQuestionario() {
       allergieTesto: al.allergieTesto || '', nessunaAllergia: !!al.nessunaAllergia,
       piace: (v.piace || []).slice(), piaceTesto: v.piaceTesto || '',
       divisione: v.divisione || 'auto', ruota: v.ruota || 'si',
-      ambito: v.ambito || 'sala', attrezziCasa: (v.attrezziCasa || []).slice(),
+      ambito: v.ambito || 'sala', attrezziCasa: (v.attrezziCasa || []).slice(), tipiYoga: (v.tipiYoga || []).slice(),
       cedimento: v.cedimento || 'auto', ripetizioni: v.ripetizioni || 'auto', cardio: v.cardio || 'auto',
       preferiti: (v.preferiti || []).slice(), odiati: (v.odiati || []).slice(),
       pasti: v.pasti || 4, integratori: v.integratori || [], nonMangia: v.nonMangia || '',
@@ -33773,7 +34346,8 @@ function mancaRisposta(d) {
 var QZ_DIVISIONI = [['auto', 'Decidi tu'], ['full', 'Full body'], ['ul', 'Parte alta / parte bassa'],
   ['ppl', 'Spinta / tirata / gambe'], ['mono', 'Monofrequenza (un muscolo per seduta)']];
 /* v28 (R13): l'ambito della scheda e gli attrezzi di casa */
-var QZ_AMBITI = [['sala', 'Sala pesi'], ['corpo', 'Corpo libero'], ['calisthenics', 'Calisthenics'], ['casa', 'A casa']];
+var QZ_AMBITI = [['sala', 'Sala pesi'], ['corpo', 'Corpo libero'], ['calisthenics', 'Calisthenics'], ['casa', 'A casa'], ['yoga', 'Yoga e pilates a casa']];
+var QZ_TIPI_YOGA = [['pilates', 'Pilates'], ['yoga', 'Yoga'], ['glutei', 'Glutei e gambe'], ['addome', 'Addome'], ['mobility', 'Mobilità'], ['total', 'Total body']];
 var ATTREZZI_CASA = [['manubri', 'Manubri'], ['panca', 'Panca'], ['kettlebell', 'Kettlebell'], ['elastici', 'Elastici'],
   ['sbarra', 'Sbarra per trazioni'], ['parallele', 'Parallele o due sedie robuste'], ['cyclette', 'Cyclette'], ['tapis', 'Tapis roulant']];
 
@@ -33895,6 +34469,8 @@ function vQuestionario() {
     if (d.ambito === 'calisthenics') h += '<p class="dim">Forza a corpo libero con sbarra e parallele, più le abilità: verticale, L-sit, front lever e muscle-up, a tappe. Chi comincia parte dalla verticale al muro.</p>';
     else if (d.ambito === 'corpo') h += '<p class="dim">Solo il peso del corpo, più una sbarra per le trazioni e le parallele per i dip ' +
       '(ci sono in quasi tutti i parchi). Bicipiti e spalle si allenano meno che con i pesi: la scheda lo dice.</p>';
+    else if (d.ambito === 'yoga') h += '<p>Che sedute ti interessano? Il motore le alterna nella settimana; ogni giorno puoi cambiare quella di oggi.</p>' +
+      pillole('tipiYoga', QZ_TIPI_YOGA, d.tipiYoga && d.tipiYoga.length ? d.tipiYoga : (d.tipiYoga = ['pilates', 'yoga', 'mobility'])) + '<p class="dim">Serve un tappetino; per glutei e gambe aiuta un elastico. Le pose che non vanno bene con i tuoi dolori o le tue condizioni non compaiono.</p>';
     else if (d.ambito === 'casa') h += '<p>Che cosa hai a casa? Se non hai niente, lascia tutto spento: la scheda sarà a corpo libero.</p>' +
       pillole('attrezziCasa', ATTREZZI_CASA, d.attrezziCasa);
     else {
@@ -37046,7 +37622,7 @@ var ESEMPI_SEZIONE = {
 function esempiChat() { return ESEMPI_SEZIONE[SEZIONE_DI[S.ctx.da]] || ESEMPI_CHAT; }
 /* il bottone tondo sopra la barra: non durante l'esercizio (coprirebbe le serie) e non dove la barra non c'è */
 function bottoneAssistente() {
-  if (S.vista === 'esercizio' || S.vista === 'giorno') return '';
+  if (S.vista === 'esercizio' || S.vista === 'giorno' || S.vista === 'guidata') return '';
   return '<button class="fab-ass" data-ass-da="' + esc(S.vista) + '" aria-label="Chiedi al Gym Assistant"><svg aria-hidden="true" viewBox="0 0 24 24">' +
     '<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg></button>';
 }
@@ -37328,7 +37904,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmxgnxpyv';
+var BUILD = 'vmxgoroyt';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -37803,7 +38379,8 @@ function render() {
     else if (v === 'preferiti') h = vPreferiti();     /* v29 (canvas): Preferiti, i cataloghi */
     else if (v === 'caricadieta') h = vCaricaDieta(); /* v29 (canvas): Carica dieta */
     else if (v === 'grafico') h = vGrafico();         /* 20/11 (canvas): un esercizio nel tempo */
-    else if (v === 'checkin') h = vCheckin();         /* 20/11 (canvas): Check-in, peso misure foto */
+    else if (v === 'checkin') h = vCheckin();
+    else if (v === 'guidata') h = vGuidata();         /* v31 L4b: yoga e pilates, seduta guidata */         /* 20/11 (canvas): Check-in, peso misure foto */
     else h = vHome();
   } catch (err) {
     /* nessun errore deve poter bloccare la navigazione */
@@ -37844,6 +38421,7 @@ function render() {
   collegaEditor();
   collegaDoloriVista();
   collegaFine();
+  if (S.vista === 'guidata') collegaGuidata(); else fermaGuida();
   collegaDieta();
   collegaPanoramicaDiario();
   collegaSpesa();
@@ -38269,6 +38847,8 @@ function caricaDischi(id) {
    Gli esercizi facoltativi (addominali) restano fuori: l'utente li vuole in
    coda, non dentro il tempo dichiarato della seduta. */
 function dettaglioDurata(g, superserie) {
+  /* v31 L4b: la seduta guidata conta i secondi delle pose */
+  if (g.guidata && typeof secondiGuidata === 'function') return { serie: 0, recuperi: 0, setup: 0, spostamenti: 0, riscaldamento: 0, avvicinamento: 0, totale: secondiGuidata(g) };
   var d = { serie: 0, recuperi: 0, setup: 0, spostamenti: 0, riscaldamento: TEMPI.generale, avvicinamento: 0 };
   var prec = null;
   eserciziDi(g).forEach(function (e) {
@@ -38605,6 +39185,7 @@ function iniziaSeduta(id, chiesto) {
   l.giorno = id; l.inizio = l.inizio && !l.fine ? l.inizio : Date.now(); delete l.fine;
   save(); toast('Cronometro partito: buon allenamento');
   var g = giornoDi(id), primo = g && eserciziDiOggi(g).filter(function (e) { return !e.opzionale; })[0];
+  if (g && g.guidata) return vai('guidata', { giorno: g.id });   /* v31 L4b: yoga e pilates col conto alla rovescia */
   if (primo) vai('esercizio', { giorno: g.id, ex: primo.ex }); else vai('giorno', { giorno: id });
 }
 /* v28 (R18): con due schede la prossima seduta è quella della scheda di oggi nel calendario */
