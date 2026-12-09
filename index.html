@@ -12165,9 +12165,26 @@ if (false) module.exports = { generaScheda: generaScheda, generaSchede: generaSc
 
 
 /* ===== youtube-yoga.js ===== */
-/* youtube-yoga.js — v31 L4b: un video per posa, scelto a mano su canali di istruttori e fisioterapisti.
-   Scritto a mano (09/12/2026): ogni link è stato aperto e controllato. Si apre solo con la rete. */
+/* youtube-yoga.js — v31 L4b (09/12/2026): un video per posa, solo da canali affidabili, si apre solo con la rete.
+   Yoga With Adriene (serie «Foundations of Yoga», una posa per video) e Jessica Valant (fisioterapista e istruttrice
+   di pilates). Le voci senza un video di questi canali dedicato proprio a quella posa restano senza link: meglio
+   niente che un canale sconosciuto. Elenco da rivedere da Luigi (TASK-V31). */
 var YOUTUBE_YOGA_DATI = {
+  'yp-gatto-mucca': 'https://www.youtube.com/watch?v=y39PrKY_4JM',
+  'yp-montagna': 'https://www.youtube.com/watch?v=NYhH8Gr35cI',
+  'yp-guerriero-1': 'https://www.youtube.com/watch?v=5rT--p_cLOc',
+  'yp-guerriero-2': 'https://www.youtube.com/watch?v=4Ejz7IgODlU',
+  'yp-guerriero-3': 'https://www.youtube.com/watch?v=HuETB2HA2FM',
+  'yp-aquila': 'https://www.youtube.com/watch?v=DSfmZHa14uI',
+  'yp-triangolo': 'https://www.youtube.com/watch?v=upFYlxZHif0',
+  'yp-cobra': 'https://www.youtube.com/watch?v=n6jrC6WeF84',
+  'yp-locusta': 'https://www.youtube.com/watch?v=0kxczNm1xF4',
+  'yp-ponte': 'https://www.youtube.com/watch?v=NnbvPeAIhmA',
+  'yp-farfalla': 'https://www.youtube.com/watch?v=B6tb4TncKhY',
+  'yp-torsione-supina': 'https://www.youtube.com/watch?v=mKC3IeldPOc',
+  'yp-bambino': 'https://www.youtube.com/watch?v=eqVMAPM00DM',
+  'yp-flessori-anca': 'https://www.youtube.com/watch?v=WtWtLhgHg7Q',
+  'yp-femorali': 'https://www.youtube.com/watch?v=ymqO4VpxlUk'
 };
 
 
@@ -37904,7 +37921,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmxgoroyt';
+var BUILD = 'vmxgove0t';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
