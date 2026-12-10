@@ -2682,6 +2682,9 @@ main.qz-pag input:not([type=checkbox]):not([type=radio]):not([type=range]) { bac
 .guidata-tasti { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 8px; }
 .guidata-elenco { margin: 0; padding-left: 1.4em; line-height: 1.7; }
 .guidata-rip { text-align: center; margin-top: -8px; }
+
+/* 10/12 (Luigi): la testata della chat (titolo, chat precedenti, nuova chat) resta ferma in alto mentre la conversazione scorre */
+header.ch-testa { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-top: max(16px, env(safe-area-inset-top)); }
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icona-192.png">
@@ -11293,26 +11296,28 @@ function tempoGenerico() {
 
 var TEMPI_M = { serie: 45, setupDischi: 90, setupMacchina: 30, setupCorpoLibero: 10, dentroBlocco: 60, fraBlocchi: 120,
                 generale: 300, avvicSerie: 75,
-                /* v22: lo stesso margine di TEMPI.margine in vista-allenamento.js. La seduta vera dura
-                   di più della somma delle voci (macchine occupate, una serie in più,
-                   il telefono): l'unica misura che abbiamo, 85 minuti contro 68 stimati,
-                   dà ×1,25. È una taratura su una persona sola, non uno studio: serve a
-                   non promettere un'ora che poi ne diventa una e mezza. */
-                margine: 1.25 };
+                /* 10/12: il margine ×1,25 (v22) gonfiava la stima: Luigi fa 7-8 esercizi da 2 serie in ~53 minuti,
+                   riscaldamento compreso, e il motore ne contava ~70 e tagliava la scheda. Con le voci sopra e i
+                   recuperi per obiettivo la somma è già vicina al vero: niente margine. */
+                margine: 1 };
 
-/* 24/11 (Luigi: «per alcuni 1 minuto e arrivo stanco alla seconda o terza serie»): recupero minimo fra le serie di
-   pesi, per tutti. 3 minuti sui multiarticolari, 2 sugli isolamenti. A10 Schoenfeld 2016 (RCT, allenati, 3x8-12: 3 min
-   meglio di 1 min per forza e coscia), A11 Grgic & Schoenfeld 2024 (meta-analisi: oltre 60-90 s meglio per
-   l'ipertrofia, meno marcato sugli isolamenti), D04 Grgic 2018 (allenati: oltre 2 min per la forza). Niente minimo
-   per core, cardio, salti, abilità, equilibrio, cuffia: lì il recupero resta quello della prescrizione. */
+/* Recupero minimo fra le serie di pesi. 10/12 (grill-me con Luigi, sostituisce il minimo 3/2 min del 24/11): per obiettivo.
+   Ipertrofia 2 min sui multiarticolari, 3 su squat, stacco e panca col bilanciere, 90 s sugli isolamenti (A10 Schoenfeld
+   2016, A11 Grgic & Schoenfeld 2024: oltre 60-90 s un po' meglio, meno sugli isolamenti); forza 3 min e 2 sugli isolamenti
+   (D04 Grgic 2018); dimagrire, salute e mantenimento 90 e 60 s (A12, L02, L13). Il timer suggerisce, si può ripartire prima.
+   Niente minimo per core, cardio, salti, abilità, equilibrio, cuffia: lì vale la prescrizione. */
 var REC_SENZA_MINIMO = /^(core|cardio|plio|sprint|agilita|abilita|equilibrio|cuffia|mobil|stretch|postura)/;
-function recMinimo(id) {
+function recMinimo(id, obiettivo) {
   var c = CATALOGO[id];
-  return !c || REC_SENZA_MINIMO.test(c.s) ? 0 : c.m ? 180 : 120;
+  if (!c || REC_SENZA_MINIMO.test(c.s)) return 0;
+  if (obiettivo === 'forza') return c.m ? 180 : 120;
+  if (/^(dimagrire|salute|mantenere)$/.test(obiettivo)) return c.m ? 90 : 60;
+  var pesante = c.m && c.a.indexOf('bilanciere') >= 0 && /^(squat|hinge|spinta-o)$/.test(c.s);
+  return pesante ? 180 : c.m ? 120 : 90;
 }
-function conRecMinimo(rec, id) {
-  var min = recMinimo(id);
-  return min && secRec(rec) < min ? min / 60 + ' min' : rec;
+function conRecMinimo(rec, id, obiettivo) {
+  var min = recMinimo(id, obiettivo);
+  return min && secRec(rec) < min ? (min % 60 ? min + ' sec' : min / 60 + ' min') : rec;
 }
 function secRec(rec) {
   var r = String(rec || ''), n = parseFloat(r);
@@ -11482,7 +11487,7 @@ function costruisciGiorno(tipo, quota, q, fam, blocco, esclusi, perche, occorren
     scelti.forEach(function (s) {
       var id = s[0], c = CATALOGO[id];
       var pr = prescrizione(id, fam, q, blocco, primo && c.m && c.a.indexOf('bilanciere') >= 0);
-      var voce = { ex: id, blocco: nomeBlocco(g), serie: s[1], rip: pr.rip, rir: pr.rir, rec: conRecMinimo(pr.rec, id) };
+      var voce = { ex: id, blocco: nomeBlocco(g), serie: s[1], rip: pr.rip, rir: pr.rir, rec: conRecMinimo(pr.rec, id, q.obiettivo) };
       if (c.ind && c.ind.length) voce.indiretti = c.ind.slice();
       if (c.m && primo) voce.avvicinamento = c.a.indexOf('bilanciere') >= 0 ? 3 : 2;
       /* sostituzione dovuta a una condizione: la si dice */
@@ -11659,6 +11664,31 @@ function aggiusta(giorni, target) {
   }
 }
 
+/* 10/12 (grill-me con Luigi): se avanza tempo, la seduta lo riempie con il volume che serve. Una serie alla volta
+   all'esercizio del gruppo più lontano dal massimo dell'intervallo (prima i prioritari), mai oltre il massimo
+   settimanale, le 4 serie a esercizio e le 11 serie per muscolo nella stessa seduta (A01, A31: più volume fa
+   crescere di più fino al tetto, poi sempre meno). Il cardio, se c'è, prende il tempo dopo. */
+function riempiTempo(giorni, target, minuti, prio) {
+  giorni.forEach(function (gg) {
+    var chiusi = [];
+    for (var giro = 0; giro < 40; giro++) {
+      var v = volumeSettimana(giorni), oggi = volumeSettimana([gg]);
+      var e = gg.esercizi.filter(function (x) {
+        var g = ESERCIZI[x.ex].gruppo;
+        return chiusi.indexOf(x) < 0 && !x.fisso && !x.opzionale && !x.perCondizione && target[g] &&
+          x.serie < REGOLE.seriePerEsercizio.max && v[g] + 1 <= target[g][1] && oggi[g] + 1 <= REGOLE.perSeduta.serie &&
+          (x.indiretti || []).every(function (i) { return !target[i] || v[i] + 0.5 <= target[i][1]; });
+      }).sort(function (a, b) {
+        var ga = ESERCIZI[a.ex].gruppo, gb = ESERCIZI[b.ex].gruppo;
+        return ((prio[gb] ? 1 : 0) - (prio[ga] ? 1 : 0)) || (v[ga] / target[ga][1] - v[gb] / target[gb][1]) || (a.serie - b.serie);
+      })[0];
+      if (!e) break;
+      e.serie++;
+      if (durataGiorno(gg, true) > minuti) { e.serie--; chiusi.push(e); }
+    }
+  });
+}
+
 /* Se la seduta sfora il tempo, si toglie una serie alla volta partendo dai
    gruppi più lontani dal minimo e mai sotto il minimo: prima si scende al
    minimo efficace, poi (solo se non basta) si dichiara che il tempo è poco. */
@@ -11684,15 +11714,14 @@ function dentroIlTempo(giorni, minuti, prio) {
       if (via) { gg.esercizi.splice(gg.esercizi.indexOf(via), 1); continue; }
       var piu = gg.esercizi.filter(function (e) { return e.serie > 2; }).sort(function (a, b) { return (a.fisso ? 1 : 0) - (b.fisso ? 1 : 0) || b.serie - a.serie; })[0];
       if (piu) { piu.serie--; continue; }
-      /* ultimo gradino: esce l'esercizio del gruppo meno importante, se ne restano almeno 3; poi 1 serie */
+      /* ultimo gradino: esce l'esercizio del gruppo meno importante, se ne restano almeno 3. Mai sotto le 2 serie
+         (10/12, Luigi): se non basta, resta l'avviso del tempo stretto */
       var resto = gg.esercizi.filter(function (e) { return !e.fisso && !e.perCondizione && e.blocco !== 'Potenza'; }).sort(function (a, b) {
         var ga = ESERCIZI[a.ex].gruppo, gb = ESERCIZI[b.ex].gruppo;
         return ((prio[ga] ? 1 : 0) - (prio[gb] ? 1 : 0)) || ((ga in ULTIMI ? ULTIMI[ga] : 3) - (gb in ULTIMI ? ULTIMI[gb] : 3));
       });
       if (resto.length && gg.esercizi.length > 3) { gg.esercizi.splice(gg.esercizi.indexOf(resto[0]), 1); continue; }
-      var uno = gg.esercizi.filter(function (e) { return e.serie > 1; })[0];
-      if (!uno) break;
-      uno.serie--;
+      break;
     }
   });
 }
@@ -11823,6 +11852,7 @@ function generaScheda(q) {
     }
     /* staNelTempo si ferma anche dopo 40 tagli senza dirlo: il controllo finale vale sempre */
     if (giorni.some(function (g) { return durataGiorno(g, true) > minuti; })) { perche.tempoStretto = true; dentroIlTempo(giorni, minuti, tv.prio); }
+    else if (!perche.volumeRidotto && !cardioPer(q, str)) riempiTempo(giorni, tCiclo, minuti, tv.prio);
     return {
       id: b + 1,
       nome: 'Blocco ' + (b + 1) + ' — ' + ['costruire la base', 'più volume, più ripetizioni', 'più carico'][b],
@@ -34820,6 +34850,26 @@ function collegaQuestionario() {
   });
   var fine = document.getElementById('qz-fine');
   if (fine) fine.onclick = function () {
+    /* 10/12 (grill-me con Luigi): rifacendo il questionario si chiede prima di sostituire la scheda in uso */
+    if (S.questionario && !QZ.confermato) {
+      var f = document.createElement('div');
+      f.className = 'foglio-fondo';
+      f.innerHTML = '<div class="foglio" role="dialog" aria-label="Sostituire la scheda?"><span class="foglio-maniglia"></span>' +
+        '<h2>Sostituisco la scheda attuale?</h2><p class="dim">Al suo posto entra quella nuova da oggi. Lo storico degli ' +
+        'allenamenti resta, e la scheda di prima la ritrovi in «Le tue schede».</p><div class="foglio-lista">' +
+        '<button data-qzc="si"><span><b>Sì, usa la scheda nuova</b></span></button>' +
+        '<button data-qzc="no"><span><b>No, tengo quella di prima</b></span></button></div></div>';
+      document.body.appendChild(f);
+      f.onclick = function (ev) {
+        var c = ev.target.closest('[data-qzc]');
+        if (!c && ev.target !== f) return;
+        f.remove();
+        if (!c) return;
+        if (c.dataset.qzc === 'si') { QZ.confermato = true; fine.onclick(); }
+        else { QZ = null; try { localStorage.removeItem(KEY_BOZZA_QZ); } catch (e) {} toast('La scheda resta quella di prima'); vaiSezione('home'); }
+      };
+      return;
+    }
     /* v28: la scheda propria va controllata; cambiare tipo di scheda (o rinnovarla) fa ripartire il ciclo */
     var vecchia = S.questionario && S.questionario.mia, nuova = !!QZ.rinnovo || (d.fonte === 'mia') !== !!vecchia;
     if (d.fonte === 'mia') {
@@ -37928,7 +37978,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmxgp04b0';
+var BUILD = 'vmxi3m3di';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -38828,7 +38878,7 @@ function recuperoDi(e) {
    resta com'è: l'ha decisa chi l'ha scritta. */
 function recScheda(e) {
   var r = recSec(e.rec);
-  return S.questionario && S.questionario.mia ? r : Math.max(r, recMinimo(e.ex));
+  return S.questionario && S.questionario.mia ? r : Math.max(r, recMinimo(e.ex, S.questionario && S.questionario.obiettivo));
 }
 function testoSec(sec) {
   var m = Math.floor(sec / 60), r = sec % 60;
@@ -38910,9 +38960,10 @@ function durataCore() {
   return Math.round(sec / 60);
 }
 
-/* Nella settimana di scarico (scelta dall'utente, v14) le serie sono dimezzate, carichi invariati. */
+/* Nella settimana di scarico (scelta dall'utente, v14) le serie sono dimezzate, carichi invariati.
+   10/12 (Luigi): mai sotto 2 serie. */
 function serieDi(e) {
-  return statoCiclo().scarico ? Math.max(1, Math.round(e.serie / 2)) : e.serie;
+  return statoCiclo().scarico ? Math.min(e.serie, Math.max(2, Math.round(e.serie / 2))) : e.serie;
 }
 
 /* Gli esercizi di una seduta, addominali compresi.
@@ -39188,7 +39239,7 @@ function chiediCheckin(id) {
   d.innerHTML = '<div class="foglio" role="dialog" aria-label="Come stai oggi?"><span class="foglio-maniglia"></span><h2>Come stai oggi?</h2>' +
     '<p class="dim">Un tocco: se oggi sei giù di energia la seduta si alleggerisce, la scheda resta quella.</p><div class="foglio-lista">' +
     '<button data-ck="bene"><span><b>Bene</b><br><span class="dim">Seduta normale</span></span></button>' +
-    '<button data-ck="stanco"><span><b>' + (f ? 'Stanca, o nei giorni del ciclo' : 'Stanco, ho dormito poco') + '</b><br><span class="dim">Una serie in meno per esercizio, 3-4 ripetizioni di margine</span></span></button>' +
+    '<button data-ck="stanco"><span><b>' + (f ? 'Stanca, o nei giorni del ciclo' : 'Stanco, ho dormito poco') + '</b><br><span class="dim">Una serie in meno dove ce ne sono più di 2, 3-4 ripetizioni di margine</span></span></button>' +
     '<button data-ck="sintomi"><span><b>Mal di pancia, reflusso o un dolore</b><br><span class="dim">Seduta leggera; segna i sintomi nel Diario, il menù di oggi ne tiene conto</span></span></button>' +
     '</div><button class="ghost" data-ck="mai">Non chiedermelo più</button></div>';
   document.body.appendChild(d);
@@ -40026,12 +40077,14 @@ function eserciziDiOggi(g) {
   /* eserciziDi() resta com'era: la durata stimata della seduta e il volume
      settimanale devono continuare a parlare della scheda, non di quello che
      si aggiunge una sera. */
-  /* v31: seduta leggera dopo il check-in: una serie in meno (almeno una) e più margine */
+  /* v31: seduta leggera dopo il check-in: una serie in meno e più margine. 10/12 (Luigi): mai sotto 2 serie;
+     dove ce ne sono già 2 resta solo il margine in più */
   var leggera = (S.log[oggi()] || {}).leggera;
   return eserciziDi(g).map(function (e) {
-    if (!leggera || !(e.serie > 1)) return e;
+    if (!leggera) return e;
     var x = {}; for (var k in e) x[k] = e[k];
-    x.serie = e.serie - 1; x.rir = '3-4';
+    if (e.serie > 2) x.serie = e.serie - 1;
+    x.rir = '3-4';
     return x;
   }).concat(extraDi(oggi()).map(function (e) {
     return { ex: e.ex, serie: e.serie, rip: e.rip, rir: e.rir, rec: e.rec,
