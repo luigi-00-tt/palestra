@@ -1124,10 +1124,8 @@ nav.cinque button svg { width: 20px; height: 20px; }
 .cd-z + .cd-z { border-top: 1px solid var(--line); margin-top: 8px; }
 .cd-esito { margin: 8px 0; padding-left: 18px; }
 .cd-esito li { margin: 4px 0; }
-.cd button.ghost, .fd button.ghost, .fd button.primary { width: 100%; margin-top: 8px; }
+.cd button.ghost { width: 100%; margin-top: 8px; }
 .cd-sc { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 6px 0; border-top: 1px solid var(--line); }
-.fd { margin-top: 14px; }
-.fd .ex.fd-alt { margin: 8px 0; cursor: default; }
 
 /* ---------- i tuoi numeri e le tue regole (v24) ---------- */
 .torna {
@@ -2156,7 +2154,6 @@ main:has(+ .cs-piede) { padding-bottom: 96px; }
 .ex .t em { font-style: normal; font-size: 13px; color: var(--text-dim); font-weight: 600; }
 .ex .t em.su { color: var(--accent); }
 .ex.finito { opacity: .55; }
-.g-chiudi { display: block; width: 100%; text-align: center; color: var(--accent); font-weight: 600; margin-top: 10px; }
 /* la pillola della seduta in corso dentro l'esercizio */
 .crono-mini {
   display: inline-block; font-size: 13.5px; color: var(--accent); background: var(--accent-soft);
@@ -11189,7 +11186,8 @@ function targetVolume(q) {
   GRUPPI.forEach(function (g) {
     var lo = base[0], hi = base[1];
     if (prio[g] && fam !== 'mantenere') {
-      lo = Math.min(lo + piu, REGOLE.priorita.tetto);
+      /* 10/12 (grill-me con Luigi): il prioritario parte dalla cima dell'intervallo (A01, A39); lo sport resta a +2 */
+      lo = Math.min(fam === 'sport' ? lo + piu : hi, REGOLE.priorita.tetto);
       hi = Math.min(hi + piu, REGOLE.priorita.tetto);
     }
     /* polpacci e glutei: sempre dentro, ma alla soglia se non sono priorità */
@@ -11445,8 +11443,12 @@ function costruisciGiorno(tipo, quota, q, fam, blocco, esclusi, perche, occorren
     if ((fam === 'forza' || fam === 'sport') && g === 'Femorali') schemi = ['hinge', 'femorali-iso'];
     /* fino a 4 serie un esercizio solo; oltre, due esercizi di schemi diversi
        (Kassiano 2022: variare gli esercizi aiuta la crescita regionale) */
-    var cap = REGOLE.seriePerEsercizio.max + 1;
-    var parti = n <= REGOLE.seriePerEsercizio.max ? [n] : [Math.min(cap, Math.ceil(n / 2)), Math.min(cap, Math.floor(n / 2))];
+    /* 10/12: sul gruppo prioritario 2-3 serie a esercizio, il volume in più va su un secondo esercizio */
+    var pr = fam !== 'sport' && fam !== 'mantenere' && (q.priorita || []).some(function (p) { return (PRIORITA[p] || []).indexOf(g) >= 0; });
+    var uno = pr ? 3 : REGOLE.seriePerEsercizio.max, cap = pr ? 3 : REGOLE.seriePerEsercizio.max + 1;
+    var parti = n <= uno ? [n] : [Math.min(cap, Math.ceil(n / 2)), Math.max(2, Math.min(cap, Math.floor(n / 2)))];
+    /* un gruppo con un solo schema (bicipiti) avrebbe un esercizio solo: il secondo è di un'altra famiglia dello stesso schema */
+    if (pr && parti.length > schemi.length) schemi = schemi.concat(schemi);
     for (var i = 0; i < schemi.length && scelti.length < parti.length; i++) {
       var cand = candidati(schemi[i], q, fam, esclusi);
       if (!cand.length) continue;
@@ -11478,7 +11480,7 @@ function costruisciGiorno(tipo, quota, q, fam, blocco, esclusi, perche, occorren
       if (cr.length) scelti.push([cr[0], parti[0]]);
     }
     /* un solo schema disponibile: tutte le serie su quello */
-    if (scelti.length === 1 && parti.length === 2) scelti[0][1] = Math.min(n, REGOLE.seriePerEsercizio.max + 1);
+    if (scelti.length === 1 && parti.length === 2) scelti[0][1] = Math.min(n, cap);
     if (!scelti.length) {
       perche.mancanti[g] = true;
       return;
@@ -11516,7 +11518,7 @@ function costruisciGiorno(tipo, quota, q, fam, blocco, esclusi, perche, occorren
 }
 
 /* Distribuisce il volume settimanale fra le sedute che contengono il gruppo. */
-function quote(tipi, target, margine) {
+function quote(tipi, target, margine, prio) {
   var freq = {};
   tipi.forEach(function (t) { TIPI_SEDUTA[t].gruppi.forEach(function (g) { freq[g] = (freq[g] || 0) + 1; }); });
   /* le serie dirette partono dal centro dell'intervallo, meno una stima
@@ -11543,6 +11545,8 @@ function quote(tipi, target, margine) {
   GRUPPI.forEach(function (g) {
     var idx = [];
     tipi.forEach(function (t, i) { if (TIPI_SEDUTA[t].gruppi.indexOf(g) >= 0) idx.push(i); });
+    /* 10/12: il prioritario parte con due esercizi (3 + 2 serie) in ogni seduta che lo allena; il tempo poi decide */
+    if (prio && prio[g]) dirette[g] = Math.max(dirette[g], 5 * idx.length);
     var k = Math.min(idx.length, Math.max(1, Math.floor(dirette[g] / 2)));
     var scelti = [];
     for (var j = 0; j < k; j++) scelti.push(idx[Math.floor(j * idx.length / k)]);
@@ -11639,7 +11643,8 @@ function verificaSicurezza(s, q, esclusi) {
   return tolti;
 }
 
-function aggiusta(giorni, target) {
+function aggiusta(giorni, target, prio) {
+  prio = prio || {};
   for (var giro = 0; giro < 60; giro++) {
     var v = volumeSettimana(giorni), cambiato = false;
     GRUPPI.forEach(function (g) {
@@ -11648,7 +11653,7 @@ function aggiusta(giorni, target) {
       if (!voci.length) return;
       if (v[g] < target[g][0]) {
         voci.sort(function (a, b) { return a.serie - b.serie; });
-        if (voci[0].serie < REGOLE.seriePerEsercizio.max + 1) { voci[0].serie++; cambiato = true; }
+        if (voci[0].serie < (prio[g] ? 3 : REGOLE.seriePerEsercizio.max + 1)) { voci[0].serie++; cambiato = true; }
       } else if (v[g] - 1 >= target[g][1]) {
         voci.sort(function (a, b) { return b.serie - a.serie; });
         if (voci[0].serie > 2) { voci[0].serie--; cambiato = true; }
@@ -11676,7 +11681,7 @@ function riempiTempo(giorni, target, minuti, prio) {
       var e = gg.esercizi.filter(function (x) {
         var g = ESERCIZI[x.ex].gruppo;
         return chiusi.indexOf(x) < 0 && !x.fisso && !x.opzionale && !x.perCondizione && target[g] &&
-          x.serie < REGOLE.seriePerEsercizio.max && v[g] + 1 <= target[g][1] && oggi[g] + 1 <= REGOLE.perSeduta.serie &&
+          x.serie < (prio[g] ? 3 : REGOLE.seriePerEsercizio.max) && v[g] + 1 <= target[g][1] && oggi[g] + 1 <= REGOLE.perSeduta.serie &&
           (x.indiretti || []).every(function (i) { return !target[i] || v[i] + 0.5 <= target[i][1]; });
       }).sort(function (a, b) {
         var ga = ESERCIZI[a.ex].gruppo, gb = ESERCIZI[b.ex].gruppo;
@@ -11797,6 +11802,7 @@ function generaScheda(q) {
   var fam = famiglia(q.obiettivo);
   var str = struttura(q.giorni, q.esperienza | 0, q);
   var tv = targetVolume(q), target = tv.target;
+  if (fam !== 'sport' && fam !== 'mantenere') str.tipi = conPriorita(str, tv.prio, q.giorni);
   /* v28: tetto per seduta (A31) e, a rotazione, il volume di un giro del ciclo */
   var volte = {}, tagliati = [];
   str.tipi.forEach(function (t) { TIPI_SEDUTA[t].gruppi.forEach(function (g) { volte[g] = (volte[g] || 0) + 1 / (str.ciclo || 1); }); });
@@ -11817,14 +11823,14 @@ function generaScheda(q) {
 
   var risc = riscaldamentoPer(q);
   var blocchi = [0, 1, 2].map(function (b) {
-    var qu = quote(str.tipi, tCiclo, DIVISIONI[q.divisione] ? 2 : 0), usati = {};
+    var qu = quote(str.tipi, tCiclo, DIVISIONI[q.divisione] ? 2 : 0, fam === 'sport' || fam === 'mantenere' ? null : tv.prio), usati = {};
     var giorni = str.tipi.map(function (t, i) {
       return {
         id: lettere[i], nome: 'Seduta ' + lettere[i] + ' — ' + TIPI_SEDUTA[t].nome.toLowerCase(),
         focus: TIPI_SEDUTA[t].gruppi.map(nomeBlocco).filter(function (x, j, a) { return a.indexOf(x) === j; }).join(' · '),
         /* occorrenza: quante sedute dello stesso tipo ci sono prima di questa. Le due
            «parte alta» di una settimana devono avere esercizi diversi. */
-        esercizi: costruisciGiorno(t, qu[i], q, fam, b, esclusi, perche, str.tipi.slice(0, i).filter(function (x) { return x === t; }).length, usati)
+        esercizi: costruisciGiorno(t, qu[i], q, fam, b, esclusi, perche, str.tipi.slice(0, i).filter(function (x) { return x.split('+')[0] === t.split('+')[0]; }).length, usati)
       };
     });
     if (fam === 'sport') {
@@ -11836,7 +11842,7 @@ function generaScheda(q) {
     }
     aggiungiPerCondizione(giorni, str.tipi, q, esclusi);
     if (q.ambito === 'calisthenics') aggiungiAbilita(giorni, q, esclusi);
-    aggiusta(giorni, tCiclo);
+    aggiusta(giorni, tCiclo, fam === 'sport' || fam === 'mantenere' ? {} : tv.prio);
     giorni.forEach(ordinaSeduta);   /* prima del controllo del tempo: le serie di avvicinamento contano */
     giorni.forEach(function (g) { g.riscaldamento = riscaldamentoGiorno(risc, g, q); });   /* anche il riscaldamento conta */
     /* primo tentativo: dentro l'intervallo consigliato. Se non basta, si
@@ -11910,6 +11916,26 @@ function generaScheda(q) {
   };
   verificaSicurezza(scheda, q, esclusi);
   return scheda;
+}
+
+/* 10/12 (grill-me con Luigi): il gruppo prioritario si allena in 2-3 sedute a settimana (in tutte, se sono 2 o 3).
+   A parità di volume la frequenza conta poco (A01), ma il volume in cima all'intervallo non sta in una seduta sola
+   senza superare le ~11 serie per muscolo (A31) o le 3 serie a esercizio: va distribuito. Alle sedute che non lo
+   hanno si aggiunge il gruppo, con un tipo derivato («gambe + Bicipiti»), partendo da quelle più lontane. */
+function conPriorita(str, prio, giorni) {
+  var tipi = str.tipi.slice(), ciclo = str.ciclo || 1;
+  Object.keys(prio).forEach(function (g) {
+    var serve = Math.min(3, giorni | 0), dove = function () { return tipi.map(function (t, i) { return TIPI_SEDUTA[t].gruppi.indexOf(g) >= 0 ? i : -1; }).filter(function (i) { return i >= 0; }); };
+    while (dove().length / ciclo < serve) {
+      var ci = dove(), manca = tipi.map(function (t, i) { return i; }).filter(function (i) { return ci.indexOf(i) < 0; });
+      if (!manca.length) break;
+      var dist = function (i) { return ci.reduce(function (m, j) { return Math.min(m, Math.abs(i - j), tipi.length - Math.abs(i - j)); }, 99); };
+      var i = manca.sort(function (a, b) { return dist(b) - dist(a); })[0], t = tipi[i], nuovo = t + '+' + g;
+      if (!TIPI_SEDUTA[nuovo]) TIPI_SEDUTA[nuovo] = { nome: TIPI_SEDUTA[t].nome, gruppi: TIPI_SEDUTA[t].gruppi.concat([g]) };
+      tipi[i] = nuovo;
+    }
+  });
+  return tipi;
 }
 
 /* v26: sedute da 1 h ¾ fino a 3 ore. Il volume NON cresce col tempo: oltre il
@@ -12091,7 +12117,8 @@ function spiega(q, fam, str, target, esclusi, perche, blocchi) {
     'Sotto le 4 l\'effetto è minimo, oltre le 12-16 i guadagni rallentano molto.' + fonti(REGOLE.volume.fonti)]);
   var prio = (q.priorita || []).join(', ');
   if (prio && fam !== 'mantenere') V.push(['La tua priorità: ' + prio,
-    'Sul gruppo scelto ci sono ' + REGOLE.priorita.piu + ' serie in più a settimana: il volume è la leva principale per far crescere un muscolo in particolare.' + fonti(REGOLE.priorita.fonti)]);
+    'Sul gruppo scelto il volume parte dalla cima dell\'intervallo e sale fino a ' + REGOLE.priorita.piu + ' serie in più a settimana: il volume è la leva principale per far crescere un muscolo in particolare.' + fonti(REGOLE.priorita.fonti) +
+    ' Lo alleni in 2-3 sedute a settimana: oltre le 11 serie per muscolo nella stessa seduta il vantaggio non si vede più, quindi il volume in più va distribuito.' + fonti(['A31'])]);
   var C = REGOLE.carichi;
   if (fam === 'forza') V.push(['Ripetizioni basse sul primo esercizio',
     'Il primo multiarticolare di ogni seduta è a 3-5 ripetizioni con 3-5 minuti di recupero: la forza cresce di più con carichi alti. Il resto a ripetizioni medie, che fanno crescere il muscolo che poi solleva.' + fonti(C.forza.fonti)]);
@@ -32390,60 +32417,19 @@ function rispostaControllo(z, r, fascia) {
 
 /* ---------- «Questo esercizio mi dà fastidio» ---------- */
 
-var FD = null;   // { ex, passo, tipo, zona, i, altre }
-
+/* 10/12: il pannello del fastidio in tre passi è stato sostituito dal foglio Sostituisci › Mi dà fastidio (sostituisci.js);
+   qui restano l'avviso di rientro e «Torna a…» sotto l'esercizio */
 function pannelloFastidio(e, g) {
   var id = e.ex, orig = e.scambiato || e.ex;
   if (!CATALOGO[id] || e.extra) return '';
   var h = '';
   if (S.riprese && S.riprese[id] && S.riprese[id] >= oggi()) {
     h += '<div class="hint warm"><b>Rientra dopo il dolore.</b> Fino al ' + dataBreve(S.riprese[id]) +
-      ' circa il 70-80% del carico di prima e una ripetizione in più di margine, poi risali. Se il fastidio torna sopra 3 su 10, segnalalo qui sotto.</div>';
+      ' circa il 70-80% del carico di prima e una ripetizione in più di margine, poi risali. Se il fastidio torna sopra 3 su 10, segnalalo da «Sostituisci».</div>';
   }
   if (e.scambiato) {
     h += '<button class="link" data-torna="' + orig + '">Torna a ' + esc(ESERCIZI[orig].nome.toLowerCase()) + '</button>';
   }
-  if (!FD || FD.ex !== id) {
-    return h;   /* v29: si apre da Sostituisci › Mi dà fastidio (sostituisci.js) */
-  }
-  h += '<div class="card fd" id="fd">';
-  if (FD.passo === 1) {
-    h += '<b>Che cosa senti?</b><div class="qz-pills">' + TIPI_FASTIDIO.map(function (t) {
-      return '<button class="pill" data-fd-tipo="' + t[0] + '">' + esc(t[1]) + '</button>';
-    }).join('') + '</div>';
-  } else if (FD.passo === 2) {
-    var prima = zonePlausibili(id).filter(function (z) { return DOLORI[z]; });
-    var altre = ZONE_DOLORE.map(function (z) { return z[0]; }).filter(function (z) { return prima.indexOf(z) < 0; });
-    var pill = function (z) {
-      var lab = ZONE_DOLORE.filter(function (x) { return x[0] === z; })[0];
-      return '<button class="pill" data-fd-zona="' + z + '">' + esc(lab ? lab[1] : z) + '</button>';
-    };
-    h += '<b>Dove?</b><div class="qz-pills">' + prima.map(pill).join('') + '</div>';
-    if (altre.length) h += (FD.altre ? '<div class="qz-pills">' + altre.map(pill).join('') + '</div>'
-                                     : '<button class="link" id="fd-altre">Un\'altra zona</button>');
-  } else {
-    var presenti = eserciziDi(g).map(function (x) { return x.ex; });
-    var r = alternativaPer(id, FD.zona, FD.tipo, personaApp(), presenti);
-    if (!r.carica) h += '<p class="dim">Di solito questo esercizio non carica molto ' + esc(nomeZona(FD.zona)) +
-      ': il fastidio può venire dal carico, dalla tecnica o dalla regolazione della macchina.</p>';
-    if (r.modifica) h += '<div class="hint"><b>' + (FD.tipo === 'dolore' ? 'Oppure, se è lieve, prova così:' : 'Prima prova così:') +
-      '</b> ' + esc(r.modifica) + '</div>';
-    if (r.lista.length) {
-      var alt = r.lista[FD.i % r.lista.length], ea = ESERCIZI[alt];
-      h += '<b>Al suo posto ti propongo:</b><div class="ex fd-alt"><div class="thumb">' + miniatura(alt, ea.nome) + '</div>' +
-        '<div class="t"><b>' + esc(ea.nome) + '</b><span>' + esc(ea.gruppo) + ' · ' + e.serie + ' × ' + esc(e.rip) + '</span></div></div>';
-      h += '<p class="dim">' + esc(r.nota) + ' <span class="fonte">[' + r.fonti.join(', ') + ']</span></p>';
-      h += '<button class="primary" data-fd-accetta="' + alt + '">Accetta la sostituzione</button>';
-      if (r.lista.length > 1) h += '<button class="ghost" id="fd-altra">Mostrami un\'altra (' + ((FD.i % r.lista.length) + 1) + ' di ' + r.lista.length + ')</button>';
-      FD.lista = r.lista;
-    } else {
-      h += '<div class="hint warm">Con la tua attrezzatura non trovo un esercizio dello stesso tipo che non carichi ' +
-        esc(nomeZona(FD.zona)) + '. Oggi salta questo esercizio e parlane con un fisioterapista.</div>';
-    }
-    h += '<button class="ghost" id="fd-no">No, tengo questo</button>';
-    if (FD.tipo === 'dolore') h += '<p class="dim">' + esc(REGOLE_DOLORE.testo) + ' Un dolore forte o improvviso, o che non passa in qualche settimana, va fatto vedere a un medico o a un fisioterapista.</p>';
-  }
-  h += '<button class="link" id="fd-chiudi">Annulla</button></div>';
   return h;
 }
 
@@ -32476,34 +32462,6 @@ function collegaDolori() {
     toast('Di nuovo ' + ESERCIZI[o].nome.toLowerCase());
     if (eraQui && giornoDi(S.ctx.giorno)) applica('esercizio', { giorno: S.ctx.giorno, ex: o }); else render();
   });
-  /* pannello del fastidio */
-  clic('#fd-chiudi', function () { FD = null; render(); });
-  clic('[data-fd-tipo]', function (n) { FD.tipo = n.dataset.fdTipo; FD.passo = 2; render(); scorriA('fd'); });
-  clic('#fd-altre', function () { FD.altre = true; render(); scorriA('fd'); });
-  clic('[data-fd-zona]', function (n) { FD.zona = n.dataset.fdZona; FD.passo = 3; render(); scorriA('fd'); });
-  clic('#fd-altra', function () { FD.i++; render(); scorriA('fd'); });
-  clic('#fd-no', function () {
-    var g = giornoDi(S.ctx.giorno), e = g && eserciziDi(g).filter(function (x) { return x.ex === S.ctx.ex; })[0];
-    segnalaDolore(FD.zona, (e && e.scambiato) || S.ctx.ex);
-    FD = null; save(); toast('Segnalato: te lo richiedo al prossimo blocco'); render();
-  });
-  clic('[data-fd-accetta]', function (n) {
-    var g = giornoDi(S.ctx.giorno), e = eserciziDi(g).filter(function (x) { return x.ex === S.ctx.ex; })[0];
-    var orig = e.scambiato || e.ex, con = n.dataset.fdAccetta;
-    S.scambi[orig] = { con: con, alt: (FD.lista || []).filter(function (x) { return x !== con; }).slice(0, 4),
-                       zona: FD.zona, tipo: FD.tipo, dal: oggi() };
-    delete S.riprese[orig];
-    segnalaDolore(FD.zona, orig);
-    FD = null;
-    applicaScheda(); save();
-    var nuovo = eserciziDi(giornoDi(g.id)).filter(function (x) { return x.scambiato === orig; })[0];
-    toast('Sostituito: ' + ESERCIZI[con].nome.toLowerCase());
-    applica('esercizio', { giorno: g.id, ex: nuovo ? nuovo.ex : con });
-  });
-}
-function scorriA(id) {
-  var n = document.getElementById(id);
-  if (n && n.scrollIntoView) n.scrollIntoView({ block: 'center' });
 }
 
 /* Impostazioni: lo storico e gli scambi, annullabili. */
@@ -32533,16 +32491,18 @@ function sezioneDoloriImpostazioni() {
    SOSTITUISCI E RECUPERO — i due fogli dal basso della vista esercizio
    (v29, canvas WLhTb6: «Sostituisci esercizio» e «Cambia il recupero»)
 
-   Sostituisci: perché lo cambi (Non mi piace · Manca l'attrezzo · Mi dà fastidio), le alternative dello stesso
-   schema dal catalogo (alternativaPer, motore.js) e per quanto tempo (Solo oggi · Questa palestra · Sempre).
-   «Mi dà fastidio» passa al pannello del fastidio (dolori.js), che chiede dove e propone solo esercizi che
-   caricano meno quella zona. Lo scambio scelto va in S.scambi con tipo 'scelta' e, se serve, `fino` (solo oggi)
-   o `luogo` (questa palestra): applicaScambi lo ignora fuori da lì.
+   Sostituisci: perché lo cambi (Macchinario occupato · Mi dà fastidio · Non mi piace · Manca l'attrezzo), le
+   alternative dello stesso schema dal catalogo e per quanto tempo (Solo oggi · Questa palestra · Sempre).
+   10/12 (grill-me con Luigi): «Macchinario occupato» → «Lo faccio dopo» (in fondo alla seduta di oggi, S.log[oggi].dopo)
+   oppure un cambio solo per oggi. «Mi dà fastidio» mostra subito le alternative; la zona è facoltativa e, se la dici,
+   restano quelle che la caricano meno (alternativaPer, motore.js). Mai un vicolo cieco: se nessuna risparmia la zona,
+   restano le alternative dello stesso tipo e il campo per sceglierne una tu. Lo scambio va in S.scambi con `fino`
+   (solo oggi) o `luogo` (questa palestra): applicaScambi lo ignora fuori da lì.
    08/12: «Scegli tu l’esercizio» (in cima al foglio) cerca fra tutti gli esercizi dell'app o ne usa uno scritto a mano (S.exExtra, id «l:…»).
    Recupero: il tempo di questo esercizio, ±15 s o un valore pronto; vale per le sedute dopo (S.prefEsercizi).
    ============================================================ */
 var SOST = null, FOGLIO_REC = false;
-var MOTIVI_SOST = [['piace', 'Non mi piace'], ['manca', 'Manca l’attrezzo'], ['fastidio', 'Mi dà fastidio']];
+var MOTIVI_SOST = [['occupato', 'Macchinario occupato'], ['fastidio', 'Mi dà fastidio'], ['piace', 'Non mi piace'], ['manca', 'Manca l’attrezzo']];
 var DURATE_SOST = [['oggi', 'Solo oggi'], ['palestra', 'Questa palestra'], ['sempre', 'Sempre']];
 
 function foglio(titolo, sotto, corpo, id) {
@@ -32588,7 +32548,25 @@ function foglioSostituisci(e, g) {
   var h = '<span class="foglio-lbl">Perché lo cambi?</span><div class="foglio-chip">' + MOTIVI_SOST.map(function (m) {
     return '<button data-sost-motivo="' + m[0] + '" aria-pressed="' + (SOST.motivo === m[0]) + '">' + m[1] + '</button>';
   }).join('') + '</div>';
-  var alt = alternativeDi(e, g);
+  var alt = alternativeDi(e, g), rz = null;
+  if (SOST.motivo === 'fastidio') {
+    var zone = zonePlausibili(e.ex).filter(function (z) { return DOLORI[z]; });
+    if (!zone.length) zone = ZONE_DOLORE.map(function (z) { return z[0]; });
+    h += '<span class="foglio-lbl">Dove lo senti?<i>facoltativo</i></span><div class="foglio-chip">' + zone.map(function (z) {
+      return '<button data-sost-zona="' + z + '" aria-pressed="' + (SOST.zona === z) + '">' + esc(nomeZona(z)) + '</button>';
+    }).join('') + '</div>';
+    if (SOST.zona) {
+      rz = alternativaPer(e.ex, SOST.zona, 'fastidio', personaApp(), eserciziDi(g).map(function (x) { return x.ex; }));
+      if (rz.modifica) h += '<div class="hint"><b>Prima prova così:</b> ' + esc(rz.modifica) + '</div>';
+      if (rz.lista.length) alt = rz.lista.slice(0, 4);
+      else h += '<p class="dim foglio-nota">Nessuna alternativa dello stesso tipo risparmia del tutto ' + esc(nomeZona(SOST.zona)) +
+        ': eccone comunque alcune, oppure scegline una tu.</p>';
+    }
+  }
+  if (SOST.motivo === 'occupato') {
+    h += '<div class="foglio-lista"><button data-sost-dopo="1"><span><b>Lo faccio dopo</b><span class="dim">va in fondo alla seduta di oggi, ' +
+      'intanto passi al prossimo</span></span></button></div>';
+  }
   /* 08/12 (Luigi): prima di tutto il campo per scegliere tu, qualsiasi esercizio dell'app o uno scritto a mano
      (09/12: in fondo al foglio, sotto i consigliati, sul telefono non si vedeva). Mentre cerchi, i consigliati spariscono. */
   var q = (SOST.q || '').trim(), presenti = eserciziDi(g).map(function (x) { return x.ex; });
@@ -32611,7 +32589,8 @@ function foglioSostituisci(e, g) {
       '<span><b>Usa «' + esc(q) + '»</b><span class="dim">scritto da te: senza foto né spiegazione, le serie si registrano come le altre</span></span></button></div>';
   } else {
     if (alt.indexOf(SOST.scelta) < 0) SOST.scelta = alt[0] || null;
-    h += '<span class="foglio-lbl">' + (SOST.motivo === 'manca' ? 'Oppure uno consigliato, con altro' : 'Oppure uno consigliato') + '<i>stessi muscoli</i></span>';
+    h += '<span class="foglio-lbl">' + (SOST.motivo === 'manca' ? 'Oppure uno consigliato, con altro' : 'Oppure uno consigliato') +
+      '<i>' + (rz && rz.lista.length ? 'caricano meno ' + esc(nomeZona(SOST.zona)) : 'stessi muscoli') + '</i></span>';
     h += alt.length ? '<div class="foglio-lista">' + alt.map(function (id, i) { return riga(id, i === 0); }).join('') + '</div>'
       : '<p class="dim">Con gli attrezzi di «' + esc(luogoAttivo().nome) + '» non ne trovo un altro dello stesso tipo.</p>';
   }
@@ -32623,11 +32602,12 @@ function foglioSostituisci(e, g) {
       return '<button data-manca="' + esc(x) + '">' + esc(NOME_ATTREZZO[x] || x) + '</button>';
     }).join('') + '</div><p class="dim foglio-nota">Lo tolgo dai tuoi attrezzi e l’esercizio passa all’equivalente in tutte le sedute. Lo rimetti da Impostazioni › Dove ti alleni.</p>';
   }
-  h += '<span class="foglio-lbl">Per quanto tempo?</span><div class="foglio-seg">' + DURATE_SOST.map(function (d) {
+  if (SOST.motivo !== 'occupato') h += '<span class="foglio-lbl">Per quanto tempo?</span><div class="foglio-seg">' + DURATE_SOST.map(function (d) {
     return '<button data-sost-durata="' + d[0] + '" aria-pressed="' + (SOST.durata === d[0]) + '">' + d[1] + '</button>';
   }).join('') + '</div>';
-  h += '<p class="dim foglio-nota">«Mi dà fastidio» ti chiede dove e propone solo esercizi che caricano meno quella zona.</p>';
-  h += '<button class="primary" id="sost-ok"' + (SOST.scelta ? '' : ' disabled') + '>Sostituisci</button>';
+  if (SOST.motivo === 'fastidio') h += '<p class="dim foglio-nota">Il fastidio non deve superare 3 su 10 né peggiorare di serie in serie. ' +
+    'Un dolore forte o che non passa in qualche settimana va fatto vedere a un medico o a un fisioterapista.</p>';
+  h += '<button class="primary" id="sost-ok"' + (SOST.scelta ? '' : ' disabled') + '>' + (SOST.motivo === 'occupato' ? 'Cambialo solo per oggi' : 'Sostituisci') + '</button>';
   return foglio('Sostituisci ' + ex.nome.charAt(0).toLowerCase() + ex.nome.slice(1), '', h, 'sost');
 }
 
@@ -32669,9 +32649,8 @@ function collegaFogli() {
   clic('#rec-chiudi', function () { FOGLIO_REC = false; render(); });
   clic('.foglio-fondo', function (n, ev) { if (ev.target === n) { SOST = null; FOGLIO_REC = false; render(); } });
   clic('[data-sost-motivo]', function (n) {
-    if (n.dataset.sostMotivo === 'fastidio') { SOST = null; FD = { ex: S.ctx.ex, passo: 1, i: 0 }; render(); scorriA('fd'); return; }
-    SOST.motivo = n.dataset.sostMotivo; SOST.scelta = null;
-    if (SOST.motivo === 'manca') SOST.durata = 'palestra';
+    SOST.motivo = n.dataset.sostMotivo; SOST.scelta = null; SOST.zona = null;
+    SOST.durata = SOST.motivo === 'manca' ? 'palestra' : SOST.motivo === 'occupato' ? 'oggi' : 'sempre';
     render();
   });
   clic('[data-sost-con]', function (n) { SOST.scelta = n.dataset.sostCon; SOST.mio = null; render(); });
@@ -32682,6 +32661,15 @@ function collegaFogli() {
     var n = document.getElementById('sost-q');   /* render() riscrive il foglio: il cursore resta dov'era */
     if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (err) {} }
   };
+  clic('[data-sost-zona]', function (n) { SOST.zona = SOST.zona === n.dataset.sostZona ? null : n.dataset.sostZona; SOST.scelta = null; render(); });
+  clic('[data-sost-dopo]', function () {
+    var g = giornoDi(S.ctx.giorno), l = logDi(oggi(), true), ex = S.ctx.ex;
+    l.dopo = (l.dopo || []).filter(function (x) { return x !== ex; }).concat([ex]);
+    SOST = null; save();
+    var p = prossimoEsercizio(g, ex);
+    toast('Lo trovi in fondo alla seduta');
+    if (p && p.ex !== ex) applica('esercizio', { giorno: g.id, ex: p.ex }); else render();
+  });
   clic('[data-sost-durata]', function (n) { SOST.durata = n.dataset.sostDurata; render(); });
   clic('#sost-ok', function () {
     var g = giornoDi(S.ctx.giorno), e = eserciziDi(g).filter(function (x) { return x.ex === S.ctx.ex; })[0];
@@ -32692,6 +32680,7 @@ function collegaFogli() {
       S.exExtra[con] = { nome: SOST.mio, en: 'scritto da te', media: null, attrezzo: '', muscolo: gr.toLowerCase(), gruppo: gr };
     }
     S.scambi[orig] = { con: con, alt: [], tipo: 'scelta', motivo: SOST.motivo, dal: oggi() };
+    if (SOST.zona) { S.scambi[orig].zona = SOST.zona; S.scambi[orig].tipo = 'fastidio'; segnalaDolore(SOST.zona, orig); delete S.riprese[orig]; }
     if (SOST.durata === 'oggi') S.scambi[orig].fino = oggi();
     if (SOST.durata === 'palestra') S.scambi[orig].luogo = luoghi().attivo;
     SOST = null;
@@ -36645,12 +36634,19 @@ var KEY_COPIA = 'palestra_copia_prima_del_cloud';
 function applicaCloud(riga) {
   /* i dati del telefono restano da parte: «Rimetti i dati di prima» in Impostazioni › Account */
   try { localStorage.setItem(KEY_COPIA, JSON.stringify({ quando: Date.now(), dati: datiDaSalvare() })); } catch (e) {}
+  var locale = S.log || {};
   CLOUD_STATO.applicando = true;
   var err = applicaBackup(JSON.stringify(riga.dati));
   CLOUD_STATO.applicando = false;
   if (err) return err;
   SESSIONE.ultimoInvio = riga.aggiornato_il; SESSIONE.daInviare = false;
   scriviSessione();
+  /* 10/12 (Luigi: telefono caduto, serie tornate indietro): il cloud non toglie mai serie segnate. Per ogni giorno
+     resta la copia con più serie fatte; se vince quella del telefono, si rimanda al cloud. */
+  var fatte = function (l) { var n = 0, ser = (l && l.serie) || {}; for (var k in ser) (ser[k] || []).forEach(function (x) { if (x && x.fatto) n++; }); return n; };
+  var rimesse = 0;
+  Object.keys(locale).forEach(function (d) { if (fatte(locale[d]) > fatte(S.log[d])) { S.log[d] = locale[d]; rimesse++; } });
+  if (rimesse) { applicaScheda(); save(); programmaInvio(); }
   return null;
 }
 
@@ -37978,7 +37974,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmxi3m3di';
+var BUILD = 'vmxi4z599';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -38347,7 +38343,6 @@ function applica(v, ctx, dir) {
   S.vista = v; S.ctx = ctx || {};
   ricordaVista();   /* subito, non solo andando in secondo piano: Android a volte chiude l'app senza avvisare */
   /* il pannello «mi dà fastidio» si chiude uscendo dall'esercizio */
-  if (FD && (v !== 'esercizio' || S.ctx.ex !== FD.ex)) FD = null;
   var fai = function () {
     render();
     /* tornando dalla ricetta, la foto rientra nella sua scheda */
@@ -38785,6 +38780,11 @@ function giornateDiProva() {
    in un punto solo evita che i due finiscano per calcolarla in modo diverso. */
 /* 28/11 (Luigi): aprire un esercizio e scriverci i chili per prova non è una seduta. Conta solo con «Inizia»
    o con almeno una serie spuntata. */
+/* 10/12: ci sono serie segnate oggi? (sedutaVera conta anche il solo «Inizia») */
+function serieSegnateOggi() {
+  var l = S.log[oggi()] || {};
+  return Object.keys(l.serie || {}).some(function (k) { return (l.serie[k] || []).some(function (x) { return x && x.fatto; }); });
+}
 function sedutaVera(l) {
   l = l || {};
   return !!l.inizio || Object.keys(l.serie || {}).some(function (k) { return (l.serie[k] || []).some(function (x) { return x && x.fatto; }); });
@@ -39257,7 +39257,9 @@ function chiediCheckin(id) {
 function iniziaSeduta(id, chiesto) {
   if (!chiesto) return chiediCheckin(id);
   var l = logDi(oggi(), true);
-  l.giorno = id; l.inizio = l.inizio && !l.fine ? l.inizio : Date.now(); delete l.fine;
+  /* 10/12 (Luigi: «ho premuto Inizia sulla A e non partiva»): una seduta cominciata senza serie si cambia con un'altra */
+  var cambia = l.giorno && l.giorno !== id && !serieSegnateOggi();
+  l.giorno = id; l.inizio = l.inizio && !l.fine && !cambia ? l.inizio : Date.now(); delete l.fine;
   save(); toast('Cronometro partito: buon allenamento');
   var g = giornoDi(id), primo = g && eserciziDiOggi(g).filter(function (e) { return !e.opzionale; })[0];
   if (g && g.guidata) return vai('guidata', { giorno: g.id });   /* v31 L4b: yoga e pilates col conto alla rovescia */
@@ -39332,7 +39334,7 @@ function vHome() {
   /* la card piena: la prossima seduta, con il pulsante per cominciare */
   /* 24/11 sera (Luigi: «non avevo l'opzione di riprendere la seduta»): la seduta cominciata oggi e non terminata
      va in prima carta con «Riprendi»; prima la Home la dava per fatta e proponeva la successiva */
-  var inCorso = sedutaInCorso();
+  var inCorso = sedutaInCorso(), conSerie = inCorso && serieSegnateOggi();
   var gp = giorniCorrenti().filter(function (g) { return g.id === (inCorso || prossimo); })[0] || giorniCorrenti()[0];
   /* 20/11 (Luigi): le sedute come carte che scorrono; la prima è quella di oggi.
      24/11 sera (Luigi: «le sedute le voglio vedere e iniziare in qualsiasi momento»): ogni carta ha «Vedi» e «Inizia» */
@@ -39350,7 +39352,7 @@ function vHome() {
          '<span>~' + durataSeduta(g) + ' min</span></div>' +
          /* 24/11 sera (Luigi): con una seduta cominciata le altre si consultano soltanto, niente «Inizia» */
          '<div class="eroe-az">' + (qui ? '<button class="eroe-b" data-giorno="' + g.id + '">Riprendi la seduta</button>'
-           : inCorso ? '<button class="eroe-b" data-giorno="' + g.id + '">Consulta</button>'
+           : conSerie ? '<button class="eroe-b" data-giorno="' + g.id + '">Consulta</button>'
            : '<button class="eroe-b" data-inizia="' + g.id + '">Inizia</button><button class="eroe-b eroe-v" data-giorno="' + g.id + '">Vedi</button>') + '</div></div>';
     }).join('') + '</div>';
     if (carte.length > 1) h += '<div class="eroi-p" aria-hidden="true">' + carte.map(function (g, i) { return '<i' + (i ? '' : ' class="on"') + '>' + g.id + '</i>'; }).join('') +
@@ -39824,7 +39826,8 @@ function collegaCrono() {
   };
   var ann = document.getElementById('crono-annulla');
   if (ann) ann.onclick = function () {
-    if (!ann.dataset.sure) { ann.dataset.sure = '1'; ann.textContent = 'Tocca ancora: cancello l’inizio e le serie di oggi'; return; }
+    /* 10/12 (Luigi): un solo «Annulla seduta»; conferma solo se ci sono serie segnate, poi si sceglie dalla Home */
+    if (serieSegnateOggi() && !ann.dataset.sure) { ann.dataset.sure = '1'; ann.textContent = 'Tocca ancora: cancello le serie segnate oggi'; return; }
     var l = S.log[oggi()]; if (!l) return;
     var esercizi = Object.keys(l.serie || {}), prima = l.ultimoPrima || {};
     delete S.log[oggi()];
@@ -39837,7 +39840,7 @@ function collegaCrono() {
       if (d) S.ultimo[ex] = S.log[d].serie[ex].filter(function (s) { return s && s.fatto && s.kg; }).map(function (s) { return { kg: s.kg, rip: s.rip }; });
       else delete S.ultimo[ex];
     });
-    fermaTimer(); save(); toast('Seduta di oggi annullata'); render();
+    fermaTimer(); save(); toast('Seduta annullata: scegli dalla Home'); vaiSezione('home');
   };
   var rip = document.getElementById('crono-riprendi');
   if (rip) rip.onclick = function () {
@@ -40022,12 +40025,11 @@ function vGiorno() {
   h += riquadroAggiunte(g);
   h += '<button class="agg" id="agg-ex">+ Aggiungi un esercizio a oggi</button>';
   /* in fondo: comincia o continua, e chiudi */
-  if (altra) h += '<button class="primary continua" data-giorno="' + esc(corso) + '">Torna alla seduta ' + esc(corso) + '</button>';
-  else if (!ini) h += '<button class="primary continua" id="crono-via">Inizia la seduta</button>';
+  if (altra && serieSegnateOggi()) h += '<button class="primary continua" data-giorno="' + esc(corso) + '">Torna alla seduta ' + esc(corso) + '</button>';
+  else if (!ini || altra) h += '<button class="primary continua" id="crono-via">Inizia la seduta</button>';
   else if (prossimoEx && !fin) h += '<button class="primary continua" data-ex="' + prossimoEx.ex + '" data-giorno="' + g.id + '">Continua: ' + esc(esercizioDi(prossimoEx.ex).nome) + '</button>';
-  h += '<button class="link g-chiudi" data-nav="home">Chiudi la seduta</button>';
-  /* 20/11 (Luigi): se l'hai iniziata per sbaglio, la annulli (due tocchi) */
-  if (ini && !altra) h += '<button class="link g-annulla" id="crono-annulla">Annulla la seduta di oggi</button>';
+  /* 10/12 (Luigi): un solo pulsante per uscire da una seduta cominciata; prima c'erano «Chiudi» e «Annulla» */
+  if (ini && !altra && !fin) h += '<button class="link g-annulla" id="crono-annulla">Annulla seduta</button>';
   h += '</main>';
   return h;
 }
@@ -40079,8 +40081,11 @@ function eserciziDiOggi(g) {
      si aggiunge una sera. */
   /* v31: seduta leggera dopo il check-in: una serie in meno e più margine. 10/12 (Luigi): mai sotto 2 serie;
      dove ce ne sono già 2 resta solo il margine in più */
-  var leggera = (S.log[oggi()] || {}).leggera;
-  return eserciziDi(g).map(function (e) {
+  var leggera = (S.log[oggi()] || {}).leggera, dopo = (S.log[oggi()] || {}).dopo || [];
+  /* 10/12: «Macchinario occupato › Lo faccio dopo» sposta l'esercizio in fondo, prima dei facoltativi */
+  var tutti = eserciziDi(g), rinviati = tutti.filter(function (e) { return !e.opzionale && dopo.indexOf(e.ex) >= 0; });
+  var resto = tutti.filter(function (e) { return rinviati.indexOf(e) < 0; }), k = resto.filter(function (e) { return !e.opzionale; }).length;
+  return resto.slice(0, k).concat(rinviati, resto.slice(k)).map(function (e) {
     if (!leggera) return e;
     var x = {}; for (var k in e) x[k] = e[k];
     if (e.serie > 2) x.serie = e.serie - 1;
