@@ -2624,7 +2624,11 @@ main.qz-pag input:not([type=checkbox]):not([type=radio]):not([type=range]) { bac
 .eh-nota { position: static; display: block; margin: 8px 20px 0; text-align: left; font-size: 13px; }
 .es-hero { height: 380px; }
 .es-hero.eh-foto { height: calc(min(100vw, 560px) * 2 / 3 + 130px); }
-.g-annulla { display: block; width: 100%; text-align: center; color: var(--text-dim); font-size: 14px; margin-top: 4px; min-height: 44px; }
+/* 16/12: seduta in corso, con «Annulla seduta» sempre in vista */
+.g-corso { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; }
+.g-corso > span { font-size: 15px; font-weight: 600; }
+.g-corso .crono-mini { margin-bottom: 0; }
+.g-corso .g-btn { min-height: 44px; height: auto; }
 .qz-pag .qz-pills.qz-lunghe { grid-template-columns: 1fr; }
 .qz-pag .qz-pills .pill { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; padding-top: 10px; padding-bottom: 10px; }
 /* 20/11: dispensa, cestino sulla card e «Finito» nell'alimento */
@@ -37975,7 +37979,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmxi5gphf';
+var BUILD = 'vmxqnmpwy';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -39277,9 +39281,10 @@ function iniziaSeduta(id, chiesto) {
   var cambia = l.giorno && l.giorno !== id && !serieSegnateOggi();
   l.giorno = id; l.inizio = l.inizio && !l.fine && !cambia ? l.inizio : Date.now(); delete l.fine;
   save(); toast('Cronometro partito: buon allenamento');
-  var g = giornoDi(id), primo = g && eserciziDiOggi(g).filter(function (e) { return !e.opzionale; })[0];
+  var g = giornoDi(id);
   if (g && g.guidata) return vai('guidata', { giorno: g.id });   /* v31 L4b: yoga e pilates col conto alla rovescia */
-  if (primo) vai('esercizio', { giorno: g.id, ex: primo.ex }); else vai('giorno', { giorno: id });
+  /* 16/12 (Luigi): si apre l'elenco, l'esercizio da cui partire lo sceglie lui */
+  if (S.vista === 'giorno' && S.ctx.giorno === id) { render(); window.scrollTo(0, 0); } else vai('giorno', { giorno: id });
 }
 /* v28 (R18): con due schede la prossima seduta è quella della scheda di oggi nel calendario */
 function schedaDiOggi() {
@@ -39831,7 +39836,6 @@ function collegaEroi() {
 
 function collegaCrono() {
   var via = document.getElementById('crono-via');
-  /* v29 (canvas): «Inizia la seduta» apre subito il primo esercizio da fare */
   if (via) via.onclick = function () { iniziaSeduta(S.ctx.giorno); };
   document.querySelectorAll('[data-inizia]').forEach(function (n) { n.onclick = function () { iniziaSeduta(n.dataset.inizia); }; });
   var fine = document.getElementById('crono-fine');
@@ -39912,6 +39916,8 @@ function vociRiscaldamento(g, R) {
   return voci;
 }
 
+/* lo stesso pulsante nella seduta e dentro l'esercizio: lo collega collegaCrono */
+var BOTTONE_ANNULLA = '<button class="g-btn" id="crono-annulla">Annulla seduta</button>';
 function vGiorno() {
   var g = giornoDi(S.ctx.giorno);
   var oggiLog = S.log[oggi()];
@@ -39946,6 +39952,8 @@ function vGiorno() {
   h += '<div class="avanz"><div class="avanz-t"><span>' + exFatti + ' di ' + diOggi.length + ' esercizi</span><span>' +
        serieFatte + ' di ' + serieTot + ' serie</span></div>' +
        '<div class="avanz-b" style="grid-template-columns:repeat(' + diOggi.length + ',minmax(0,1fr))">' + segmenti + '</div></div>';
+  /* 16/12 (Luigi: «non vedo il tasto Annulla»): in alto, non più in fondo all'elenco */
+  if (ini && !altra && !fin) h += '<div class="g-corso"><span>' + (serieFatte ? 'Seduta in corso' : 'Scegli da quale esercizio partire') + '</span>' + BOTTONE_ANNULLA + '</div>';
   h += riquadroControlloDolori();
 
   /* il riscaldamento: una card con «fatto», il dettaglio si apre sotto */
@@ -40043,9 +40051,7 @@ function vGiorno() {
   /* in fondo: comincia o continua, e chiudi */
   if (altra && serieSegnateOggi()) h += '<button class="primary continua" data-giorno="' + esc(corso) + '">Torna alla seduta ' + esc(corso) + '</button>';
   else if (!ini || altra) h += '<button class="primary continua" id="crono-via">Inizia la seduta</button>';
-  else if (prossimoEx && !fin) h += '<button class="primary continua" data-ex="' + prossimoEx.ex + '" data-giorno="' + g.id + '">Continua: ' + esc(esercizioDi(prossimoEx.ex).nome) + '</button>';
-  /* 10/12 (Luigi): un solo pulsante per uscire da una seduta cominciata; prima c'erano «Chiudi» e «Annulla» */
-  if (ini && !altra && !fin) h += '<button class="link g-annulla" id="crono-annulla">Annulla seduta</button>';
+  else if (prossimoEx && !fin) h += '<button class="primary continua" data-ex="' + prossimoEx.ex + '" data-giorno="' + g.id + '">' + (serieFatte ? 'Continua: ' : 'Parti da: ') + esc(esercizioDi(prossimoEx.ex).nome) + '</button>';
   h += '</main>';
   return h;
 }
@@ -40381,8 +40387,8 @@ function vEsercizio() {
   var h = eroeEsercizio(e.ex, ex) + '<main class="es-main">';
   var lc = S.log[oggi()];
   if (lc && lc.inizio && !lc.fine) {
-    h += '<div class="crono-mini">Seduta in corso &middot; <b data-crono-da="' + lc.inizio + '">' +
-         fmtCrono(Date.now() - lc.inizio) + '</b></div>';
+    h += '<div class="g-corso"><div class="crono-mini">Seduta in corso &middot; <b data-crono-da="' + lc.inizio + '">' +
+         fmtCrono(Date.now() - lc.inizio) + '</b></div>' + (lc.giorno === g.id ? BOTTONE_ANNULLA : '') + '</div>';
   }
   h += '<div class="es-chip-riga"><div class="es-chip">' +
        (ex.attrezzo ? '<span>' + esc(ex.attrezzo) + '</span>' : '') +
