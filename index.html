@@ -2651,6 +2651,7 @@ main.qz-pag input:not([type=checkbox]):not([type=radio]):not([type=range]) { bac
 .m-obi span { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 
 /* 20/11: l'animazione con i muscoli in rosso nasce su fondo bianco: la si mostra intera, su bianco */
+.es-hero .eh-media .eh-3d { background: #08090c; cursor: pointer; }
 .es-hero .eh-media img.eh-ill { width: 100%; height: 100%; object-fit: contain; background: #fff; }
 
 /* 20/11 sera (Luigi): due immagini per esercizio, partenza e arrivo; le animazioni di stretching e postura */
@@ -38795,7 +38796,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmxrp94eb';
+var BUILD = 'vmxrqz0eo';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -39319,6 +39320,7 @@ function render() {
   collegaImpostazioniExtra();
   collegaVisteTrainer();
   avviaManichini();
+  avviaVideo3d();
   collegaPassaggi();
   collegaCrono();
   collegaEroi();
@@ -40503,9 +40505,31 @@ function apriFoto(id, indice) {
 /* v29 (canvas WLhTb6, «Esercizio in corso»): il riquadro grande in cima all'esercizio, con dentro i due
    selettori Clip · Foto · Video e Fronte · Lato · 3/4. Dal 20/11 le animazioni con i muscoli in rosso
    (illustrazioni.js); dove mancano, il manichino 3D (manichino.js). */
+/* 17/12/2026 (Luigi: «come sculture greche che si muovono»): i video col corpo scolpito, tre viste insieme. L'elenco
+   {esercizio: impronta} lo scrive build.js. Il file si scarica intero e si tiene in memoria: cosi' va anche offline. */
+var VIDEO3D = {"alzate-laterali":"0107093a","hammer-curl":"4a9e1c35","hip-thrust":"a3fcd9b5","panca-inclinata-manubri":"4d8e0fa9","panca-piana":"f97bb569","squat-bilanciere":"332e52b3"};
+var VIDEO3D_FONTE = 'Corpo: Z-Anatomy / BodyParts3D, licenza CC BY-SA 4.0; movimento animato con l’intelligenza artificiale di Google';
+var VIDEO_PRONTI = {};
+function avviaVideo3d() {
+  document.querySelectorAll('[data-video3d]').forEach(function (v) {
+    var id = v.dataset.video3d;
+    v.onclick = function () { if (v.paused) v.play().catch(function () {}); else v.pause(); };
+    function parti() { v.src = VIDEO_PRONTI[id]; if (!movimentoRidotto()) v.play().catch(function () {}); }
+    if (VIDEO_PRONTI[id]) return parti();
+    fetch('video/' + id + '.mp4?v=' + VIDEO3D[id]).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.blob();
+    }).then(function (b) { VIDEO_PRONTI[id] = URL.createObjectURL(b); parti(); }).catch(function () {
+      /* senza rete e mai scaricato: si torna all'animazione, che e' gia' sul telefono */
+      delete VIDEO3D[id];
+      if (document.contains(v)) render();
+    });
+  });
+}
 var NOMI_VISTA = { fronte: 'fronte', lato: 'lato', tre4: 'tre quarti' };
 function mediaDi(id, ex) {
   var m = [];
+  if (VIDEO3D[id]) m.push(['video', 'Video']);
   if ((typeof ILLUSTRAZIONI !== 'undefined' && ILLUSTRAZIONI[id]) || (typeof MANICHINI !== 'undefined' && MANICHINI[id]) || gifDi(id) || ex.media) m.push(['clip', 'Clip']);
   if (coppiaDi(id) || (typeof FOTO_LIBERE !== 'undefined' && FOTO_LIBERE[id]) || disegnoEsercizio(id)) m.push(['foto', 'Foto']);
   return m;
@@ -40522,7 +40546,10 @@ function eroeEsercizio(id, ex) {
   var vista = NOMI_VISTA[S.ctx.clipVista] ? S.ctx.clipVista : 'fronte';
   var dentro = '', nota = '', conViste = false;
   /* 20/11 (Luigi): al posto dei video di Gemini, l'animazione con i muscoli in rosso */
-  if (sc === 'clip' && ill) {
+  if (sc === 'video') {
+    dentro = '<video class="eh-3d" data-video3d="' + id + '" muted loop playsinline role="img" aria-label="' + esc(ex.nome + ': il movimento visto davanti, a 45 gradi e di lato') + '"></video>';
+    nota = 'In arancione i muscoli che lavorano. Tocca per fermare o ripartire. ' + VIDEO3D_FONTE + '.';
+  } else if (sc === 'clip' && ill) {
     dentro = '<img class="eh-ill" src="' + ill + '" alt="' + esc(ex.nome + ': il movimento, in rosso i muscoli che lavorano') + '">';
     nota = 'In rosso i muscoli che lavorano. ' + ILLUSTRAZIONI_FONTE + '.';
   } else if (sc === 'clip' && man) {
@@ -46160,6 +46187,11 @@ function vImpostazioni() {
   h += '<details class="risc"><summary>Fotografie degli esercizi e dei piatti</summary><div>';
   h += '<p class="dim">' + (typeof FOTO_CREDITO !== 'undefined' ? esc(FOTO_CREDITO) : '') + '</p>';
   h += '<p class="dim">' + (typeof GIF_CREDITO !== 'undefined' ? esc(GIF_CREDITO) : '') + '</p>';
+  if (Object.keys(VIDEO3D).length) {
+    h += '<p class="dim"><b>Video degli esercizi</b>: ' + esc(VIDEO3D_FONTE) + '. Corpo scolpito e messo in posa da noi; i video hanno la ' +
+         'stessa licenza, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a> ' +
+         '(<a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a>).</p>';
+  }
   if (typeof FOTO_RICETTE_CREDITI !== 'undefined') {
     var ck = Object.keys(FOTO_RICETTE_CREDITI);
     h += '<p class="dim">Le <b>' + ck.length + ' fotografie dei piatti</b> vengono da Wikimedia ' +

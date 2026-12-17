@@ -1,7 +1,7 @@
 /* Service worker: cache-first sull'app, che e' un file solo.
    Il nome della cache cambia a ogni build, quindi una versione nuova
    sostituisce sempre la precedente invece di restare in coda. */
-var CACHE = 'palestra-vmxrp94eb';
+var CACHE = 'palestra-vmxrqz0eo';
 /* Le animazioni degli esercizi fuori scheda arrivano dal CDN e stanno in una
    cache SENZA versione: scaricate una volta, restano anche dopo le build
    successive. Sarebbe un peccato rifarle scaricare a ogni pubblicazione. */
@@ -9,6 +9,8 @@ var CACHE_LIB = 'palestra-libreria';
 /* v24: le foto dei piatti sono file a parte (foto/), in una cache senza versione:
    non cambiano fra una build e l'altra, e si scaricano una volta sola. */
 var CACHE_FOTO = 'palestra-foto';
+/* 17/12/2026: i video degli esercizi (video/): si scaricano alla prima visione e poi restano */
+var CACHE_VIDEO = 'palestra-video';
 var CDN = 'https://cdn.jsdelivr.net/gh/hasaneyldrm/exercises-dataset';
 var FILE = ['./', './index.html', './manifest.webmanifest', './icona-192.png', './icona-512.png'];
 
@@ -21,7 +23,7 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (nomi) {
     return Promise.all(nomi.map(function (n) {
       /* si cancellano le build vecchie, non la cache delle animazioni */
-      return (n === CACHE || n === CACHE_LIB || n === CACHE_FOTO) ? null : caches.delete(n);
+      return (n === CACHE || n === CACHE_LIB || n === CACHE_FOTO || n === CACHE_VIDEO) ? null : caches.delete(n);
     }));
   }).then(function () { return self.clients.claim(); }));
 });
@@ -31,7 +33,10 @@ function daCachePermanente(e, nome) {
   e.respondWith(caches.open(nome).then(function (c) {
     return c.match(e.request).then(function (hit) {
       return hit || fetch(e.request).then(function (r) {
-        if (r && r.ok) c.put(e.request, r.clone()).catch(function () {});
+        if (r && r.ok) {
+          var copia = r.clone();
+          c.delete(e.request, { ignoreSearch: true }).then(function () { return c.put(e.request, copia); }).catch(function () {});
+        }
         return r;
       });
     });
@@ -47,6 +52,7 @@ self.addEventListener('fetch', function (e) {
   if (e.request.url.indexOf('https://cdn.jsdelivr.net/npm/@huggingface/transformers') === 0 ||
       e.request.url.indexOf('https://cdn.jsdelivr.net/npm/onnxruntime-web') === 0) return daCachePermanente(e, CACHE_LIB);
   if (u.origin === location.origin && u.pathname.indexOf('/foto/') >= 0) return daCachePermanente(e, CACHE_FOTO);
+  if (u.origin === location.origin && u.pathname.indexOf('/video/') >= 0) return daCachePermanente(e, CACHE_VIDEO);
   /* Le richieste a Open Food Facts non vanno mai in cache: devono passare
      direttamente in rete, e se non c'e' rete deve fallire subito perche'
      l'app possa proporre l'inserimento a mano. */
