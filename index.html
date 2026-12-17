@@ -641,21 +641,6 @@ i.facolt {
 .seg.tabs.quattro button { font-size: 13px; padding: 0 2px; }
 span.att { color: var(--warm); font-size: 11.5px; }
 
-/* collegamento alla scheda MuscleWiki dell'esercizio */
-.mw {
-  display: flex; align-items: center; gap: 11px; text-decoration: none;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-s);
-  padding: 12px 13px; margin: 0 0 8px; color: var(--text);
-}
-.mw:active { background: var(--surface-2); }
-.mw svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent);
-          stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
-.mw svg polygon { fill: var(--accent); stroke: none; }
-.mw span { flex: 1; min-width: 0; }
-.mw b { display: block; font-size: 14px; font-weight: 600; }
-.mw i { font-style: normal; font-size: 11.5px; color: var(--text-dim); }
-.mw .fre { width: 16px; height: 16px; stroke: var(--text-faint); }
-
 /* ============================================================
    VERSIONE 9 — codice a barre, riscaldamento illustrato,
    serie di avvicinamento, blocco addominali
@@ -914,7 +899,7 @@ span.att { color: var(--warm); font-size: 11.5px; }
 
 /* i collegamenti dentro i testi dell'app: blu di sistema e sottolineatura
    stonavano con tutto il resto */
-main a:not(.mw):not(.pill) {
+main a:not(.pill) {
   color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-line);
 }
 
@@ -1798,7 +1783,7 @@ details.risc { background: var(--surface); }
 .stat b { font-size: 28px; font-weight: 800; }
 .stat span { font-size: 14px; }
 .stat.largo { grid-column: 1 / -1; }
-.foto figure, .movimento figure, a.mw, a.mw, .foto figure { background: var(--surface); }
+.foto figure, .movimento figure { background: var(--surface); }
 
 /* Recupero del canvas: schermo intero, anello grande */
 .timer:not(.piccolo) {
@@ -5794,7 +5779,106 @@ var MW = {
   'push-up-inclinati':           ['incline-push-up', 'Incline Push Up'],
   'push-up-stretti':             ['diamond-push-ups', 'Diamond Push Ups'],
   'panca-manubri-neutra':        ['dumbbell-neutral-bench-press', 'Dumbbell Neutral Bench Press'],
-  'floor-press-manubri':         ['dumbbell-floor-press', 'Dumbbell Floor Press']
+  'floor-press-manubri':         ['dumbbell-floor-press', 'Dumbbell Floor Press'],
+  /* 17/12/2026: presi dalla sitemap di MuscleWiki. Senza pagina giusta (resta la ricerca su YouTube): copenhagen,
+     alzate-scapolari, equilibrio-una-gamba, l-sit, stacco-trap-bar, high-row, jm-press, frog-pump, scrollate-cavo,
+     leg-extension-una-gamba, wrist-roller, zercher-carry, collo, verticale, front lever, muscle-up e simili */
+  'barchetta':                   ['hollow-hold', 'Hollow Hold'],
+  'salti-laterali':              ['cardio-skater', 'Cardio Skater'],
+  'extrarotazione-elastico':     ['mini-band-external-rotation', 'Mini Band External Rotation'],
+  'pike-push-up':                ['bodyweight-pike-press', 'Bodyweight Pike Press'],
+  'chin-up':                     ['chin-ups', 'Chin Ups'],
+  'panca-multipower':            ['smith-machine-bench-press', 'Smith Machine Bench Press'],
+  'panca-inclinata-multipower':  ['smith-machine-incline-bench-press', 'Smith Machine Incline Bench Press'],
+  'croci-manubri':               ['dumbbell-chest-fly', 'Dumbbell Chest Fly'],
+  'rematore-t-macchina':         ['machine-chest-supported-t-bar-row', 'Machine Chest Supported T Bar Row'],
+  'pulldown-braccia-tese':       ['cable-rope-pullover', 'Cable Rope Pullover'],
+  'pullover-macchina':           ['machine-pullover', 'Machine Pullover'],
+  'shoulder-press-multipower':   ['smith-machine-seated-overhead-press', 'Smith Machine Seated Overhead Press'],
+  'reverse-fly-cavi':            ['cable-high-reverse-fly', 'Cable High Reverse Fly'],
+  'reverse-fly-manubri':         ['dumbbell-laying-reverse-fly', 'Dumbbell Laying Reverse Fly'],
+  'alzate-laterali-inclinate':   ['dumbbell-laying-incline-lateral-raise', 'Dumbbell Laying Incline Lateral Raise'],
+  'curl-manubri':                ['dumbbell-curl', 'Dumbbell Curl'],
+  'kickback-cavo':               ['cable-tricep-kickback', 'Cable Tricep Kickback'],
+  'kickback-manubrio':           ['dumbbell-tricep-kickback', 'Dumbbell Tricep Kickback'],
+  'estensione-tricipiti-macchina':['machine-overhead-tricep-extension', 'Machine Overhead Tricep Extension'],
+  'panca-presa-stretta':         ['barbell-close-grip-bench-press', 'Barbell Close Grip Bench Press'],
+  'pushdown-una-mano':           ['cable-single-arm-pushdown', 'Cable Single Arm Pushdown'],
+  'squat-multipower':            ['smith-machine-squat', 'Smith Machine Squat'],
+  'pendulum-squat':              ['machine-pendulum-squat', 'Machine Pendulum Squat'],
+  'belt-squat':                  ['machine-belt-squat', 'Machine Belt Squat'],
+  'hip-thrust-macchina':         ['machine-hip-thrust', 'Machine Hip Thrust'],
+  'slancio-glutei-macchina':     ['machine-glute-kickback', 'Machine Glute Kickback'],
+  'slancio-glutei-cavo':         ['cable-standing-glute-kickback', 'Cable Standing Glute Kickback'],
+  'hyperextension-45':           ['machine-45-degree-back-extension', 'Machine 45 Degree Back Extension'],
+  'calf-multipower':             ['smith-machine-calf-raise', 'Smith Machine Calf Raise'],
+  'calf-in-piedi-macchina':      ['machine-standing-calf-raises', 'Machine Standing Calf Raises'],
+  'leg-press-orizzontale':       ['machine-horizontal-leg-press', 'Machine Horizontal Leg Press'],
+  'chest-press-inclinata':       ['machine-plate-loaded-incline-chest-press', 'Machine Plate Loaded Incline Chest Press'],
+  'alzate-laterali-macchina':    ['machine-standing-lateral-raise', 'Machine Standing Lateral Raise'],
+  'curl-macchina':               ['machine-bicep-curl', 'Machine Bicep Curl'],
+  'dip-macchina':                ['machine-dips', 'Machine Dips'],
+  'leg-curl-in-piedi':           ['machine-standing-hamstring-curl', 'Machine Standing Hamstring Curl'],
+  'adductor-macchina':           ['machine-hip-adduction', 'Machine Hip Adduction'],
+  'reverse-hyper':               ['machine-reverse-hyperextension', 'Machine Reverse Hyperextension'],
+  'glute-ham-raise':             ['glute-ham-raise', 'Glute Ham Raise'],
+  'sissy-squat':                 ['machine-sissy-squat', 'Machine Sissy Squat'],
+  'landmine-press':              ['landmine-single-arm-overhead-press', 'Landmine Single Arm Overhead Press'],
+  'vogatore':                    ['cardio-row-erg-rower', 'Cardio Row Erg Rower'],
+  'stepper':                     ['stair-climber', 'Stair Climber'],
+  'air-bike':                    ['cardio-assault-bike', 'Cardio Assault Bike'],
+  'croci-cavi-bassi':            ['cable-standing-incline-chest-fly', 'Cable Standing Incline Chest Fly'],
+  'croci-cavi-panca':            ['cable-bench-chest-fly', 'Cable Bench Chest Fly'],
+  'chest-press-cavo':            ['cable-standing-single-arm-chest-press', 'Cable Standing Single Arm Chest Press'],
+  'panca-declinata':             ['barbell-decline-bench-press', 'Barbell Decline Bench Press'],
+  'dip-petto':                   ['parralel-bar-dips', 'Parralel Bar Dips'],
+  'seal-row':                    ['machine-plate-loaded-seal-row', 'Machine Plate Loaded Seal Row'],
+  'pullover-manubrio':           ['dumbbell-pullover', 'Dumbbell Pullover'],
+  'rematore-landmine':           ['landmine-t-bar-rows', 'Landmine T Bar Rows'],
+  'arnold-press':                ['dumbbell-arnold-press', 'Dumbbell Arnold Press'],
+  'alzate-y-cavi':               ['cable-y-raise', 'Cable Y Raise'],
+  'alzate-frontali':             ['dumbbell-front-raise', 'Dumbbell Front Raise'],
+  'tirate-al-mento':             ['dumbbell-upright-row', 'Dumbbell Upright Row'],
+  'intrarotazione-cavo':         ['cable-internal-rotation', 'Cable Internal Rotation'],
+  'extrarotazione-manubrio':     ['dumbbell-external-rotation', 'Dumbbell External Rotation'],
+  'scrollate-manubri':           ['dumbbell-shrug', 'Dumbbell Shrug'],
+  'scrollate-bilanciere':        ['barbell-shrug', 'Barbell Shrug'],
+  'spider-curl':                 ['dumbbell-spider-curl', 'Dumbbell Spider Curl'],
+  'hammer-curl-cavo':            ['cable-rope-hammer-curl', 'Cable Rope Hammer Curl'],
+  'zottman-curl':                ['dumbbell-zottman-curl', 'Dumbbell Zottman Curl'],
+  'curl-polsi':                  ['dumbbell-bench-wrist-curl', 'Dumbbell Bench Wrist Curl'],
+  'curl-polsi-inverso':          ['dumbbell-bench-wrist-extension', 'Dumbbell Bench Wrist Extension'],
+  'front-squat':                 ['barbell-front-squat-olympic', 'Barbell Front Squat Olympic'],
+  'zercher-squat':               ['barbell-zercher-squat', 'Barbell Zercher Squat'],
+  'landmine-squat':              ['landmine-squat', 'Landmine Squat'],
+  'wall-sit':                    ['wall-sit', 'Wall Sit'],
+  'step-down':                   ['bodyweight-step-down', 'Bodyweight Step Down'],
+  'leg-press-una-gamba':         ['machine-single-leg-leg-press', 'Machine Single Leg Leg Press'],
+  'affondi-indietro':            ['dumbbell-reverse-lunge', 'Dumbbell Reverse Lunge'],
+  'cossack-squat':               ['bodyweight-cossack-squat', 'Bodyweight Cossack Squat'],
+  'good-morning':                ['barbell-high-bar-good-morning', 'Barbell High Bar Good Morning'],
+  'stacco-sumo':                 ['barbell-sumo-deadlift', 'Barbell Sumo Deadlift'],
+  'kettlebell-swing':            ['kettlebell-swing', 'Kettlebell Swing'],
+  'pull-through':                ['cable-pull-through', 'Cable Pull Through'],
+  'abduzione-cavo':              ['cable-standing-hip-abduction', 'Cable Standing Hip Abduction'],
+  'camminata-laterale-elastico': ['mini-band-walking-side-to-side', 'Mini Band Walking Side To Side'],
+  'clamshell':                   ['mini-band-clamshell', 'Mini Band Clamshell'],
+  'adduzione-cavo':              ['cable-standing-hip-adduction', 'Cable Standing Hip Adduction'],
+  'adduzione-a-terra':           ['adductor-leg-raise-side-lying', 'Adductor Leg Raise Side Lying'],
+  'calf-donkey':                 ['machine-donkey-calf-raise', 'Machine Donkey Calf Raise'],
+  'tibiale':                     ['standing-tibialis-raise', 'Standing Tibialis Raise'],
+  'ab-wheel':                    ['machine-roll-outs', 'Machine Roll Outs'],
+  'hollow-hold':                 ['hollow-hold', 'Hollow Hold'],
+  'reverse-crunch':              ['reverse-crunch', 'Reverse Crunch'],
+  'ginocchia-al-petto-sbarra':   ['hanging-knee-raises', 'Hanging Knee Raises'],
+  'woodchop':                    ['cable-standing-high-to-low-wood-chopper', 'Cable Standing High To Low Wood Chopper'],
+  'rotazione-cavo':              ['cable-wood-chopper', 'Cable Wood Chopper'],
+  'russian-twist':               ['russian-twist', 'Russian Twist'],
+  'superman':                    ['supermans', 'Supermans'],
+  'mountain-climber':            ['mountain-climber', 'Mountain Climber'],
+  'bear-crawl':                  ['bodyweight-bear-crawl', 'Bodyweight Bear Crawl'],
+  'thruster-kettlebell':         ['kettlebell-thruster', 'Kettlebell Thruster'],
+  'burpee':                      ['burpee', 'Burpee']
 };
 
 /* Dove il video di MuscleWiki mostra una variante e non esattamente il nostro
@@ -5810,6 +5894,17 @@ var MW_VARIANTE = {
   'stacco-una-gamba': 'là con un kettlebell: a corpo libero o con un manubrio il movimento è lo stesso.',
   'salto-in-lungo': 'là il salto è ripetuto: da noi ogni salto è singolo, con atterraggio fermo.',
   'leg-curl-cavo': 'là il busto può inclinarsi un po\' in avanti: con il reflusso restalo dritto.',
+  'extrarotazione-elastico': 'là con una miniband: con l’elastico agganciato il movimento è lo stesso.',
+  'pulldown-braccia-tese': 'là con la corda: con la barra dritta il movimento è lo stesso.',
+  'reverse-fly-cavi': 'là con il cavo dall’alto e un braccio alla volta: da noi le pulegge sono all’altezza delle spalle.',
+  'croci-cavi-bassi': 'là i cavi partono appena sotto le spalle: da noi partono dal basso.',
+  'estensione-tricipiti-macchina': 'là la macchina lavora con le braccia più in alto: segui gli appoggi della tua.',
+  'alzate-laterali-macchina': 'là la macchina è in piedi: se la tua è da seduto il movimento è lo stesso.',
+  'dip-petto': 'là il busto è quasi dritto: per il petto inclinalo in avanti.',
+  'seal-row': 'là alla macchina: con i manubri o il bilanciere il movimento è lo stesso.',
+  'extrarotazione-manubrio': 'là il gomito è appoggiato al ginocchio: sulla panca il movimento è lo stesso.',
+  'clamshell': 'là con l’elastico: comincia pure senza.',
+  'rotazione-cavo': 'là si chiama woodchopper, con il cavo all’altezza del petto.',
   'calf-pressa': 'là è la pressa a 45 gradi. Se la tua è orizzontale il movimento è identico: ' +
                  'cambia solo l\'inclinazione dello schienale.'
 };
@@ -38700,7 +38795,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmxqsv20u';
+var BUILD = 'vmxrp94eb';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -40473,7 +40568,8 @@ function cartaVideo(id, ex) {
   return '<a class="card es-video" href="' + url + '" target="_blank" rel="noopener noreferrer">' +
     '<span class="ev-cop">' + (img ? '<img src="' + img + '" alt="" loading="lazy">' : '') +
     '<svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><polygon points="20,15 34,24 20,33"/></svg></span>' +
-    '<span class="ev-t"><b>Guarda il video</b><span class="dim">' + (MW[id] ? 'MuscleWiki' : 'YouTube') + ' · serve la rete</span></span></a>';
+    '<span class="ev-t"><b>Guarda il video</b><span class="dim">' + (MW[id] ? 'MuscleWiki' : 'YouTube') + ' · serve la rete</span>' +
+    (MW_VARIANTE[id] ? '<span class="dim">Nota: ' + esc(MW_VARIANTE[id]) + '</span>' : '') + '</span></a>';
 }
 
 /* Il moschettone del cavo: serve solo a far riconoscere a colpo d'occhio la
