@@ -2672,6 +2672,17 @@ main.qz-pag input:not([type=checkbox]):not([type=radio]):not([type=range]) { bac
 
 /* 10/12 (Luigi): la testata della chat (titolo, chat precedenti, nuova chat) resta ferma in alto mentre la conversazione scorre */
 header.ch-testa { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-top: max(16px, env(safe-area-inset-top)); }
+
+/* 23/12: serie e cronometro di postura e stretching */
+.es-serie-x { margin-top: 12px; }
+.es-serie-x .serie { grid-template-columns: 24px 1fr 44px; background: var(--surface-2); }
+.es-serie-x label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-dim); }
+.es-serie-x .serie input { width: 72px; height: 44px; border: 0; border-radius: 12px; background: var(--surface-3); font-size: 17px; font-weight: 600; }
+.es-serie-x .serie .ok { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--surface-3); }
+.es-serie-x .serie .ok.on { background: var(--accent); color: var(--on-accent); }
+.tieni-via { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px; border: 0; border-radius: 12px; background: var(--surface-3); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; }
+.tieni-via svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.timer.tieni .rc-pm { display: none; }
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icona-192.png">
@@ -5362,7 +5373,7 @@ ESERCIZI['curl-inverso'] = variante('hammer-curl', {
 });
 
 ESERCIZI['french-press-manubrio'] = variante('overhead-extension', {
-  nome: 'Estensioni sopra la testa con manubrio',
+  nome: 'French press con manubrio, sopra la testa',
   /* eredita da un esercizio al cavo: qui il manubrio non si aggancia a niente */
   attrezzo: null, attrezzo_nota: null,
   setup: [
@@ -7356,6 +7367,11 @@ ESERCIZI['chin-up'] = {
     [['Manubri', 'Più leggeri del curl normale: in discesa lavora l’avambraccio'], ['Posizione', 'Seduto o in piedi, gomiti ai fianchi']],
     ['Sali con i palmi in su.', 'In alto ruota i palmi verso il basso.', 'Scendi lento così, poi ruota di nuovo.'],
     ['Scendere di fretta', 'Usare il carico del curl normale'], 'Curl inverso');
+  /* 23/12 (Luigi: «la French press con manubri non c'è»). Tecnica dai video ir5PsbniVSc e VP9Qp72zZ_c (letteratura/video/forza) */
+  es('french-press-manubri', 'French press con manubri, da sdraiato', 'Tricipiti', 'tricipiti',
+    [['Panca', 'Piana, piedi ben appoggiati'], ['Presa', 'Un manubrio per mano, palmi che si guardano'], ['Prima volta', 'Un braccio alla volta: l’altra mano tiene fermo il gomito']],
+    ['Braccia tese sopra le spalle, gomiti rivolti in alto.', 'Piega solo i gomiti: i manubri scendono lenti ai lati della testa, fino a circa 90 gradi.', 'Stendi le braccia senza muovere i gomiti e tieni i tricipiti in tensione in alto.'],
+    ['Far oscillare i gomiti avanti e indietro: lavorano spalle e dorsali', 'Scendere di fretta vicino al viso'], 'French press');
   es('jm-press', 'JM press', 'Tricipiti', 'tricipiti',
     [['Panca', 'Piana, presa larga quanto le spalle'], ['Prima volta', 'Col bilanciere vuoto: è metà panca stretta, metà french press']],
     ['Scendi piegando i gomiti in avanti: il bilanciere va verso la parte alta del petto.', 'Fermati quando gli avambracci toccano i bicipiti.', 'Risali stendendo i gomiti.'],
@@ -8245,6 +8261,12 @@ var MANICHINI = {
     attrezzi: [['bilanciere', { r: 15 }], PANCA],
     pose: { a: manUnisci(MP.panca, { braccio: [104, 8], avambraccio: [104, 4] }),
             b: manUnisci(MP.panca, { braccio: [112, 8], avambraccio: [196, 4] }) }
+  },
+  'french-press-manubri': {
+    viste: V_SDRAIATO, durata: 3.4, lavora: 'tricipiti', nota: 'Gomiti fermi: i manubri scendono ai lati della testa.',
+    attrezzi: ['manubri', PANCA],
+    pose: { a: manUnisci(MP.panca, { braccio: [94, 8], avambraccio: [94, 4] }),
+            b: manUnisci(MP.panca, { braccio: [98, 8], avambraccio: [186, 4] }) }
   },
   'french-press-manubrio': {
     durata: 3.4, lavora: 'tricipiti', nota: 'Un manubrio a due mani sopra la testa: scende dietro la nuca, i gomiti restano alti.',
@@ -10285,6 +10307,7 @@ var CATALOGO = {
   'spider-curl':                 { s: 'bicipiti', a: ['manubri', 'panca'], m: 0, liv: 1, f: ['prono', 'addome'], mano: 1 },
   'hammer-curl-cavo':            { s: 'bicipiti', a: ['cavi'], m: 0, liv: 1, f: [] },
   'zottman-curl':                { s: 'bicipiti', a: ['manubri'], m: 0, liv: 2, f: ['gomito'], mano: 1 },
+  'french-press-manubri':        { s: 'tricipiti', a: ['manubri', 'panca'], m: 0, liv: 1, len: 1, f: ['gomito', 'supino'], mano: 1 },
   'jm-press':                    { s: 'tricipiti', ind: ['Petto'], a: ['bilanciere', 'panca'], m: 1, liv: 3, f: ['gomito', 'polso', 'spalla-ant', 'supino'], mano: 1 },
   'curl-polsi':                  { s: 'avambracci', a: ['manubri'], m: 0, liv: 1, len: 1, f: ['polso', 'gomito'] },
   'curl-polsi-inverso':          { s: 'avambracci', a: ['manubri'], m: 0, liv: 1, len: 1, f: ['polso', 'gomito'] },
@@ -11160,7 +11183,7 @@ var REGOLE = {
      i tre blocchi da 6 settimane. */
   carichi: {
     ipertrofia: {
-      multi: { rip: ['6-10', '8-12', '5-8'], rir: '1-2', rec: '2-3 min' },
+      multi: { rip: ['6-10', '8-12', '5-8'], rir: '1-2', rec: '2 min' },
       iso:   { rip: ['10-15', '8-12', '12-15'], rir: '0-1', rec: '90 sec' },
       /* A04: 1-2 RIR fanno crescere quanto il cedimento negli allenati;
          I05: il RIR si sottostima di circa una ripetizione, di più oltre le 12 */
@@ -38796,7 +38819,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmxrqz0eo';
+var BUILD = 'vmy0avzm3';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -38834,6 +38857,7 @@ var S = {
   spesa: [], spesaPresi: {},   // v29: la lista della spesa (spesa.js)
   schedeVecchie: [],   // v29: le schede sostituite, per «Le tue schede» (archiviaScheda)
   schedaFissa: null,   // 24/11 sera: { chiave, base, dal } la scheda del motore, ferma finché non cambiano le risposte
+  extraFatti: {},   // 23/12: { 'AAAA-MM-GG': { 'Chin tuck al muro': [{rip, fatto}] } } serie di postura e stretching
   prefEsercizi: {}, // v28: { 'panca-piana': { bil: 20 }, 'barchetta': { min: 1 } } bilanciere scelto, tempo in minuti
   vista: 'home', ctx: {}
 };
@@ -38919,12 +38943,13 @@ function datiDaSalvare() {
     agenda: S.agenda, // v28 (R27): mancava, e l'agenda spariva a ogni riapertura
     cataloghi: S.cataloghi, dietaAttiva: S.dietaAttiva, spesa: S.spesa, spesaPresi: S.spesaPresi, promemoria: S.promemoria, schedeVecchie: S.schedeVecchie,   // v29
     schedaFissa: S.schedaFissa,   // 24/11 sera: la scheda costruita, che non cambia a ogni aggiornamento del motore
+    extraFatti: S.extraFatti,   // 23/12: serie di postura e stretching
     idLocale: S.idLocale
   };
 }
 var CHIAVI_DATI = ['profilo', 'log', 'diario', 'ultimo', 'prodotti', 'exExtra',
                    'preferiti', 'cibiMiei', 'dispensa', 'questionario', 'dolori', 'scambi', 'riprese',
-                   'checklist', 'menu', 'prefEsercizi', 'luoghi', 'agenda', 'cataloghi', 'spesa', 'promemoria', 'schedeVecchie', 'schedaFissa'];// v27: mancavano, il ripristino li perdeva (controlloBlocco è una stringa, a parte)
+                   'checklist', 'menu', 'prefEsercizi', 'luoghi', 'agenda', 'cataloghi', 'spesa', 'promemoria', 'schedeVecchie', 'schedaFissa', 'extraFatti'];// v27: mancavano, il ripristino li perdeva (controlloBlocco è una stringa, a parte)
 
 /* Se il salvataggio fallisce l'utente DEVE saperlo: prima la cosa passava in
    silenzio e ci si accorgeva dei dati persi solo alla riapertura. */
@@ -39522,6 +39547,8 @@ function collega() {
 
   if (S.vista === 'libreria') collegaLibreria();
   if (S.vista === 'esercizio') collegaEsercizio();
+  if (S.vista === 'extra') collegaExtra();
+  document.querySelectorAll('[data-tieni]').forEach(function (n) { n.onclick = function () { avviaTimer(+n.dataset.tieni, true); }; });
   if (S.vista === 'nutrizione') collegaNutrizione();
   if (S.vista === 'diario') collegaDiario();
   if (S.vista === 'dispensa') collegaDispensa();
@@ -39868,11 +39895,14 @@ function descrizioneAttrezzo(exId) {
 }
 /* v28: i manubri della palestra salgono di 2 kg in 2 kg (11 e 13 non esistono) */
 function usaManubri(exId) { return /manubri|manubrio/.test(descrizioneAttrezzo(exId)); }
-/* v28: le pile dei cavi della palestra di Luigi salgono di 5 kg */
+/* v28: le pile dei cavi della palestra di Luigi salgono di 5 kg; 23/12: anche le macchine con la pila (leg curl, pec deck…).
+   Pressa, hack e simili si caricano coi dischi e restano fuori. */
+var MACCHINE_PILA = ['cavi', 'lat', 'legext', 'legcurl-s', 'legcurl-p', 'legcurl-i', 'abductor', 'adductor', 'calfp', 'glutem', 'pecdeck',
+  'chestpress', 'chestpress-i', 'shoulderm', 'rematorem', 'highrow', 'addominalem', 'pullover', 'tricepsm', 'lateralm', 'bicepsm', 'dipm'];
 function usaCavi(exId) {
   if (usaManubri(exId)) return false;
   var ex = esercizioDi(exId) || {}, c = CATALOGO[exId];
-  return !!ex.attrezzo || !!(c && c.a.indexOf('cavi') >= 0) || /\bcavo|\bcavi\b|pulley/.test(descrizioneAttrezzo(exId));
+  return !!ex.attrezzo || !!(c && c.a.some(function (a) { return MACCHINE_PILA.indexOf(a) >= 0; })) || /\bcavo|\bcavi\b|pulley/.test(descrizioneAttrezzo(exId));
 }
 function passoCarico(exId) {
   return usaManubri(exId) ? 2 : usaCavi(exId) ? 5 : 2.5;
@@ -39904,13 +39934,16 @@ function aTempo(e) { return /sec|min/.test(String(e.rip)); }
 
 /* ---------- suggerimento di progressione ---------- */
 /* Doppia progressione: se nell'ultima seduta tutte le serie hanno raggiunto
-   il massimo del range di ripetizioni, si sale di carico. */
-function suggerimento(exId, rangeRip) {
-  var prec = S.ultimo[exId];
+   il massimo del range di ripetizioni, si sale di carico.
+   23/12 (Luigi: 12 e poi 8 ripetizioni, e diceva di salire): S.ultimo cambia già alla prima serie di oggi, quindi durante la
+   seduta si guarda quella di prima (ultimoPrima), e si sale solo se le serie erano tutte quelle previste. */
+function suggerimento(exId, rangeRip, nSerie) {
+  var l = S.log[oggi()] || {};
+  var prec = !l.fine && l.ultimoPrima && exId in l.ultimoPrima ? l.ultimoPrima[exId] : S.ultimo[exId];
   if (!prec || !prec.length) return null;
   var max = parseInt(String(rangeRip).split('-').pop(), 10);
   var min = parseInt(String(rangeRip).split('-')[0], 10);
-  var tutte = prec.every(function (s) { return s.rip >= max; });
+  var tutte = prec.length >= nSerie && prec.every(function (s) { return s.rip >= max; });
   var kg = prec[0].kg;
   /* a corpo libero non c'è un carico da aumentare: si passa alla versione più difficile */
   if (tutte && !kg) return { tipo: 'sali', testo: 'Hai chiuso tutte le serie a ' + max + ' ripetizioni: la prossima volta ' +
@@ -39945,7 +39978,7 @@ function prossimaHtml() {
   var e = giro.filter(function (x) { return fatte(x) < serieDi(x); })[0];
   if (!e) return '<div class="rc-pros"><span class="dim">Prossima</span><b>Seduta finita: bel lavoro</b></div>';
   var ex = esercizioDi(e.ex) || { nome: e.ex }, n = fatte(e), prec = (log[e.ex] || []).filter(function (x) { return x && x.fatto; }).pop() || (S.ultimo[e.ex] || [])[0] || {};
-  var obi = aTempo(e) ? null : obiettivoRip(e, n, suggerimento(e.ex, e.rip));
+  var obi = aTempo(e) ? null : obiettivoRip(e, n, suggerimento(e.ex, e.rip, serieDi(e)));
   return '<div class="rc-pros"><span class="dim">Prossima</span><b>' + esc(ex.nome) + ', serie ' + (n + 1) + ' di ' + serieDi(e) + '</b>' +
     '<span class="dim">' + (prec.kg ? numIt(prec.kg) + ' kg × ' : '') + (obi !== null ? obi + ' ripetizioni (range ' + esc(e.rip) + ')' : esc(e.rip)) +
     (e.rir && e.rir !== '-' ? ', RIR ' + esc(e.rir) : '') + '</span></div>';
@@ -39975,8 +40008,10 @@ function riprendiTimer() {
     disegnaTimer(); T.tick = setInterval(disegnaTimer, 250);
   } catch (e) {}
 }
-function avviaTimer(sec) {
-  T.durata = sec; T.fine = Date.now() + sec * 1000;
+/* `tieni`: conto alla rovescia di una posizione (plank, stretching), non un recupero */
+function avviaTimer(sec, tieni) {
+  if (!!tieni !== !!T.tieni) { var v = document.querySelector('.timer'); if (v) v.remove(); }
+  T.tieni = !!tieni; T.durata = sec; T.fine = Date.now() + sec * 1000;
   ricordaTimer();
   if (T.tick) clearInterval(T.tick);
   disegnaTimer();
@@ -39994,7 +40029,7 @@ function disegnaTimer() {
   /* 19/11/2026 (canvas): il recupero a schermo intero, con l'anello; «Riduci» lo torna pillola */
   if (!n) {
     /* 24/11 sera (Luigi: «preferisco il timer piccolo sotto»): parte piccolo, in basso; «Apri» lo ingrandisce */
-    n = el('<div class="timer piccolo" role="timer" aria-live="off"><span class="rc-t">Recupero</span>' +
+    n = el('<div class="timer piccolo' + (T.tieni ? ' tieni' : '') + '" role="timer" aria-live="off"><span class="rc-t">' + (T.tieni ? 'Tieni' : 'Recupero') + '</span>' +
       '<div class="rc-anello"><svg aria-hidden="true" viewBox="0 0 280 280"><circle cx="140" cy="140" r="124"/><circle class="rc-arco" cx="140" cy="140" r="124" transform="rotate(-90 140 140)"/></svg>' +
       '<div><b></b><span class="rc-di"></span></div></div>' +
       '<div class="rc-pm"><button id="t-meno">−15 s</button><button id="t-add">+15 s</button></div>' +
@@ -40011,9 +40046,9 @@ function disegnaTimer() {
   var tot = Math.max(1, T.durata || 1), circ = 2 * Math.PI * 124;
   n.querySelector('.rc-arco').style.strokeDasharray = circ.toFixed(1);
   n.querySelector('.rc-arco').style.strokeDashoffset = (circ * (1 - rest / tot)).toFixed(1);
-  n.querySelector('.rc-di').textContent = rest ? 'di ' + Math.floor(tot / 60) + ':' + String(tot % 60).padStart(2, '0') : 'Pronto per la serie';
+  n.querySelector('.rc-di').textContent = rest ? 'di ' + Math.floor(tot / 60) + ':' + String(tot % 60).padStart(2, '0') : T.tieni ? 'Fatto' : 'Pronto per la serie';
   var pic = n.classList.contains('piccolo');
-  n.querySelector('#t-stop').textContent = rest ? (pic ? 'Salta' : 'Salta il recupero') : (pic ? 'Vai' : 'Vai alla serie');
+  n.querySelector('#t-stop').textContent = T.tieni ? (rest ? 'Ferma' : 'Fatto') : rest ? (pic ? 'Salta' : 'Salta il recupero') : (pic ? 'Vai' : 'Vai alla serie');
   n.querySelector('#t-riduci').textContent = n.classList.contains('piccolo') ? 'Apri' : 'Riduci';
   if (rest === 0) {
     n.classList.add('ring');
@@ -40207,7 +40242,7 @@ function vHome() {
     var minU = lu.inizio && lu.fine ? Math.round((lu.fine - lu.inizio) / 60000) : 0;
     var gU = giorniCorrenti().filter(function (g) { return g.id === lu.giorno; })[0];
     /* v29 (canvas): quanti esercizi di quella seduta chiedono di salire di carico la prossima volta */
-    var daAlzare = gU ? gU.esercizi.filter(function (e) { var sg = suggerimento(e.ex, e.rip); return sg && sg.tipo === 'sali' && sg.kg; }).length : 0;
+    var daAlzare = gU ? gU.esercizi.filter(function (e) { var sg = suggerimento(e.ex, e.rip, serieDi(e)); return sg && sg.tipo === 'sali' && sg.kg; }).length : 0;
     h += '<div class="card ultima" role="button" tabindex="0" data-passata="' + ultimaData + '"><div class="riga-t"><b>' + (gU ? 'La ' + esc(gU.nome.charAt(0).toLowerCase() + gU.nome.slice(1)) + ' dell\'ultima volta' : 'L\'ultima seduta') +
          '</b><span class="dim">' + giornoEData(ultimaData) + '</span></div><div class="tre">' +
          '<div><b>' + (minU ? minU + ' min' : '—') + '</b><span>durata</span></div>' +
@@ -40859,7 +40894,7 @@ function vGiorno() {
     var fatte = 0;
     if (oggiLog && oggiLog.serie && oggiLog.serie[e.ex])
       fatte = oggiLog.serie[e.ex].filter(function (s) { return s && s.fatto; }).length;   /* dopo un ricaricamento i buchi sono null */
-    var nS = serieDi(e), finito = fatte >= nS, sug = finito ? null : suggerimento(e.ex, e.rip);
+    var nS = serieDi(e), finito = fatte >= nS, sug = finito ? null : suggerimento(e.ex, e.rip, serieDi(e));
     var ult = S.ultimo[e.ex] || [], kgU = ult[0] && ult[0].kg;
     var riga2 = fatte && !finito ? 'serie ' + (fatte + 1) + ' di ' + nS + ', ' + esc(e.rip) + ' rip'
       : altra && ult.length ? nS + ' × ' + esc(e.rip) + ' · l’ultima volta ' + (kgU ? numIt(kgU) + ' kg × ' : '') + ult.map(function (x) { return x.rip; }).join(', ')   /* 24/11 sera: per confrontare */
@@ -41162,7 +41197,7 @@ function pannelloExtra(v) {
   if (vecchio) vecchio.remove();
   var n = el('<div class="pannello"><div class="pan-in">' +
     '<b>' + esc(v.nome) + '</b>' +
-    '<p class="dim">' + esc(v.en) + ' · ' + esc(v.attrezzo) + '</p>' +
+    '<p class="dim">' + [v.en, v.attrezzo].filter(Boolean).map(esc).join(', ') + '</p>' +
     '<div class="pan-riga">' +
       '<label>Serie<input type="number" id="pe-serie" value="3" min="1" max="10"></label>' +
       '<label>Quante<input id="pe-rip" value="' + (v.tempo ? v.tempo : '8-12') + '"></label>' +
@@ -41245,7 +41280,7 @@ function vEsercizio() {
        (e.rir && e.rir !== '-' ? ' &middot; RIR ' + esc(e.rir) : '') + '</p><h1 class="es-titolo">' + esc(ex.nome) + '</h1>';
 
   /* il consiglio del giorno: la card piena quando si sale di carico */
-  var sug = e.fisso && e.blocco === 'Potenza' ? null : suggerimento(e.ex, e.rip);
+  var sug = e.fisso && e.blocco === 'Potenza' ? null : suggerimento(e.ex, e.rip, serieDi(e));
   if (sug && sug.tipo === 'sali' && sug.kg) {
     h += '<div class="es-oggi"><b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Oggi: sali a ' + numIt(sug.kg) + ' kg</b>' +
          '<span>' + esc(sug.testo) + (usaBilanciere(e.ex) ? ' I chili sono il totale, bilanciere compreso.' : '') + '</span></div>';
@@ -41315,6 +41350,7 @@ function vEsercizio() {
     if (S.ctx.rirRiga === i && s.fatto && !tempo) h += '<div class="rir-riga"><span class="dim">Ti restavano</span>' + [0, 1, 2, 3].map(function (n) {
       return '<button data-rir-i="' + i + '" data-rir-v="' + n + '" aria-pressed="' + (s.rir === n) + '">' + (n === 3 ? '3+' : n) + '</button>'; }).join('') + '</div>';
   }
+  if (tempo) h += bottoneTieni((parseInt(e.rip, 10) || 30) * (/min/.test(String(e.rip)) ? 60 : 1));
   h += '</div>';
   h += pannelloSerie(e, salvate, tempo, nSerie, g);
   if (bil) h += '<p class="dim" id="tot-bil"></p>';
@@ -41396,6 +41432,53 @@ function disegno(nome, piccolo) {
   return d ? '<svg class="disegno-str" viewBox="0 0 160 120" aria-hidden="true">' + d + '</svg>' : '';
 }
 
+/* 23/12 (Luigi: «devo poter segnare ripetizioni e avere un cronometro»): «2 × 30 secondi per lato» → 2 serie da 30 s */
+function doseExtra(t) {
+  var m = /^(\d+) × (\d+)(?:-\d+)?\s*(second|minut)?/.exec(t);
+  if (!m) return null;
+  var n = m[3] === 'minut' ? m[2] * 60 : +m[2];
+  /* «8 × 5 secondi» è una serie da 8 ripetizioni tenute 5 secondi */
+  if (m[3] && m[1] > 5) return { serie: 1, n: +m[1], tempo: false, tieni: n };
+  return { serie: +m[1], n: n, tempo: !!m[3], tieni: m[3] ? n : 0, lato: /per lato/.test(t) };
+}
+function bottoneTieni(sec) {
+  return '<button class="tieni-via" data-tieni="' + sec + '"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Cronometro ' + testoSec(sec) + '</button>';
+}
+function serieExtra(nome, dose) {
+  var d = doseExtra(dose); if (!d) return '';
+  var fatte = (S.extraFatti[oggi()] || {})[nome] || [], unita = (d.tempo ? 'secondi' : 'ripetizioni') + (d.lato ? ' per lato' : '');
+  var h = '<div class="es-serie-x" data-nome="' + esc(nome) + '">';
+  for (var i = 0; i < d.serie; i++) {
+    var s = fatte[i] || {};
+    h += '<div class="serie" data-i="' + i + '"><span class="n">' + (i + 1) + '</span>' +
+      '<label><input type="number" inputmode="numeric" min="0" max="999" placeholder="' + d.n + '" value="' + (s.rip || '') + '" aria-label="' + esc(nome) + ', serie ' + (i + 1) + ', ' + unita + '"><span>' + unita + '</span></label>' +
+      '<button class="ok' + (s.fatto ? ' on' : '') + '" aria-label="' + esc(nome) + ', serie ' + (i + 1) + ' fatta" aria-pressed="' + !!s.fatto + '">✓</button></div>';
+  }
+  return h + (d.tieni ? bottoneTieni(d.tieni) : '') + '</div>';
+}
+function collegaExtra() {
+  document.querySelectorAll('.es-serie-x').forEach(function (box) {
+    var righe = box.querySelectorAll('.serie');
+    var salva = function () {
+      var g = S.extraFatti[oggi()] || (S.extraFatti[oggi()] = {});
+      g[box.dataset.nome] = Array.prototype.map.call(righe, function (r) {
+        return { rip: Math.max(0, parseInt(r.querySelector('input').value, 10) || 0), fatto: r.querySelector('.ok').classList.contains('on') };
+      });
+      save();
+    };
+    righe.forEach(function (r) {
+      var inp = r.querySelector('input'), ok = r.querySelector('.ok');
+      inp.oninput = salva;
+      ok.onclick = function () {
+        var on = ok.classList.toggle('on');
+        ok.setAttribute('aria-pressed', on);
+        if (on && !inp.value) inp.value = inp.placeholder;
+        salva();
+      };
+    });
+  });
+}
+
 function vExtra() {
   var e = SCHEDA.extra[+(S.ctx.extra || 0)];
   var h = testata(e.titolo, e.quando, 'home') + '<main>';
@@ -41409,7 +41492,7 @@ function vExtra() {
     h += '<div class="card">' + (ill ? '<img class="ex-ill" src="' + ill + '" alt="' + esc(x[0]) + '" loading="lazy">' : disegno(x[0])) +
       '<b style="font-size:14.5px">' + esc(x[0]) + '</b>' +
       '<div class="dim" style="font-variant-numeric:tabular-nums;margin:2px 0 6px">' + esc(x[1]) + '</div>' +
-      '<div style="font-size:13.5px">' + esc(x[2]) + '</div></div>';
+      '<div style="font-size:13.5px">' + esc(x[2]) + '</div>' + serieExtra(x[0], x[1]) + '</div>';
   });
   h += '<div class="note">' + testoPerTe(e.dove) + '</div>';
   if (e.esercizi.some(function (x) { return x[3]; })) h += '<p class="dim">' + ILLUSTRAZIONI_FONTE + '.</p>';
