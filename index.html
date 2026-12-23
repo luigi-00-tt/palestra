@@ -2683,6 +2683,7 @@ header.ch-testa { position: sticky; top: 0; z-index: 20; background: var(--bg); 
 .tieni-via { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px; border: 0; border-radius: 12px; background: var(--surface-3); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; }
 .tieni-via svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .timer.tieni .rc-pm { display: none; }
+.card a.link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; text-decoration: underline; text-underline-offset: 3px; }
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icona-192.png">
@@ -7572,29 +7573,29 @@ ESERCIZI['chin-up'] = {
     ['Partire troppo forte nel primo tratto'], 'Vogatore');
   /* ---------- stazioni Hyrox ---------- */
   es('skierg', 'SkiErg', 'Cardio', 'dorsali, tricipiti, addome',
-    [['In gara', '1.000 metri'], ['Posizione', 'Piedi larghi quanto le anche, davanti alla macchina']],
-    ['Parti a braccia alte e tira giù le maniglie piegando il busto.', 'Usa il peso del corpo, non solo le braccia.', 'Torna su disteso e respira a ogni tirata.'],
+    [['In gara', '1.000 metri, con i piedi sempre sulla pedana'], ['Resistenza', 'Bassa o media: regolala prima di partire']],
+    ['Mani appena sopra la testa: tira giù piegandoti dalle anche, non accosciandoti.', 'Chiudi con le mani ai fianchi, usando dorsali e addome.', 'Tieni un ritmo continuo: la ventola non deve rallentare fra un colpo e l’altro.'],
     ['Tirare solo di braccia', 'Partire troppo veloce: il cuore sale subito'], 'Pulldown a braccia tese ai cavi');
   es('slitta-spinta', 'Spinta della slitta (sled push)', 'Quadricipiti', 'quadricipiti, glutei, polpacci',
     [['In gara', '50 metri: 102 kg donne, 152 kg uomini, slitta compresa'], ['Prima volta', 'Carico leggero: conta l’attrito del pavimento']],
-    ['Mani sui montanti, busto inclinato, schiena dritta.', 'Spingi con passi corti senza fermarti.', 'Tieni le braccia ferme e l’addome in tensione.'],
+    ['Appoggia gomiti e avambracci ai montanti, busto inclinato e schiena dritta.', 'Spingi con passi corti, usando i glutei.', 'Fai pause brevi e decise prima, di 5-6 secondi, invece di fermarti sfinito.'],
     ['Passi lunghi che fanno perdere spinta', 'Schiena curva'], 'Leg press a 45 gradi');
   es('slitta-tirata', 'Tirata della slitta (sled pull)', 'Dorso', 'dorsali, femorali, presa',
     [['In gara', '50 metri: 78 kg donne, 103 kg uomini, slitta compresa'], ['Corda', 'Tesa prima di iniziare a tirare']],
-    ['Siediti indietro con il peso sui talloni.', 'Tira la corda con braccia e anche insieme.', 'Fai qualche passo indietro, riprendi la corda e ripeti.'],
-    ['Tirare solo di braccia', 'Curvare la schiena'], 'Pulley basso presa neutra');
+    ['Resta sempre in piedi: porta il sedere indietro piegandoti dalle anche.', 'Tieni la corda e cammina indietro usando il peso del corpo.', 'Torna avanti, riprendi la corda e ripeti.'],
+    ['Tirare solo di braccia', 'Accosciarsi: stanca le gambe e in gara non ci si può sedere'], 'Pulley basso presa neutra');
   es('burpee-salto', 'Burpee con salto in avanti', 'Potenza', 'tutto il corpo',
     [['In gara', '80 metri'], ['Spazio', 'Una corsia libera e un pavimento che non scivola']],
-    ['Mani a terra e petto al suolo.', 'Riporta i piedi vicino alle mani e alzati.', 'Salta in avanti a piedi pari e atterra morbido.'],
+    ['Mani a terra e petto al suolo.', 'Riporta i piedi vicino alle mani e alzati.', 'Salta in avanti a piedi pari, basso e senza cercare la distanza.'],
     ['Saltare il più lontano possibile a ogni ripetizione', 'Atterrare a gambe rigide'], 'Burpee');
   es('affondi-sacco', 'Affondi camminati con il sacco', 'Quadricipiti', 'quadricipiti, glutei',
     [['In gara', '100 metri: sacco da 10 kg donne, 20 kg uomini'], ['Sacco', 'Sulle spalle, tenuto con due mani']],
-    ['Fai un passo e scendi finché il ginocchio dietro sfiora terra.', 'Risali spingendo col piede davanti.', 'Passa subito all’altra gamba, busto dritto.'],
+    ['Fai un passo e scendi finché il ginocchio dietro tocca piano terra: in gara è obbligatorio.', 'Risali spingendo col piede davanti.', 'Passa all’altra gamba con passi di circa un metro, braccia rilassate sul sacco.'],
     ['Sbattere il ginocchio a terra', 'Piegarsi in avanti sotto il sacco'], 'Affondi camminati a corpo libero');
   es('wall-ball', 'Lancio della palla al muro (wall ball)', 'Quadricipiti', 'quadricipiti, glutei, spalle',
-    [['In gara', '100 ripetizioni: palla da 4 kg donne, 6 kg uomini'], ['Posizione', 'A un braccio dal muro, palla al petto']],
-    ['Scendi in squat con la palla al petto.', 'Risali e usa la spinta delle gambe per lanciare la palla al bersaglio.', 'Riprendila e scendi subito nello squat dopo.'],
-    ['Lanciare solo con le braccia', 'Fare mezzo squat quando arriva la fatica'], 'Goblet squat con manubrio');
+    [['In gara', '100 ripetizioni: palla da 4 kg donne, 6 kg uomini'], ['Bersaglio', '2,7 metri donne, 3 metri uomini; tu a un braccio dal muro']],
+    ['Scendi con la palla alta sotto il mento, finché le anche sono sotto le ginocchia.', 'Risali e usa la spinta delle gambe per lanciare la palla al bersaglio.', 'Riprendila e scendi subito nello squat dopo.'],
+    ['Tenere la palla bassa e lontana: stanca le spalle', 'Arrivare allo sfinimento: meglio serie corte decise prima'], 'Goblet squat con manubrio');
   /* ---------- funzionale ---------- */
   es('turkish-get-up', 'Alzata turca (turkish get-up)', 'Core', 'spalla, addome, glutei',
     [['Peso', 'Le prime volte senza peso o con una scarpa sul pugno'], ['Sguardo', 'Sempre verso il peso']],
@@ -7657,6 +7658,51 @@ ESERCIZI['chin-up'] = {
     [['Mani', 'Sul bordo della panca, vicine ai fianchi'], ['Più facile', 'Piedi a terra e ginocchia piegate']],
     ['Scendi piegando i gomiti all’indietro.', 'Fermati quando il braccio è parallelo a terra.', 'Risali stendendo i gomiti.'],
     ['Scendere troppo: stressa la spalla', 'Allontanare il bacino dalla panca'], 'Piegamenti a mani strette');
+  es('trazioni-negative', 'Trazioni solo in discesa', 'Dorso', 'dorsali, bicipiti',
+    [['Per chi', 'Non riesce ancora a fare 5 trazioni'], ['Rialzo', 'Una panca o un salto per partire dall’alto']],
+    ['Parti col mento sopra la sbarra.', 'Scendi più lento che puoi, almeno 3-5 secondi.', 'Arriva a braccia tese, torna su col rialzo e ripeti.'],
+    ['Lasciarsi cadere nell’ultimo tratto', 'Farne troppe: danno molti dolori il giorno dopo'], 'Trazioni assistite');
+  es('dip-negativi', 'Dip solo in discesa', 'Tricipiti', 'tricipiti, petto',
+    [['Per chi', 'Non riesce ancora a fare 5 dip'], ['Prima', 'Reggiti a braccia tese per 20 secondi']],
+    ['Parti in alto a braccia tese, spalle basse.', 'Scendi lento piegando i gomiti, 3-5 secondi.', 'Appoggia i piedi, torna su e ripeti.'],
+    ['Alzare le spalle verso le orecchie', 'Scendere più di quanto controlli'], 'Dip alla macchina (da seduto)');
+  es('estensione-in-ginocchio', 'Estensione del ginocchio da inginocchiato', 'Quadricipiti', 'quadricipiti',
+    [['Ginocchia', 'Su un tappetino morbido'], ['Più facile', 'Inclinati poco e aumenta con le settimane']],
+    ['In ginocchio, busto dritto e glutei contratti.', 'Inclinati indietro restando dritto dalle ginocchia alla testa.', 'Torna su con i quadricipiti.'],
+    ['Piegare le anche', 'Scendere troppo le prime volte'], 'Leg extension');
+  es('push-up-scapolari', 'Piegamenti delle scapole', 'Spalle', 'dentato anteriore',
+    [['Posizione', 'Da piegamento, braccia sempre tese'], ['Più facile', 'Mani su un rialzo']],
+    ['Lascia avvicinare le scapole senza piegare i gomiti.', 'Spingi il pavimento e allontanale fra loro.', 'Movimento piccolo e lento.'],
+    ['Piegare i gomiti', 'Far scendere il bacino'], 'Scapular pull-up');
+  /* ---------- 23/12: quelli delle due playlist di Luigi che mancavano ---------- */
+  es('panca-declinata-manubri', 'Panca declinata con manubri', 'Petto', 'petto, parte bassa',
+    [['Panca', 'Inclinata di poco verso il basso, piedi bloccati'], ['Partenza', 'Fatti passare i manubri le prime volte']],
+    ['Manubri ai lati del petto basso.', 'Spingi in alto fino a stendere le braccia.', 'Scendi lento.'],
+    ['Pendenza eccessiva', 'Far toccare i manubri con forza in alto'], 'Panca declinata con bilanciere');
+  es('croci-inclinate', 'Croci su panca inclinata con manubri', 'Petto', 'petto, parte alta',
+    [['Panca', 'Schienale a circa 30 gradi'], ['Carico', 'Più leggero delle spinte']],
+    ['Braccia in alto, gomiti appena piegati.', 'Apri lento finché senti il petto allungarsi.', 'Richiudi come per abbracciare un tronco.'],
+    ['Piegare i gomiti e trasformarle in una spinta', 'Scendere oltre quanto controlli'], 'Croci con manubri');
+  es('lat-machine-supina', 'Lat machine presa supina', 'Dorso', 'dorsali, bicipiti',
+    [['Presa', 'Palmi verso di te, larga quanto le spalle'], ['Cosce', 'Bloccate sotto i cuscini']],
+    ['Tira la sbarra verso l’alto del petto.', 'Porta i gomiti in basso lungo i fianchi.', 'Risali fino a braccia tese.'],
+    ['Dondolare col busto', 'Tirare solo di bicipiti'], 'Lat machine presa prona');
+  es('rematore-supino', 'Rematore con bilanciere, presa supina', 'Dorso', 'dorsali, bicipiti',
+    [['Presa', 'Palmi in avanti, larga quanto le spalle'], ['Busto', 'Inclinato, schiena piatta']],
+    ['Tira il bilanciere verso l’ombelico.', 'Tieni i gomiti vicini ai fianchi.', 'Scendi controllando.'],
+    ['Alzare il busto a ogni ripetizione', 'Curvare la schiena'], 'Rematore con bilanciere');
+  es('pulley-largo', 'Pulley basso presa larga', 'Dorso', 'trapezio medio, romboidi',
+    [['Sbarra', 'Lunga, palmi in basso, mani oltre le spalle'], ['Busto', 'Fermo e dritto']],
+    ['Tira la sbarra verso la base del petto.', 'Gomiti aperti, circa a metà fra fianchi e spalle.', 'Torna avanti lento.'],
+    ['Tirarsi indietro col busto', 'Alzare le spalle'], 'Pulley basso presa neutra');
+  es('pushdown-inverso', 'Pushdown a una mano, presa inversa', 'Tricipiti', 'tricipiti',
+    [['Maniglia', 'Singola, palmo in su'], ['Carico', 'Leggero: il polso regge meno']],
+    ['Gomito fermo al fianco.', 'Stendi il braccio fino in fondo.', 'Risali lento fino a metà avambraccio.'],
+    ['Piegare il polso', 'Staccare il gomito dal fianco'], 'Pushdown a una mano ai cavi');
+  es('affondi-fermi', 'Affondi sul posto', 'Quadricipiti', 'quadricipiti, glutei',
+    [['Piedi', 'Uno avanti e uno dietro, non si spostano'], ['Peso', 'Prima senza, poi con i manubri']],
+    ['Scendi dritto finché il ginocchio dietro sfiora terra.', 'Spingi sul piede davanti e risali.', 'Finisci le ripetizioni e cambia gamba.'],
+    ['Passo troppo corto', 'Spingere col piede dietro'], 'Affondi con manubri');
   /* ---------- core ---------- */
   es('toes-to-bar', 'Punte dei piedi alla sbarra', 'Core', 'addominali, flessori dell’anca, presa',
     [['Presa', 'Larga quanto le spalle'], ['Più facile', 'Ginocchia al petto']],
@@ -8780,7 +8826,7 @@ var MANICHINI = {
 (function () {
   var come = function (id, da, nota, piu) { if (!MANICHINI[da]) return; var m = {}, k; for (k in MANICHINI[da]) m[k] = MANICHINI[da][k]; for (k in piu) m[k] = piu[k]; m.nota = nota; MANICHINI[id] = m; };
   come('affondi-sacco', 'affondi-camminati', 'Un affondo dopo l’altro, avanzando. Nel disegno manca il sacco: va sulle spalle, tenuto con due mani.');
-  come('slitta-tirata', 'pulley-basso', 'Il gesto delle braccia è quello del rematore, ma in piedi: siediti indietro, tira la corda e poi fai qualche passo.', {
+  come('slitta-tirata', 'pulley-basso', 'Il gesto delle braccia è quello del rematore, ma in piedi: piegati dalle anche, tieni la corda e cammina indietro.', {
     attrezzi: [['cavo', { da: [0, 40, 190], a: 'mani', colonna: false }], ['scatola', { x0: -26, x1: 26, y0: 0, y1: 46, z0: 180, z1: 230 }]],
     pose: { a: { busto: 26, coscia: [52, 12], gamba: [-34, 6], piede: [90, 10], braccio: [92, 8], avambraccio: [92, 4] },
             b: { busto: -8, coscia: [40, 12], gamba: [-26, 6], piede: [90, 10], braccio: [-34, 14], avambraccio: [84, 0] } } });
@@ -8791,6 +8837,15 @@ var MANICHINI = {
             b: { appoggio: ['piede_s'], busto: 52, coscia_s: [-6, 6], gamba_s: [-40, 3], piede_s: [30, 6], coscia_d: [84, 6], gamba_d: [-6, 3], braccio: [96, 8], avambraccio: [96, 4] } } };
   come('planche-inclinata', 'push-up', 'Braccia tese: le spalle vanno in avanti oltre le mani e il corpo resta in tensione.', {
     pose: { a: manUnisci(MP.piegamento, { braccio: [70, 6], avambraccio: [70, 4] }), b: manUnisci(MP.piegamento, { corpo: [78, 0, 0], braccio: [46, 6], avambraccio: [46, 4] }) } });
+  come('pulley-largo', 'pulley-basso', 'Come il pulley, ma con la sbarra lunga: palmi in basso e gomiti più aperti.', { pose: {
+    a: { appoggio: [], pos: [0, 46, 0], busto: 16, coscia: [82, 8], gamba: [64, 5], piede: [150, 6], braccio: [88, 22], avambraccio: [88, 10] },
+    b: { appoggio: [], pos: [0, 46, 0], busto: -4, coscia: [82, 8], gamba: [64, 5], piede: [150, 6], braccio: [-30, 52], avambraccio: [84, 4] } } });
+  come('push-up-scapolari', 'push-up', 'Braccia sempre tese: si muovono solo le scapole, di pochi centimetri.', {
+    lavora: 'spalle', pose: { a: manUnisci(MP.piegamento, { braccio: [70, 12], avambraccio: [70, 6] }), b: manUnisci(MP.piegamento, { corpo: [73, 0, 0], braccio: [70, 12], avambraccio: [70, 6] }) } });
+  MANICHINI['estensione-in-ginocchio'] = {
+    durata: 4, lavora: 'cosce', nota: 'Dritto dalle ginocchia alla testa: ti inclini indietro e torni su, senza piegare le anche.',
+    pose: { a: { appoggio: [], pos: [0, 50, 0], coscia: [0, 6], gamba: [-90, 3], piede: [-170, 6], braccio: [6, 10], avambraccio: [60, -20] },
+            b: { appoggio: [], pos: [0, 43, -24], corpo: [-32, 0, 0], coscia: [0, 6], gamba: [-122, 3], piede: [-202, 6], braccio: [20, 10], avambraccio: [70, -20] } } };
   MANICHINI['burpee-salto'] = {
     durata: 3, lavora: 'cosce petto spalle', nota: 'Petto a terra, piedi vicini alle mani, poi un salto in avanti a piedi pari.',
     pose: { a: manUnisci(MP.piegamento, { corpo: [84, 0, 0], braccio: [2, 46], avambraccio: [84, 8] }),
@@ -8810,6 +8865,7 @@ var ILLUSTRAZIONI = {
 "adduzione-cavo": "foto/es/adduzione-cavo.webp",
 "affondi": "foto/es/affondi.webp",
 "affondi-camminati": "foto/es/affondi-camminati.webp",
+"affondi-fermi": "foto/es/affondi-fermi.webp",
 "affondi-indietro": "foto/es/affondi-indietro.webp",
 "air-bike": "foto/es/air-bike.webp",
 "alzate-cavo": "foto/es/alzate-cavo.webp",
@@ -8854,6 +8910,7 @@ var ILLUSTRAZIONI = {
 "croci-cavi": "foto/es/croci-cavi.webp",
 "croci-cavi-bassi": "foto/es/croci-cavi-bassi.webp",
 "croci-cavi-panca": "foto/es/croci-cavi-panca.webp",
+"croci-inclinate": "foto/es/croci-inclinate.webp",
 "croci-manubri": "foto/es/croci-manubri.webp",
 "crunch": "foto/es/crunch.webp",
 "crunch-bicicletta": "foto/es/crunch-bicicletta.webp",
@@ -8872,6 +8929,7 @@ var ILLUSTRAZIONI = {
 "dead-bug": "foto/es/dead-bug.webp",
 "dip": "foto/es/dip.webp",
 "dip-macchina": "foto/es/dip-macchina.webp",
+"dip-negativi": "foto/es/dip-negativi.webp",
 "dip-panca": "foto/es/dip-panca.webp",
 "dip-petto": "foto/es/dip-petto.webp",
 "ellittica": "foto/es/ellittica.webp",
@@ -8914,6 +8972,7 @@ var ILLUSTRAZIONI = {
 "landmine-squat": "foto/es/landmine-squat.webp",
 "lat-machine": "foto/es/lat-machine.webp",
 "lat-machine-neutra": "foto/es/lat-machine-neutra.webp",
+"lat-machine-supina": "foto/es/lat-machine-supina.webp",
 "leg-curl-in-piedi": "foto/es/leg-curl-in-piedi.webp",
 "leg-curl-sdraiato": "foto/es/leg-curl-sdraiato.webp",
 "leg-curl-seduto": "foto/es/leg-curl-seduto.webp",
@@ -8929,6 +8988,7 @@ var ILLUSTRAZIONI = {
 "overhead-extension": "foto/es/overhead-extension.webp",
 "pallof-press": "foto/es/pallof-press.webp",
 "panca-declinata": "foto/es/panca-declinata.webp",
+"panca-declinata-manubri": "foto/es/panca-declinata-manubri.webp",
 "panca-inclinata-bilanciere": "foto/es/panca-inclinata-bilanciere.webp",
 "panca-inclinata-manubri": "foto/es/panca-inclinata-manubri.webp",
 "panca-inclinata-multipower": "foto/es/panca-inclinata-multipower.webp",
@@ -8974,11 +9034,13 @@ var ILLUSTRAZIONI = {
 "push-up-piedi-rialzati": "foto/es/push-up-piedi-rialzati.webp",
 "push-up-stretti": "foto/es/push-up-stretti.webp",
 "pushdown": "foto/es/pushdown.webp",
+"pushdown-inverso": "foto/es/pushdown-inverso.webp",
 "pushdown-una-mano": "foto/es/pushdown-una-mano.webp",
 "rematore-bilanciere": "foto/es/rematore-bilanciere.webp",
 "rematore-landmine": "foto/es/rematore-landmine.webp",
 "rematore-macchina": "foto/es/rematore-macchina.webp",
 "rematore-manubrio": "foto/es/rematore-manubrio.webp",
+"rematore-supino": "foto/es/rematore-supino.webp",
 "rematore-t-macchina": "foto/es/rematore-t-macchina.webp",
 "reverse-crunch": "foto/es/reverse-crunch.webp",
 "reverse-fly": "foto/es/reverse-fly.webp",
@@ -9046,6 +9108,7 @@ var ILLUSTRAZIONI = {
 "trazioni-arciere": "foto/es/trazioni-arciere.webp",
 "trazioni-assistite": "foto/es/trazioni-assistite.webp",
 "trazioni-l-sit": "foto/es/trazioni-l-sit.webp",
+"trazioni-negative": "foto/es/trazioni-negative.webp",
 "trazioni-zavorrate": "foto/es/trazioni-zavorrate.webp",
 "turkish-get-up": "foto/es/turkish-get-up.webp",
 "v-up": "foto/es/v-up.webp",
@@ -9140,6 +9203,10 @@ var ILLUSTRAZIONI_FOTO = {
 "affondi-camminati": [
 "foto/es/affondi-camminati.a.webp",
 "foto/es/affondi-camminati.b.webp"
+],
+"affondi-fermi": [
+"foto/es/affondi-fermi.a.webp",
+"foto/es/affondi-fermi.b.webp"
 ],
 "affondi-indietro": [
 "foto/es/affondi-indietro.a.webp",
@@ -9317,6 +9384,10 @@ var ILLUSTRAZIONI_FOTO = {
 "foto/es/croci-cavi-panca.a.webp",
 "foto/es/croci-cavi-panca.b.webp"
 ],
+"croci-inclinate": [
+"foto/es/croci-inclinate.a.webp",
+"foto/es/croci-inclinate.b.webp"
+],
 "croci-manubri": [
 "foto/es/croci-manubri.a.webp",
 "foto/es/croci-manubri.b.webp"
@@ -9388,6 +9459,10 @@ var ILLUSTRAZIONI_FOTO = {
 "dip-macchina": [
 "foto/es/dip-macchina.a.webp",
 "foto/es/dip-macchina.b.webp"
+],
+"dip-negativi": [
+"foto/es/dip-negativi.a.webp",
+"foto/es/dip-negativi.b.webp"
 ],
 "dip-panca": [
 "foto/es/dip-panca.a.webp",
@@ -9557,6 +9632,10 @@ var ILLUSTRAZIONI_FOTO = {
 "foto/es/lat-machine-neutra.a.webp",
 "foto/es/lat-machine-neutra.b.webp"
 ],
+"lat-machine-supina": [
+"foto/es/lat-machine-supina.a.webp",
+"foto/es/lat-machine-supina.b.webp"
+],
 "leg-curl-in-piedi": [
 "foto/es/leg-curl-in-piedi.a.webp",
 "foto/es/leg-curl-in-piedi.b.webp"
@@ -9616,6 +9695,10 @@ var ILLUSTRAZIONI_FOTO = {
 "panca-declinata": [
 "foto/es/panca-declinata.a.webp",
 "foto/es/panca-declinata.b.webp"
+],
+"panca-declinata-manubri": [
+"foto/es/panca-declinata-manubri.a.webp",
+"foto/es/panca-declinata-manubri.b.webp"
 ],
 "panca-inclinata-bilanciere": [
 "foto/es/panca-inclinata-bilanciere.a.webp",
@@ -9797,6 +9880,10 @@ var ILLUSTRAZIONI_FOTO = {
 "foto/es/pushdown.a.webp",
 "foto/es/pushdown.b.webp"
 ],
+"pushdown-inverso": [
+"foto/es/pushdown-inverso.a.webp",
+"foto/es/pushdown-inverso.b.webp"
+],
 "pushdown-una-mano": [
 "foto/es/pushdown-una-mano.a.webp",
 "foto/es/pushdown-una-mano.b.webp"
@@ -9816,6 +9903,10 @@ var ILLUSTRAZIONI_FOTO = {
 "rematore-manubrio": [
 "foto/es/rematore-manubrio.a.webp",
 "foto/es/rematore-manubrio.b.webp"
+],
+"rematore-supino": [
+"foto/es/rematore-supino.a.webp",
+"foto/es/rematore-supino.b.webp"
 ],
 "rematore-t-macchina": [
 "foto/es/rematore-t-macchina.a.webp",
@@ -10084,6 +10175,10 @@ var ILLUSTRAZIONI_FOTO = {
 "trazioni-l-sit": [
 "foto/es/trazioni-l-sit.a.webp",
 "foto/es/trazioni-l-sit.b.webp"
+],
+"trazioni-negative": [
+"foto/es/trazioni-negative.a.webp",
+"foto/es/trazioni-negative.b.webp"
 ],
 "trazioni-zavorrate": [
 "foto/es/trazioni-zavorrate.a.webp",
@@ -10649,31 +10744,42 @@ var CATALOGO = {
   'corsa-soglia':                  { s: 'cardio', a: [], m: 0, liv: 1, f: ['impatto', 'valsalva'], mano: 1 },
   'corsa-tratti':                  { s: 'cardio', a: [], m: 0, liv: 1, f: ['impatto'], mano: 1 },
   'skierg':                        { s: 'cardio', a: ['skierg'], m: 0, liv: 1, f: ['flesso', 'addome', 'spalla-ant'], mano: 1 },
-  'slitta-spinta':                 { s: 'squat', a: ['slitta'], m: 1, liv: 1, f: ['ginocchio', 'anca', 'caviglia', 'valsalva'], mano: 1 },
-  'slitta-tirata':                 { s: 'tirata-o', a: ['slitta'], m: 1, liv: 1, f: ['lombare', 'flesso'], mano: 1 },
+  'slitta-spinta':                 { s: 'squat', ind: ['Glutei'], a: ['slitta'], m: 1, liv: 1, f: ['ginocchio', 'anca', 'caviglia', 'valsalva'], mano: 1 },
+  'slitta-tirata':                 { s: 'tirata-o', ind: ['Bicipiti'], a: ['slitta'], m: 1, liv: 1, f: ['lombare', 'flesso'], mano: 1 },
   'burpee-salto':                  { s: 'tutto-corpo', a: [], m: 1, liv: 1, f: ['salto', 'impatto', 'polso', 'addome', 'ginocchio'], mano: 1 },
-  'affondi-sacco':                 { s: 'unilat', a: ['sacco'], m: 1, liv: 1, f: ['ginocchio', 'anca', 'assiale'], mano: 1 },
+  'affondi-sacco':                 { s: 'unilat', ind: ['Glutei'], a: ['sacco'], m: 1, liv: 1, f: ['ginocchio', 'anca', 'assiale'], mano: 1 },
   'wall-ball':                     { s: 'tutto-corpo', a: ['palla'], m: 1, liv: 1, f: ['ginocchio', 'anca', 'sopratesta', 'spalla-ant'], mano: 1 },
   'turkish-get-up':                { s: 'core', a: ['kettlebell'], m: 1, liv: 2, f: ['sopratesta', 'spalla-ant', 'addome', 'supino', 'ginocchio'], mano: 1 },
   'slam-palla':                    { s: 'tutto-corpo', a: ['palla'], m: 1, liv: 1, f: ['sopratesta', 'lombare', 'flesso', 'addome'], mano: 1 },
   'corde':                         { s: 'cardio', a: ['corde'], m: 0, liv: 1, f: ['spalla-ant'], mano: 1 },
   'inclinazione-laterale':         { s: 'core', a: ['manubri'], m: 0, liv: 1, f: ['lombare', 'addome'], mano: 1 },
-  'pistol-squat':                  { s: 'unilat', a: [], m: 1, liv: 3, f: ['ginocchio', 'anca', 'caviglia', 'flesso'], mano: 1 },
-  'shrimp-squat':                  { s: 'unilat', a: [], m: 1, liv: 3, f: ['ginocchio', 'anca'], mano: 1 },
-  'push-up-arciere':               { s: 'spinta-o', a: [], m: 1, liv: 3, f: ['spalla-ant', 'polso', 'gomito', 'prono'], mano: 1 },
-  'trazioni-arciere':              { s: 'tirata-v', a: ['sbarra'], m: 1, liv: 3, f: ['appeso', 'gomito', 'spalla'], mano: 1 },
-  'trazioni-zavorrate':            { s: 'tirata-v', a: ['sbarra'], m: 1, liv: 3, f: ['appeso', 'gomito', 'spalla'], mano: 1 },
-  'verticale-spinte':              { s: 'spinta-v', a: [], m: 1, liv: 3, f: ['sopratesta', 'spalla-ant', 'polso', 'capovolto', 'collo', 'valsalva'], mano: 1 },
+  'pistol-squat':                  { s: 'unilat', ind: ['Glutei'], a: [], m: 1, liv: 3, f: ['ginocchio', 'anca', 'caviglia', 'flesso'], mano: 1 },
+  'shrimp-squat':                  { s: 'unilat', ind: ['Glutei'], a: [], m: 1, liv: 3, f: ['ginocchio', 'anca'], mano: 1 },
+  'push-up-arciere':               { s: 'spinta-o', ind: ['Tricipiti', 'Spalle'], a: [], m: 1, liv: 3, f: ['spalla-ant', 'polso', 'gomito', 'prono'], mano: 1 },
+  'trazioni-arciere':              { s: 'tirata-v', ind: ['Bicipiti'], a: ['sbarra'], m: 1, liv: 3, f: ['appeso', 'gomito', 'spalla'], mano: 1 },
+  'trazioni-zavorrate':            { s: 'tirata-v', ind: ['Bicipiti'], a: ['sbarra'], m: 1, liv: 3, f: ['appeso', 'gomito', 'spalla'], mano: 1 },
+  'verticale-spinte':              { s: 'spinta-v', ind: ['Tricipiti'], a: [], m: 1, liv: 3, f: ['sopratesta', 'spalla-ant', 'polso', 'capovolto', 'collo', 'valsalva'], mano: 1 },
   'planche-inclinata':             { s: 'abilita', a: [], m: 1, liv: 2, f: ['polso', 'spalla-ant', 'gomito'], mano: 1 },
   'frog-stand':                    { s: 'abilita', a: [], m: 1, liv: 2, f: ['polso', 'capovolto', 'gomito'], mano: 1 },
   'back-lever':                    { s: 'abilita', a: ['sbarra'], m: 1, liv: 3, f: ['appeso', 'spalla', 'spalla-ant', 'capovolto', 'gomito'], mano: 1 },
-  'trazioni-l-sit':                { s: 'tirata-v', a: ['sbarra'], m: 1, liv: 3, f: ['appeso', 'gomito', 'spalla', 'addome'], mano: 1 },
-  'dip-panca':                     { s: 'tricipiti', a: ['panca'], m: 1, liv: 1, f: ['spalla-ant', 'spalla', 'gomito', 'polso'], mano: 1 },
+  'trazioni-l-sit':                { s: 'tirata-v', ind: ['Bicipiti'], a: ['sbarra'], m: 1, liv: 3, f: ['appeso', 'gomito', 'spalla', 'addome'], mano: 1 },
+  'dip-panca':                     { s: 'tricipiti', ind: ['Petto'], a: ['panca'], m: 1, liv: 1, f: ['spalla-ant', 'spalla', 'gomito', 'polso'], mano: 1 },
   'toes-to-bar':                   { s: 'core-flex', a: ['sbarra'], m: 0, liv: 3, f: ['appeso', 'addome', 'crunch', 'lombare'], mano: 1 },
   'crunch-bicicletta':             { s: 'core-flex', a: [], m: 0, liv: 1, f: ['crunch', 'addome', 'supino', 'collo'], mano: 1 },
   'v-up':                          { s: 'core-flex', a: [], m: 0, liv: 2, f: ['crunch', 'addome', 'supino', 'lombare'], mano: 1 },
   'sforbiciate':                   { s: 'core-flex', a: [], m: 0, liv: 1, f: ['addome', 'supino', 'lombare'], mano: 1 },
   'tergicristalli':                { s: 'core-flex', a: ['sbarra'], m: 0, liv: 3, f: ['appeso', 'addome', 'lombare'], mano: 1 },
+  'trazioni-negative':            { s: 'tirata-v', ind: ['Bicipiti'], a: ['sbarra'], m: 1, liv: 1, f: ['appeso', 'gomito', 'spalla'], mano: 1 },
+  'dip-negativi':                 { s: 'tricipiti', ind: ['Petto'], a: ['parallele'], m: 1, liv: 1, f: ['spalla-ant', 'spalla', 'gomito'], mano: 1 },
+  'estensione-in-ginocchio':      { s: 'quad-iso', a: [], m: 0, liv: 2, len: 1, f: ['ginocchio'], mano: 1 },
+  'push-up-scapolari':            { s: 'cuffia', a: [], m: 0, liv: 1, f: ['polso', 'prono'], mano: 1 },
+  'panca-declinata-manubri':      { s: 'spinta-o', ind: ['Tricipiti', 'Spalle'], a: ['manubri', 'panca'], m: 1, liv: 2, f: ['spalla-ant', 'supino', 'capovolto'], mano: 1 },
+  'croci-inclinate':              { s: 'iso-petto', a: ['manubri', 'panca'], m: 0, liv: 1, len: 1, f: ['spalla-ant'] },
+  'lat-machine-supina':           { s: 'tirata-v', ind: ['Bicipiti'], a: ['lat'], m: 1, liv: 1, len: 1, f: ['gomito'] },
+  'rematore-supino':              { s: 'tirata-o', ind: ['Bicipiti'], a: ['bilanciere'], m: 1, liv: 2, f: ['lombare', 'flesso', 'gomito'], mano: 1 },
+  'pulley-largo':                 { s: 'tirata-o', ind: ['Bicipiti'], a: ['cavi'], m: 1, liv: 1, f: [] },
+  'pushdown-inverso':             { s: 'tricipiti', a: ['cavi'], m: 0, liv: 1, f: ['polso'], mano: 1 },
+  'affondi-fermi':                { s: 'unilat', ind: ['Glutei'], a: [], m: 1, liv: 1, f: ['ginocchio', 'anca'], mano: 1 },
   'thruster-kettlebell':         { s: 'tutto-corpo', a: ['kettlebell'], m: 1, liv: 2, f: ['ginocchio', 'anca', 'sopratesta', 'spalla-ant', 'valsalva'] },
   'burpee':                      { s: 'tutto-corpo', a: [], m: 1, liv: 1, f: ['salto', 'impatto', 'polso', 'addome', 'ginocchio'] }
 };
@@ -11214,6 +11320,10 @@ var SCHEDA_SU_MISURA = {
         ['Chin tuck al muro', '8 × 5 secondi', 'Schiena, nuca e talloni contro il muro. Porta il mento indietro come ' +
          'per fare un doppio mento: la nuca scivola sul muro, la testa non si abbassa.', 'po-chin-tuck', 'Testa in avanti e collo'],
         ['Allungamento dell\'elevatore della scapola', '2 × 30 secondi per lato', 'Seduto: gira la testa di lato e guarda verso l\'ascella, la mano accompagna senza tirare. Devi sentire allungare dietro il collo, mai dolore o formicolio.', 'po-elevatore', 'Testa in avanti e collo'],
+        /* 23/12: dal video dei fisioterapisti di E3 Rehab (letteratura/video/postura); la sesta voce è il video */
+        ['Rotazione del dorso sul fianco', '2 × 10 per lato', 'Sul fianco, ginocchia piegate e testa appoggiata: porta il braccio di sopra dietro di te seguendo la mano con lo sguardo. Torna e ripeti.', '', 'Spalle in avanti e dorso curvo', 'csjTuWpZA10'],
+        ['Rotazione del dorso in ginocchio, al muro', '2 × 10 per lato', 'In mezzo ginocchio accanto al muro, a terra il ginocchio vicino al muro: apri il braccio verso il muro girando il busto. Se la spalla dà fastidio, mano dietro la testa.', '', 'Spalle in avanti e dorso curvo', 'csjTuWpZA10'],
+        ['Estensione del dorso con i gomiti sulla panca', '2 × 10', 'In ginocchio, gomiti sulla panca: siediti verso i talloni e lascia scendere il petto fra le braccia. Tieni 1-2 secondi. Non inarcare la zona lombare.', '', 'Spalle in avanti e dorso curvo', 'csjTuWpZA10'],
         ['Wall slide (angeli al muro)', '2 × 10', 'Schiena e braccia contro il muro, gomiti a 90 gradi. Fai salire ' +
          'le braccia senza staccarle dal muro, poi riscendi stringendo le scapole.', 'po-wall-slide', 'Spalle in avanti e dorso curvo'],
         ['Y sulla panca inclinata', '2 × 10', 'Petto sullo schienale inclinato, manubri leggeri o mani vuote, ' +
@@ -13771,8 +13881,9 @@ if (false) module.exports = { POSE: POSE, TIPI_YOGA: TIPI_YOGA, generaYoga: gene
    Quante ripetute, giri e metri per blocco sono una progressione nostra, prudente: nessuno studio dà quei numeri. */
 
 var IBRIDO = {
-  /* F forza, R ripetute, L corsa lenta, T ritmo sostenuto, S stazioni, K circuito */
-  hyrox: { 2: 'FS', 3: 'FRS', 4: 'FRFS', 5: 'FRFLS', 6: 'FRLFTS' },
+  /* F forza, R ripetute, L corsa lenta, S stazioni, K circuito. Hyrox: prima il lavoro aerobico, due sole sedute dure (R e S) e le
+     altre facili. Lo dicono G39 e, come pratica, l'atleta e allenatore Rich Ryan (letteratura/video/hyrox/op2nf8CshH8.md). */
+  hyrox: { 2: 'FS', 3: 'FRS', 4: 'FRLS', 5: 'FLRFS', 6: 'FLRFLS' },
   funzionale: { 2: 'FK', 3: 'FKF', 4: 'FKFK', 5: 'FKFKL', 6: 'FKLFKL' },
   fonti: { gara: ['G39'], insieme: ['D11', 'L21'], corsa: ['G18'], circuito: ['G40', 'G41'] },
   /* le 8 stazioni nell'ordine di gara: [distanza o ripetizioni, secondi stimati a misura intera, esercizi in ordine di
@@ -13799,7 +13910,7 @@ var IBRIDO = {
     [['vogatore', '1 min'], ['burpee', '8-10'], ['slam-palla', '10-12'], ['corde', '30 sec'], ['mountain-climber', '30 sec'], ['air-bike', '1 min'], ['cyclette', '1 min'], ['step-up', '12-15']]
   ]
 };
-var IBRIDO_NOMI = { F: 'forza', R: 'ripetute', L: 'corsa facile', T: 'ritmo sostenuto', S: 'corsa e stazioni', K: 'circuito' };
+var IBRIDO_NOMI = { F: 'forza', R: 'ripetute', L: 'corsa facile', S: 'corsa e stazioni', K: 'circuito' };
 
 function eIbrido(q) { return !!(q && IBRIDO[q.obiettivo] && (q.obiettivo === 'hyrox' || q.obiettivo === 'funzionale')); }
 
@@ -13830,7 +13941,7 @@ function generaIbrido(q0) {
   var RISC = { nome: [[ '5 minuti di cardio leggero', 'Un ritmo in cui riesci ancora a parlare.' ], [ 'Squat a corpo libero', '10 ripetizioni lente, per anche e ginocchia.' ]] };
 
   function corsa(tipo, b) {
-    var id = cardio({ R: 'corsa-ripetute', L: 'corsa-facile', T: 'corsa-soglia' }[tipo]);
+    var id = cardio({ R: 'corsa-ripetute', L: 'corsa-facile' }[tipo]);
     if (!id) return null;
     var e;
     if (tipo === 'R') {
@@ -13838,10 +13949,10 @@ function generaIbrido(q0) {
       e = { ex: id, serie: Math.min(liv ? 8 : 5, [8, 6, 5][b]), rip: m + ' min', rir: '-', rec: '2 min', secSerie: m * 60,
             nota: 'Forte ma uguale dalla prima all’ultima. Nei recuperi cammina.' };
     } else {
-      var t = tipo === 'T' ? [15, 20, 25][b] : [[20, 25, 30], [25, 30, 35], [30, 40, 45], [40, 50, 60]][liv][b];
+      var t = [[20, 25, 30], [25, 30, 35], [30, 40, 45], [40, 50, 60]][liv][b];
       t = Math.max(10, Math.min(t, minuti - 12));
       e = { ex: id, serie: 1, rip: t + ' min', rir: '-', rec: '60 sec', secSerie: t * 60,
-            nota: tipo === 'T' ? 'Ritmo sostenuto ma controllato: riesci a dire solo frasi brevi.' : 'Devi riuscire a parlare: è la corsa che costruisce il fiato.' };
+            nota: 'Devi riuscire a parlare: è la corsa che costruisce il fiato.' };
     }
     e.blocco = 'Corsa'; e.fisso = true; e.circuito = true;
     if (id === macchina && id !== 'corsa-facile') e.nota += ' Al posto della corsa: ' + ESERCIZI[id].nome.toLowerCase() + '.';
@@ -13907,7 +14018,7 @@ function generaIbrido(q0) {
       g.tipoIbrido = t;
       return g;
     }).filter(Boolean);
-    bl.giorni.forEach(function (g, i) { g.id = 'ABCDEF'[i]; g.nome = 'Seduta ' + g.id + ' — ' + (senzaCorsa && /[RLT]/.test(g.tipoIbrido) ? 'fiato' : IBRIDO_NOMI[g.tipoIbrido]); });
+    bl.giorni.forEach(function (g, i) { g.id = 'ABCDEF'[i]; g.nome = 'Seduta ' + g.id + ' — ' + (senzaCorsa && /[RL]/.test(g.tipoIbrido) ? 'fiato' : IBRIDO_NOMI[g.tipoIbrido]); });
     bl.idea = ['Si impara la tecnica con distanze ridotte e corsa tranquilla.', 'Crescono metri, giri e minuti.', 'Il blocco più vicino a quello che vuoi saper fare.'][b];
     bl.nome = 'Blocco ' + (b + 1) + ' — ' + ['costruire la base', 'più volume', 'più intensità'][b];
   });
@@ -13915,7 +14026,7 @@ function generaIbrido(q0) {
   var mancano = ['slitta', 'skierg', 'palla', 'sacco', 'vogatore'].filter(function (a) { return (q.attrezzi || []).indexOf(a) < 0; });
   var voci = hyrox ? [
     ['Come è fatta la tua settimana', 'Forza, corsa e stazioni in giorni diversi. In una gara simulata la corsa è durata 51 minuti su 86, e chi correva di più finiva prima: per questo con più giorni aumenta la corsa' +
-      fonti(IBRIDO.fonti.gara) + '. È uno studio solo, su 11 persone: vale come indicazione, non come certezza.'],
+      fonti(IBRIDO.fonti.gara) + '. È uno studio solo, su 11 persone: vale come indicazione, non come certezza. Le sedute dure sono due al massimo, il resto è facile: è anche il consiglio di un allenatore che ha gareggiato ai Mondiali.'],
     ['Perché anche i pesi', 'Slitte e sacco chiedono forza, e l’allenamento con i pesi migliora anche la corsa' + fonti(IBRIDO.fonti.corsa) + '.']
   ] : [
     ['Come è fatta la tua settimana', 'Giorni di forza alternati a circuiti di tutto il corpo. I circuiti intensi migliorano fiato e forza rispetto a non allenarsi, e il fiato quanto la corsa moderata' + fonti(IBRIDO.fonti.circuito) +
@@ -39346,7 +39457,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmy0cns7r';
+var BUILD = 'vmy0g35f5';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -42051,7 +42162,7 @@ function vExtra() {
     h += '<div class="card">' + (ill ? '<img class="ex-ill" src="' + ill + '" alt="' + esc(x[0]) + '" loading="lazy">' : disegno(x[0])) +
       '<b style="font-size:14.5px">' + esc(x[0]) + '</b>' +
       '<div class="dim" style="font-variant-numeric:tabular-nums;margin:2px 0 6px">' + esc(x[1]) + '</div>' +
-      '<div style="font-size:13.5px">' + esc(x[2]) + '</div>' + serieExtra(x[0], x[1]) + '</div>';
+      '<div style="font-size:13.5px">' + esc(x[2]) + '</div>' + (x[5] ? '<a class="link" href="https://www.youtube.com/watch?v=' + x[5] + '" target="_blank" rel="noopener noreferrer">Guarda il video dei fisioterapisti</a>' : '') + serieExtra(x[0], x[1]) + '</div>';
   });
   h += '<div class="note">' + testoPerTe(e.dove) + '</div>';
   if (e.esercizi.some(function (x) { return x[3]; })) h += '<p class="dim">' + ILLUSTRAZIONI_FONTE + '.</p>';
