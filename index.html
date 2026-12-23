@@ -13388,7 +13388,18 @@ function conAmbito(q) {
   return c;
 }
 
+/* 23/12 (Luigi): la scheda è riscaldamento e sala pesi. Chi chiede di contare nel tempo addominali, stretching o postura
+   (q.nelTempo) riceve pesi più corti di questi minuti; gli altri li aggiungono alla fine se vogliono. */
+var EXTRA_MINUTI = { core: 10, stretching: 8, postura: 8 };
+function senzaExtra(q) {
+  var e = (q && q.nelTempo) || [];
+  if (!e.length) return q;
+  var c = {}; for (var k in q) c[k] = q[k];
+  c.minuti = Math.max(25, (q.minuti || 60) - e.reduce(function (s, x) { return s + (EXTRA_MINUTI[x] || 0); }, 0)); c.nelTempo = [];
+  return c;
+}
 function generaScheda(q) {
+  q = senzaExtra(q);
   /* v31 L4b: yoga e pilates a casa hanno il loro generatore (yoga.js) */
   if (q && q.ambito === 'yoga' && typeof generaYoga === 'function') return generaYoga(q);
   if (typeof eIbrido === 'function' && eIbrido(q)) return generaIbrido(q);   /* 23/12: Hyrox e funzionale (ibrido.js) */
@@ -35857,6 +35868,7 @@ var QZ_PAGINE = [
   { passo: 0, parti: ['corpo'], t: 'Parlaci di te', s: 'Servono alla formula delle calorie. Restano sul telefono e nel tuo account.' },
   { passo: 0, parti: ['esperienza'], t: 'Da quanto ti alleni con i pesi?', s: 'Decide da quante serie si parte e quanto spingere.' },
   { passo: 0, parti: ['giorni'], t: 'Quanto tempo hai?', s: 'Giorni a settimana e durata di ogni seduta, riscaldamento compreso.', app: true },
+  { passo: 0, parti: ['extra'], t: 'Conto anche questi nel tempo?', s: 'La scheda è fatta di riscaldamento e sala pesi. Addominali, stretching e postura sono facoltativi, alla fine. Se vuoi, lascio il tempo per farli: puoi sceglierne più di uno.', app: true },
   { passo: 0, parti: ['divisione'], t: 'Come vuoi dividere i muscoli?', s: 'Se non sai, lascia «Decidi tu»: sceglie l’app in base ai giorni.', app: true },
   { passo: 1, parti: ['ambito'], t: 'Dove ti alleni con questa scheda?', s: 'La scheda userà solo gli attrezzi che hai.', app: true },
   { passo: 2, parti: ['obiettivo'], t: 'Cosa vuoi ottenere nei prossimi tre mesi?', s: 'Serve a scegliere volume, frequenza e calorie. Puoi cambiarlo quando vuoi.' },
@@ -35868,7 +35880,7 @@ var QZ_PAGINE = [
   { passo: 3, parti: ['condizioni'], t: 'Hai uno di questi problemi di salute?', s: 'Servono a personalizzare il piano, non sono una diagnosi. Puoi cambiarli quando vuoi in Impostazioni.' },
   { passo: 4, parti: ['intolleranze'], t: 'Hai intolleranze o allergie?', s: 'Le ricordiamo per sempre: niente piatti che ti creano problemi e un avviso nelle ricette e in dispensa.' },
   { passo: 4, parti: ['dieta'], t: 'Come mangi?', s: 'Il tipo di dieta e quanti pasti riesci a fare al giorno.' },
-  { passo: 4, parti: ['integratori'], t: 'Usi integratori?', s: 'Anche quelli che vorresti usare: ti diciamo quali hanno prove serie.' },
+  { passo: 4, parti: ['integratori'], t: 'Usi integratori?', s: 'Puoi sceglierne più di uno, anche quelli che vorresti usare: ti diciamo quali hanno prove serie.' },
   { passo: 4, parti: ['gusti'], t: 'Cosa ti piace mangiare?', s: 'Nel menù della settimana i piatti con questi cibi passano avanti, sempre dentro le tue calorie e proteine.' },
   { passo: 5, parti: ['scheda'], t: 'La tua scheda', s: '' }
 ];
@@ -35918,7 +35930,7 @@ function bozzaQuestionario() {
       cedimento: v.cedimento || 'auto', ripetizioni: v.ripetizioni || 'auto', cardio: v.cardio || 'auto',
       preferiti: (v.preferiti || []).slice(), odiati: (al.odiati || []).slice(),
       recenti: v.recenti, fermi: v.fermi, fase: v.fase, volumePiu: v.volumePiu,   /* 23/12: rinnovo.js */
-      pasti: v.pasti || 4, integratori: v.integratori || [], nonMangia: v.nonMangia || '',
+      pasti: v.pasti || 4, integratori: (v.integratori || []).slice(), integratoriTesto: v.integratoriTesto || '', nelTempo: (v.nelTempo || []).slice(), nonMangia: v.nonMangia || '',
       /* v28: la seconda scheda e il calendario si cambiano nelle Impostazioni, ma
          salvare il questionario non deve cancellarli */
       seconda: v.seconda ? JSON.parse(JSON.stringify(v.seconda)) : undefined,
@@ -36148,15 +36160,17 @@ function pillole(nome, voci, scelti, singola) {
 /* v29 (Luigi, 19/11): ogni domanda facoltativa ha la sua risposta «no». Per andare avanti
    bisogna rispondere a tutte, anche solo con «no»: così nessuna si salta per sbaglio. */
 var NESSUNO = {
+  nelTempo:     { passo: 0, parte: 'extra', testo: 'No, li aggiungo io se voglio', dom: 'addominali, stretching e postura', vuoto: function (d) { return !d.nelTempo.length; } },
   priorita:     { passo: 2, parte: 'priorita', testo: 'Nessuno in particolare', dom: 'il gruppo muscolare a cui tieni', vuoto: function (d) { return !d.priorita.length; } },
   sport:        { passo: 2, parte: 'altrisport', testo: 'Non faccio altri sport', dom: 'gli altri sport', vuoto: function () { return !(S.profilo.sport || []).length; } },
   esercizi:     { passo: 2, parte: 'esercizi', testo: 'Nessuna preferenza', dom: 'gli esercizi preferiti', vuoto: function (d) { return !d.preferiti.length && !d.odiati.length; } },
   dolori:       { passo: 3, parte: 'dolori', testo: 'Nessun dolore', dom: 'i dolori', vuoto: function (d) { return !d.dolori.length; } },
   condizioni:   { passo: 3, parte: 'condizioni', testo: 'Nessuno di questi problemi', dom: 'i problemi di salute', vuoto: function (d) { return !Object.keys(d.condizioni).length; } },
   intolleranze: { passo: 4, parte: 'intolleranze', testo: 'Nessuna intolleranza', dom: 'le intolleranze', vuoto: function (d) { return !d.intolleranze.length; } },
-  integratori:  { passo: 4, parte: 'integratori', testo: 'Nessun integratore', dom: 'gli integratori', vuoto: function (d) { return !d.integratori.length; } },
+  integratori:  { passo: 4, parte: 'integratori', testo: 'Nessun integratore', dom: 'gli integratori', vuoto: function (d) { return !d.integratori.length && !d.integratoriTesto; } },
   piace:        { passo: 4, parte: 'gusti', testo: 'Mangio un po’ di tutto', dom: 'cosa ti piace mangiare', vuoto: function (d) { return !d.piace.length && !d.piaceTesto; } }
 };
+function vociNelTempo() { return Object.keys(EXTRA_MINUTI).map(function (k) { return [k, { core: 'Addominali', stretching: 'Stretching', postura: 'Postura' }[k] + ' (' + EXTRA_MINUTI[k] + ' min)']; }); }
 function nessunoPill(k) {
   return '<div class="qz-pills qz-no"><button class="pill' + (QZ.d.no[k] ? ' on' : '') + '" data-nessuno="' + k + '">' + esc(NESSUNO[k].testo) + '</button></div>';
 }
@@ -36270,6 +36284,7 @@ function vQuestionario() {
     h += '<div class="field"><span>Quanto tempo hai per ogni seduta, riscaldamento compreso</span>' +
       pillole('minuti', [[30, '30 min'], [45, '45 min'], [60, '1 ora'], [75, '1 ora e ¼'], [90, '1 ora e ½'],
         [105, '1 ora e ¾'], [120, '2 ore'], [150, '2 ore e ½'], [180, '3 ore']], d.minuti, true) + '</div>';
+    h += '<div class="field"><span>Conto anche questi nel tempo? (facoltativi, alla fine)</span>' + pillole('nelTempo', vociNelTempo(), d.nelTempo) + '</div>';
     h += domandeDivisione(d);
     h += '<p class="dim">Peso e altezza li cambi nella scheda «Il tuo profilo» delle Impostazioni: contano solo per le calorie.</p></div>';
   } else if (p === 0) {
@@ -36289,6 +36304,7 @@ function vQuestionario() {
     if (su('giorni')) h += domandaGiorni(d) + '<div class="field"><span>Quanto tempo hai per ogni seduta</span>' +
       pillole('minuti', [[30, '30 min'], [45, '45 min'], [60, '1 ora'], [75, '1 ora e ¼'], [90, '1 ora e ½'],
         [105, '1 ora e ¾'], [120, '2 ore'], [150, '2 ore e ½'], [180, '3 ore']], d.minuti, true) + '</div>';
+    if (su('extra')) h += pillole('nelTempo', vociNelTempo(), d.nelTempo) + nessunoPill('nelTempo');
     if (su('divisione')) h += domandeDivisione(d);
   } else if (p === 1) {
     /* v28 (R13): l'ambito della scheda; i luoghi (palestre diverse) restano per la sala */
@@ -36421,7 +36437,8 @@ function vQuestionario() {
     } else {
     if (su('dieta')) h += '<h2>Che dieta segui</h2>' + pillole('dieta', QZ_DIETE, d.dieta, true) +
       '<h2>Quanti pasti riesci a fare al giorno</h2>' + pillole('pasti', [[2, '2'], [3, '3'], [4, '4'], [5, '5 o più']], d.pasti, true);
-    if (su('integratori')) h += (z.solo ? '<h2>Integratori che usi o vorresti usare</h2>' : '') + pillole('integratori', QZ_INTEGRATORI, d.integratori) + nessunoPill('integratori');
+    if (su('integratori')) h += (z.solo ? '<h2>Integratori che usi o vorresti usare</h2>' : '') + pillole('integratori', QZ_INTEGRATORI, d.integratori) + nessunoPill('integratori') +
+      '<label class="field"><span>Altri integratori, separati da una virgola (facoltativo)</span><input type="text" id="qz-integr-testo" placeholder="es. magnesio, melatonina" value="' + esc(d.integratoriTesto) + '"></label>';
     /* v28: i gusti, per il menù della settimana (la scheda su misura non ha il menù) */
     if (su('gusti')) h += (z.solo ? '<h2>Cosa ti piace mangiare</h2><p class="dim">Facoltativo: nel menù della settimana i piatti con questi cibi ' +
       'passano avanti, sempre dentro le tue calorie e proteine.</p>' : '') + pillole('piace', QZ_GUSTI, d.piace) + nessunoPill('piace') +
@@ -36492,6 +36509,7 @@ function leggiCampiQz() {
       if (d.altroSalute.trim().length > 3) altroOnline(d);
     }
   }
+  if (v('qz-integr-testo') !== null) { d.integratoriTesto = v('qz-integr-testo').trim().slice(0, 200); if (d.integratoriTesto) d.no.integratori = false; }
   if (v('qz-nonmangia') !== null) d.nonMangia = v('qz-nonmangia');
   if (v('qz-piace-testo') !== null) { d.piaceTesto = v('qz-piace-testo').trim().slice(0, 200); if (d.piaceTesto) d.no.piace = false; }
   if (v('qz-allergie-testo') !== null) {
@@ -39908,7 +39926,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmy0jqqew';
+var BUILD = 'vmy0kxzx3';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -40614,7 +40632,7 @@ function collega() {
       var q = S.questionario, id = S.ctx.giorno, k = b.dataset.aggiunta;
       if (!q.aggiunte) q.aggiunte = {};
       var a = q.aggiunte[id] = q.aggiunte[id] || {};
-      if (k === 'core') a.core = a.core === false; else a[k] = !a[k];
+      a[k] = k === 'cardio' ? !a[k] : !extraAcceso(id, k);
       save(); render();
     };
   });
@@ -40960,14 +40978,14 @@ function serieDi(e) {
    vuole fare ogni volta. Sono `opzionale: true`, quindi restano fuori dalla
    durata stimata e dal conteggio del volume. */
 function eserciziDi(g) {
-  /* v28 (R20): gli addominali si possono spegnere seduta per seduta */
-  return g.esercizi.concat(SCHEDA.core && aggiunteDi(g.id).core !== false ? SCHEDA.core.esercizi : []);
+  return g.esercizi.concat(SCHEDA.core && extraAcceso(g.id, 'core') ? SCHEDA.core.esercizi : []);
 }
 
 /* ---------- v28 (R20): cosa aggiungere in coda a una seduta ----------
-   In S.questionario.aggiunte[idSeduta]: core (acceso di partenza, come prima),
-   stretching e cardio. Gli esercizi scelti da te stanno in R19 (propri). */
+   In S.questionario.aggiunte[idSeduta]: core, stretching, postura e cardio. 23/12 (Luigi: «la scheda è riscaldamento e sala
+   pesi»): tutti spenti di partenza, salvo quelli che nel questionario ha chiesto di contare nel tempo (q.nelTempo). Gli esercizi scelti da te stanno in R19 (propri). */
 var CARDIO_AGGIUNTO = 15;
+function extraAcceso(id, k) { var a = aggiunteDi(id)[k]; return a === undefined ? (((S.questionario || {}).nelTempo) || []).indexOf(k) >= 0 : !!a; }
 function aggiunteDi(id) { var q = S.questionario; return (q && q.aggiunte && q.aggiunte[id]) || {}; }
 function cardioDi(g) {
   if (g.cardio) return g.cardio;
@@ -40976,12 +40994,12 @@ function cardioDi(g) {
 }
 function riquadroAggiunte(g) {
   if (!S.questionario) return '';
-  var a = aggiunteDi(g.id), voci = [['core', 'Addominali', a.core !== false], ['stretching', 'Stretching', !!a.stretching], ['postura', 'Postura', !!a.postura],
+  var a = aggiunteDi(g.id), voci = [['core', 'Addominali', extraAcceso(g.id, 'core')], ['stretching', 'Stretching', extraAcceso(g.id, 'stretching')], ['postura', 'Postura', extraAcceso(g.id, 'postura')],
     ['cardio', 'Cardio ' + CARDIO_AGGIUNTO + ' min', !!a.cardio || !!g.cardio]];
-  return '<h2>In coda a questa seduta</h2><div class="qz-pills">' + voci.map(function (v) {
+  return '<h2>Vuoi aggiungere qualcosa alla fine?</h2><div class="qz-pills">' + voci.map(function (v) {
     var fisso = v[0] === 'cardio' && g.cardio;   /* il cardio della scheda resta */
     return '<button class="pill' + (v[2] ? ' on' : '') + '"' + (fisso ? ' disabled' : '') + ' data-aggiunta="' + v[0] + '">' + esc(v[1]) + '</button>';
-  }).join('') + '</div><p class="dim">Resta per le prossime volte, solo in questa seduta.</p>';
+  }).join('') + '</div><p class="dim">Facoltativi: la seduta è completa anche senza. La scelta resta per le prossime volte, solo in questa seduta.</p>';
 }
 
 /* ---------- serie di avvicinamento ----------
@@ -41572,11 +41590,12 @@ function gifDi(id) {
    plank: in ginocchio) la copertina è il fotogramma d'arrivo dell'animazione, che è quella giusta. */
 var COPERTINA_ANIMATA = { plank: 1, copenhagen: 1, 'calf-una-gamba': 1 };
 function immagineDi(id) {
+  /* 23/12 (Luigi: «aggiorna le anteprime»): tutte col corpo 3D, lo stesso che si vede nei video */
+  if (MODELLI3D.id[id] === 2 && location.protocol !== 'file:') return 'tre/cop/' + id + '.webp?v=' + MODELLI3D.v;
   var ill = typeof ILLUSTRAZIONI_FOTO !== 'undefined' && ILLUSTRAZIONI_FOTO[id];
   if (ill && COPERTINA_ANIMATA[id]) return ill[1];
   var f = fotoDi(id);
-  return f ? f[0] : gifDi(id) || (typeof FOTO_LIBERE !== 'undefined' && FOTO_LIBERE[id]) || (ill && ill[1]) || disegnoEsercizio(id) ||
-    (MODELLI3D.id[id] === 2 && location.protocol !== 'file:' ? 'tre/cop/' + id + '.webp?v=' + MODELLI3D.v : null);
+  return f ? f[0] : gifDi(id) || (typeof FOTO_LIBERE !== 'undefined' && FOTO_LIBERE[id]) || (ill && ill[1]) || disegnoEsercizio(id);
 }
 
 /* v28: i disegni delle abilità del calisthenics, come quelli dello stretching ma
@@ -41666,11 +41685,11 @@ function apriFoto(id, indice) {
    (illustrazioni.js); dove mancano, il manichino 3D (manichino.js). */
 /* 17/12/2026 (Luigi: «come sculture greche che si muovono»): i video col corpo scolpito, tre viste insieme. L'elenco
    {esercizio: impronta} lo scrive build.js. Il file si scarica intero e si tiene in memoria: cosi' va anche offline. */
-var VIDEO3D = {"ab-wheel":"7094ae26","abductor":"5e6fbaca","abduzione-cavo":"bcc2a8ea","abduzione-fianco":"3251a7b6","adductor-macchina":"3b00e222","adduzione-a-terra":"2237f648","adduzione-cavo":"5cc8bff9","affondi-camminati":"d9447312","affondi-fermi":"cea3681c","affondi-incrociati":"7eff8d77","affondi-indietro":"098470c8","affondi-laterali":"247360c2","affondi-sacco":"a1ebedec","affondi":"188fd12b","air-bike":"6ddd58e9","alzate-cavo":"cdc2b231","alzate-frontali":"813d1e4f","alzate-laterali-inclinate":"f3bf68b9","alzate-laterali-macchina":"e8ce41dd","alzate-laterali":"beba4969","alzate-scapolari":"eac53a53","alzate-y-cavi":"496e0abb","aperture-prono":"7b14195b","arnold-press":"7fb7c770","back-lever":"84786257","balzi-una-gamba":"cd98fb55","band-pull-apart":"3a861250","bayesian-curl":"a373c630","bear-crawl":"fba62e01","belt-squat":"401eb6cf","bird-dog":"54355933","body-saw":"6a806282","box-jump":"b8b4a08b","burpee-salto":"4fb5924f","burpee":"9ede7ec7","calf-donkey":"8c3acf9a","calf-in-piedi-macchina":"ca1f2294","calf-multipower":"c5492b80","calf-pressa":"974aeff7","calf-raise":"75393716","calf-seduto":"8f72cf31","calf-una-gamba":"b8412327","camminata-inclinata":"87b02862","camminata-laterale-elastico":"713e952b","chest-press-cavo":"8378595f","chest-press-inclinata":"29f4dd58","chest-press":"d5ff2566","chest-supported-row":"d2880118","chin-up":"b2143159","clamshell":"0c3f9903","collo-estensione":"0c982b98","collo-flessione":"5cf36efc","collo-laterale":"909125df","copenhagen":"164aa01f","corde":"7cfc4d96","corsa-facile":"41e32261","corsa-ripetute":"2a498afe","corsa-soglia":"5bec43e2"};
+var VIDEO3D = {"alzate-laterali":"5583c17c","calf-pressa":"1e3df51b","face-pull":"4508b66c","incline-curl":"bbce03e8","lat-machine":"0ecfdc00","leg-press":"448b2955","overhead-extension":"ac69b76a","panca-piana":"1abfc541","shoulder-press":"59784cc5"};
 var VIDEO3D_FONTE = 'Corpo: Z-Anatomy / BodyParts3D, licenza CC BY-SA 4.0; pose e attrezzi nostri';
 /* 23/12/2026 (Luigi: «fai in modo che si possa girare in tre dimensioni»): lo stesso corpo dal vivo (tre/corpo3d.js, scritto da
    strumenti/anatomia/web/). MODELLI3D lo scrive build.js: { v: impronta, id: { esercizio: 1 } }. */
-var MODELLI3D = {"v":"e7b85c8a","id":{"ab-wheel":1,"abductor":1,"abduzione-cavo":1,"abduzione-fianco":2,"adductor-macchina":1,"adduzione-a-terra":1,"adduzione-cavo":1,"affondi-camminati":1,"affondi-fermi":1,"affondi-incrociati":2,"affondi-indietro":1,"affondi-laterali":2,"affondi-sacco":2,"affondi":1,"air-bike":1,"alzate-cavo":1,"alzate-frontali":1,"alzate-laterali-inclinate":1,"alzate-laterali-macchina":1,"alzate-laterali":1,"alzate-scapolari":1,"alzate-y-cavi":1,"aperture-prono":2,"arnold-press":1,"back-lever":1,"balzi-una-gamba":2,"band-pull-apart":1,"bayesian-curl":2,"bear-crawl":1,"belt-squat":1,"bird-dog":2,"body-saw":2,"box-jump":1,"burpee-salto":2,"burpee":1,"calf-donkey":1,"calf-in-piedi-macchina":1,"calf-multipower":1,"calf-pressa":1,"calf-raise":1,"calf-seduto":1,"calf-una-gamba":1,"camminata-inclinata":1,"camminata-laterale-elastico":1,"chest-press-cavo":1,"chest-press-inclinata":1,"chest-press":1,"chest-supported-row":1,"chin-up":1,"clamshell":1,"collo-estensione":1,"collo-flessione":1,"collo-laterale":1,"copenhagen":1,"corde":1,"corsa-facile":1,"corsa-ripetute":1,"corsa-soglia":1,"corsa-tratti":1,"cossack-squat":1,"croci-cavi-bassi":1,"croci-cavi-panca":1,"croci-cavi":1,"croci-inclinate":1,"croci-manubri":1,"crunch-bicicletta":1,"crunch-cavo":1,"crunch-macchina":1,"crunch":1,"curl-bilanciere":1,"curl-cavi-alti":2,"curl-cavo-basso":1,"curl-cavo-seduto":2,"curl-concentrato":1,"curl-inverso":1,"curl-macchina":1,"curl-manubri":1,"curl-polsi-inverso":1,"curl-polsi":1,"cyclette-reclinata":1,"cyclette":1,"dead-bug":1,"dip-macchina":1,"dip-negativi":1,"dip-panca":1,"dip-petto":1,"dip":1,"drop-jump":2,"ellittica":1,"equilibrio-una-gamba":1,"estensione-in-ginocchio":2,"estensione-schiena-macchina":2,"estensione-tricipiti-macchina":1,"extrarotazione-cavo":1,"extrarotazione-elastico":1,"extrarotazione-manubrio":1,"face-pull":1,"farmer-walk":1,"fire-hydrant":2,"flessione-anca":2,"floor-press-manubri":1,"french-press-manubri":1,"french-press-manubrio":1,"french-press":1,"frog-pump":1,"frog-stand":1,"front-lever-raccolto":1,"front-squat":1,"ginocchia-al-petto-sbarra":1,"ginocchia-parallele":2,"ginocchia-petto-palla":2,"girata":2,"glute-bridge-una-gamba":1,"glute-bridge":1,"glute-ham-raise":1,"goblet-squat":1,"good-morning":1,"hack-squat":1,"hammer-curl-cavo":1,"hammer-curl":1,"high-row":1,"hip-hitch":2,"hip-thrust-macchina":1,"hip-thrust":1,"hollow-hold":1,"hop-laterale-una-gamba":1,"hop-ostacoli":1,"hyperextension-45":1,"inclinazione-laterale":1,"incline-curl":1,"intrarotazione-cavo":1,"inverted-row":1,"jm-press":1,"kettlebell-swing":1,"kickback-cavo":1,"kickback-manubrio":1,"l-sit":1,"lancio-petto":2,"lancio-rotazione":2,"landmine-press":1,"landmine-squat":1,"lat-machine-neutra":1,"lat-machine-supina":1,"lat-machine":1,"leg-curl-cavo":1,"leg-curl-in-piedi":1,"leg-curl-palla":2,"leg-curl-scivolando":2,"leg-curl-sdraiato":1,"leg-curl-seduto":1,"leg-extension-una-gamba":1,"leg-extension":1,"leg-press-orizzontale":1,"leg-press-una-gamba":1,"leg-press":1,"low-row":2,"military-press":1,"mountain-climber":1,"muscle-up-progressione":1,"navetta-cono":1,"nordic-curl":1,"overhead-extension":1,"pallof-press":1,"panca-declinata-manubri":1,"panca-declinata":1,"panca-inclinata-bilanciere":1,"panca-inclinata-manubri":1,"panca-inclinata-multipower":1,"panca-manubri-neutra":1,"panca-manubri":1,"panca-multipower":1,"panca-piana":1,"panca-presa-stretta":1,"pec-deck":1,"pendulum-squat":1,"pike-push-up":1,"pistol-squat":1,"planche-inclinata":2,"plank":1,"preacher-curl":1,"pull-through":1,"pulldown-braccia-tese":1,"pulley-basso":1,"pulley-largo":2,"pullover-macchina":1,"pullover-manubrio":1,"push-jerk":2,"push-press":2,"push-up-arciere":1,"push-up-esplosivo":1,"push-up-inclinati":1,"push-up-piedi-rialzati":1,"push-up-scapolari":2,"push-up-stretti":1,"push-up":1,"pushdown-inverso":1,"pushdown-una-mano":1,"pushdown":1,"rack-pull":2,"rematore-bilanciere":1,"rematore-landmine":1,"rematore-macchina":1,"rematore-manubrio":1,"rematore-mono-cavo":1,"rematore-supino":1,"rematore-t-macchina":1,"reverse-crunch":1,"reverse-fly-cavi":1,"reverse-fly-manubri":1,"reverse-fly":1,"reverse-hyper":1,"ribalta-gomma":2,"rotazione-cavo":1,"rotazione-landmine":2,"rotazione-macchina":2,"russian-twist":1,"salita-fune":2,"saltelli-corda":1,"salti-laterali":1,"salto-in-lungo":1,"scrollate-bilanciere":1,"scrollate-cavo":1,"scrollate-manubri":1,"seal-row":1,"sforbiciate":1,"shoulder-press-macchina":1,"shoulder-press-multipower":1,"shoulder-press":1,"shrimp-squat":1,"side-plank":1,"sissy-squat":1,"sit-up":2,"skierg":1,"skip-sprint":1,"slam-palla":1,"slancio-glutei-cavo":1,"slancio-glutei-macchina":1,"slancio-quadrupedia":2,"slitta-indietro":2,"slitta-spinta":2,"slitta-tirata":2,"sollevamento-anca-fianco":2,"sollevamento-gambe":1,"spider-curl":1,"split-jump":1,"split-squat-bulgaro":1,"squat-bilanciere":1,"squat-corpo-libero":1,"squat-jump":1,"squat-multipower":1,"stacco-rumeno-manubri":1,"stacco-rumeno":1,"stacco-sumo":1,"stacco-trap-bar":1,"stacco-una-gamba":1,"stacco":1,"step-down":1,"step-up-laterale":2,"step-up":1,"stepper":1,"strappo-manubrio":2,"strappo":2,"superman":1,"tergicristalli":1,"thruster-kettlebell":1,"tibiale":1,"tirata-meta-coscia":2,"tirate-al-mento":1,"toes-to-bar":1,"trasporto-sacco":2,"trasporto-sopra-testa":2,"trasporto-un-lato":2,"trazioni-arciere":1,"trazioni-assistite":1,"trazioni-l-sit":1,"trazioni-negative":1,"trazioni-scapolari":2,"trazioni-zavorrate":1,"trazioni":1,"tuck-jump":2,"turkish-get-up":1,"v-squat":2,"v-up":1,"verticale-muro":1,"verticale-spinte":1,"vogatore":1,"wall-ball":1,"wall-sit":1,"woodchop":1,"wrist-roller":1,"y-sospensione":2,"yoke":2,"zercher-carry":1,"zercher-squat":1,"zottman-curl":1}};
+var MODELLI3D = {"v":"f4fff703","id":{"ab-wheel":2,"abductor":2,"abduzione-cavo":2,"abduzione-fianco":2,"adductor-macchina":2,"adduzione-a-terra":2,"adduzione-cavo":2,"affondi-camminati":2,"affondi-fermi":2,"affondi-incrociati":2,"affondi-indietro":2,"affondi-laterali":2,"affondi-sacco":2,"affondi":2,"air-bike":2,"alzate-cavo":2,"alzate-frontali":2,"alzate-laterali-inclinate":2,"alzate-laterali-macchina":2,"alzate-laterali":2,"alzate-scapolari":2,"alzate-y-cavi":2,"aperture-prono":2,"arnold-press":2,"back-lever":2,"balzi-una-gamba":2,"band-pull-apart":2,"bayesian-curl":2,"bear-crawl":2,"belt-squat":2,"bird-dog":2,"body-saw":2,"box-jump":2,"burpee-salto":2,"burpee":2,"calf-donkey":2,"calf-in-piedi-macchina":2,"calf-multipower":2,"calf-pressa":2,"calf-raise":2,"calf-seduto":2,"calf-una-gamba":2,"camminata-inclinata":2,"camminata-laterale-elastico":2,"chest-press-cavo":2,"chest-press-inclinata":2,"chest-press":2,"chest-supported-row":2,"chin-up":2,"clamshell":2,"collo-estensione":2,"collo-flessione":2,"collo-laterale":2,"copenhagen":2,"corde":2,"corsa-facile":2,"corsa-ripetute":2,"corsa-soglia":2,"corsa-tratti":2,"cossack-squat":2,"croci-cavi-bassi":2,"croci-cavi-panca":2,"croci-cavi":2,"croci-inclinate":2,"croci-manubri":2,"crunch-bicicletta":2,"crunch-cavo":2,"crunch-macchina":2,"crunch":2,"curl-bilanciere":2,"curl-cavi-alti":2,"curl-cavo-basso":2,"curl-cavo-seduto":2,"curl-concentrato":2,"curl-inverso":2,"curl-macchina":2,"curl-manubri":2,"curl-polsi-inverso":2,"curl-polsi":2,"cyclette-reclinata":2,"cyclette":2,"dead-bug":2,"dip-macchina":2,"dip-negativi":2,"dip-panca":2,"dip-petto":2,"dip":2,"drop-jump":2,"ellittica":2,"equilibrio-una-gamba":2,"estensione-in-ginocchio":2,"estensione-schiena-macchina":2,"estensione-tricipiti-macchina":2,"extrarotazione-cavo":2,"extrarotazione-elastico":2,"extrarotazione-manubrio":2,"face-pull":2,"farmer-walk":2,"fire-hydrant":2,"flessione-anca":2,"floor-press-manubri":2,"french-press-manubri":2,"french-press-manubrio":2,"french-press":2,"frog-pump":2,"frog-stand":2,"front-lever-raccolto":2,"front-squat":2,"ginocchia-al-petto-sbarra":2,"ginocchia-parallele":2,"ginocchia-petto-palla":2,"girata":2,"glute-bridge-una-gamba":2,"glute-bridge":2,"glute-ham-raise":2,"goblet-squat":2,"good-morning":2,"hack-squat":2,"hammer-curl-cavo":2,"hammer-curl":2,"high-row":2,"hip-hitch":2,"hip-thrust-macchina":2,"hip-thrust":2,"hollow-hold":2,"hop-laterale-una-gamba":2,"hop-ostacoli":2,"hyperextension-45":2,"inclinazione-laterale":2,"incline-curl":2,"intrarotazione-cavo":2,"inverted-row":2,"jm-press":2,"kettlebell-swing":2,"kickback-cavo":2,"kickback-manubrio":2,"l-sit":2,"lancio-petto":2,"lancio-rotazione":2,"landmine-press":2,"landmine-squat":2,"lat-machine-neutra":2,"lat-machine-supina":2,"lat-machine":2,"leg-curl-cavo":2,"leg-curl-in-piedi":2,"leg-curl-palla":2,"leg-curl-scivolando":2,"leg-curl-sdraiato":2,"leg-curl-seduto":2,"leg-extension-una-gamba":2,"leg-extension":2,"leg-press-orizzontale":2,"leg-press-una-gamba":2,"leg-press":2,"low-row":2,"military-press":2,"mountain-climber":2,"muscle-up-progressione":2,"navetta-cono":2,"nordic-curl":2,"overhead-extension":2,"pallof-press":2,"panca-declinata-manubri":2,"panca-declinata":2,"panca-inclinata-bilanciere":2,"panca-inclinata-manubri":2,"panca-inclinata-multipower":2,"panca-manubri-neutra":2,"panca-manubri":2,"panca-multipower":2,"panca-piana":2,"panca-presa-stretta":2,"pec-deck":2,"pendulum-squat":2,"pike-push-up":2,"pistol-squat":2,"planche-inclinata":2,"plank":2,"preacher-curl":2,"pull-through":2,"pulldown-braccia-tese":2,"pulley-basso":2,"pulley-largo":2,"pullover-macchina":2,"pullover-manubrio":2,"push-jerk":2,"push-press":2,"push-up-arciere":2,"push-up-esplosivo":2,"push-up-inclinati":2,"push-up-piedi-rialzati":2,"push-up-scapolari":2,"push-up-stretti":2,"push-up":2,"pushdown-inverso":2,"pushdown-una-mano":2,"pushdown":2,"rack-pull":2,"rematore-bilanciere":2,"rematore-landmine":2,"rematore-macchina":2,"rematore-manubrio":2,"rematore-mono-cavo":2,"rematore-supino":2,"rematore-t-macchina":2,"reverse-crunch":2,"reverse-fly-cavi":2,"reverse-fly-manubri":2,"reverse-fly":2,"reverse-hyper":2,"ribalta-gomma":2,"rotazione-cavo":2,"rotazione-landmine":2,"rotazione-macchina":2,"russian-twist":2,"salita-fune":2,"saltelli-corda":2,"salti-laterali":2,"salto-in-lungo":2,"scrollate-bilanciere":2,"scrollate-cavo":2,"scrollate-manubri":2,"seal-row":2,"sforbiciate":2,"shoulder-press-macchina":2,"shoulder-press-multipower":2,"shoulder-press":2,"shrimp-squat":2,"side-plank":2,"sissy-squat":2,"sit-up":2,"skierg":2,"skip-sprint":2,"slam-palla":2,"slancio-glutei-cavo":2,"slancio-glutei-macchina":2,"slancio-quadrupedia":2,"slitta-indietro":2,"slitta-spinta":2,"slitta-tirata":2,"sollevamento-anca-fianco":2,"sollevamento-gambe":2,"spider-curl":2,"split-jump":2,"split-squat-bulgaro":2,"squat-bilanciere":2,"squat-corpo-libero":2,"squat-jump":2,"squat-multipower":2,"stacco-rumeno-manubri":2,"stacco-rumeno":2,"stacco-sumo":2,"stacco-trap-bar":2,"stacco-una-gamba":2,"stacco":2,"step-down":2,"step-up-laterale":2,"step-up":2,"stepper":2,"strappo-manubrio":2,"strappo":2,"superman":2,"tergicristalli":2,"thruster-kettlebell":2,"tibiale":2,"tirata-meta-coscia":2,"tirate-al-mento":2,"toes-to-bar":2,"trasporto-sacco":2,"trasporto-sopra-testa":2,"trasporto-un-lato":2,"trazioni-arciere":2,"trazioni-assistite":2,"trazioni-l-sit":2,"trazioni-negative":2,"trazioni-scapolari":2,"trazioni-zavorrate":2,"trazioni":2,"tuck-jump":2,"turkish-get-up":2,"v-squat":2,"v-up":2,"verticale-muro":2,"verticale-spinte":2,"vogatore":2,"wall-ball":2,"wall-sit":2,"woodchop":2,"wrist-roller":2,"y-sospensione":2,"yoke":2,"zercher-carry":2,"zercher-squat":2,"zottman-curl":2}};
 var VIVO3D = null;   /* { id, tela, api } il corpo sullo schermo: a ogni render() si rimette la stessa tela, non si ricomincia */
 function avvia3d() {
   var posto = document.querySelector('[data-tre]');
@@ -42038,7 +42057,7 @@ function vGiorno() {
         '<tr><td>Preparare gli attrezzi</td><td class="num">' + Math.round(dd.setup / 60) + ' min</td></tr>' +
         '<tr><td>Spostamenti</td><td class="num">' + Math.round(dd.spostamenti / 60) + ' min</td></tr>' +
         '<tr class="tot"><td><b>Totale</b></td><td class="num"><b>' + pieno + ' min</b></td></tr></table>' +
-        '<p class="dim">Gli addominali sono fuori da questo conto: sono facoltativi e stanno in coda, altri <b>' + durataCore() + ' minuti</b> circa.</p>';
+        '<p class="dim">Addominali, stretching e postura sono fuori da questo conto' + (((S.questionario || {}).nelTempo || []).length ? ': per quelli che hai chiesto di contare, la scheda ha già lasciato libero il tempo.' : ', sono facoltativi. Gli addominali, se li aggiungi, prendono altri <b>' + durataCore() + ' minuti</b> circa.') + '</p>';
     }
     h += '</div></details>';
   }
@@ -42083,7 +42102,7 @@ function vGiorno() {
   /* v28 (R20): lo stretching in coda, con la pagina che c'è già; 20/11 sera: anche la postura */
   ['stretching', 'postura'].forEach(function (k) {
     var iStr = SCHEDA.extra.map(function (e) { return e.id; }).indexOf(k);
-    if (aggiunteDi(g.id)[k] && iStr >= 0) {
+    if (extraAcceso(g.id, k) && iStr >= 0) {
       h += '<div class="blocco-h"><b>' + esc(SCHEDA.extra[iStr].titolo) + '</b><span>a fine seduta</span></div>' +
         '<div class="ex extra-riga" data-extra="' + iStr + '"><div class="t"><b>' + esc(SCHEDA.extra[iStr].titolo) + '</b><span>' +
         esc(SCHEDA.extra[iStr].quando) + '</span></div><div class="chev">›</div></div>';
@@ -44925,13 +44944,19 @@ var INTEGRATORI_RAPIDI = [
   ['vitd', 'Vitamina D (Dibase)']
 ];
 
+function integratoriMiei() {
+  var q = S.questionario || {}, gia = INTEGRATORI_RAPIDI.map(function (r) { return r[0]; });
+  return QZ_INTEGRATORI.filter(function (r) { return (q.integratori || []).indexOf(r[0]) >= 0 && gia.indexOf(r[0]) < 0; })
+    .concat(String(q.integratoriTesto || '').split(',').map(function (t) { return t.trim().slice(0, 40); }).filter(Boolean).map(function (t) { return ['i:' + t.toLowerCase(), t]; }));
+}
 function bloccoIntegratori(g) {
   if (!g.integratori) g.integratori = [];
   /* v23: il Gaviscon solo a chi ha il reflusso, i fermenti a chi ha l'intestino sensibile */
   var rapidi = INTEGRATORI_RAPIDI.filter(function (r) {
     return r[0] === 'gaviscon' ? ha('reflusso') : r[0] === 'fermenti' ? (ha('ibs') || ha('gonfiore')) : true;
   });
-  var h = '<div class="field"><span>' + rapidi.map(function (r) { return r[1].replace(/ \(.*\)$/, ''); }).join(', ') +
+  rapidi = rapidi.concat(integratoriMiei());   /* 23/12: anche quelli indicati nel questionario */
+  var h = '<div class="field"><span>' + (rapidi.length > 3 ? [['', 'Integratori']] : rapidi).map(function (r) { return r[1].replace(/ \(.*\)$/, ''); }).join(', ') +
     '</span><div class="integr">';
   g.integratori.forEach(function (it, i) {
     h += '<div class="integr-r"><b>' + esc(it.n) + '</b>' +
@@ -44940,7 +44965,7 @@ function bloccoIntegratori(g) {
   });
   h += '<div class="integr-agg">' + rapidi.map(function (r) {
     var gia = g.integratori.some(function (x) { return x.id === r[0]; });
-    return '<button class="pill' + (gia ? ' on' : '') + '" data-int="' + r[0] + '">' +
+    return '<button class="pill' + (gia ? ' on' : '') + '" data-int="' + esc(r[0]) + '">' +
            (gia ? '✓ ' : '+ ') + esc(r[1]) + '</button>';
   }).join('') + '</div>';
   h += '<p class="dim">L\'ora la mette da sola.' + (rapidi.some(function (r) { return r[0] === 'fermenti'; }) ?
@@ -46311,7 +46336,7 @@ function collegaDiario() {
   document.querySelectorAll('[data-int]').forEach(function (b) {
     b.onclick = function () {
       var id = b.dataset.int;
-      var r = INTEGRATORI_RAPIDI.filter(function (x) { return x[0] === id; })[0];
+      var r = INTEGRATORI_RAPIDI.concat(integratoriMiei()).filter(function (x) { return x[0] === id; })[0];
       var gia = g.integratori.map(function (x) { return x.id; }).indexOf(id);
       if (gia >= 0) g.integratori.splice(gia, 1);
       else g.integratori.push({ id: id, n: r[1], h: oraPasto() });
