@@ -2696,6 +2696,18 @@ header.ch-testa { position: sticky; top: 0; z-index: 20; background: var(--bg); 
 .rn-lista button[aria-pressed="true"] b { text-decoration: line-through; opacity: .6; }
 .rn-lista button[aria-pressed="true"] i { background: var(--accent); color: var(--on-accent); }
 #sost-togli { min-height: 48px; width: 100%; flex: none; }
+
+/* 23/12: il corpo 3D da girare (vista-allenamento.js, avvia3d) */
+.es-hero.eh-alto { height: min(66vh, 560px); }
+.es-hero .eh-media canvas.eh-3d { width: 100%; height: 100%; display: block; cursor: grab; }
+.eh-media canvas.eh-3d:active { cursor: grabbing; }
+.eh-media canvas.eh-3d:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.eh-tre-stato { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: #c3c8d0; background: #08090c; }
+.eh-tre-stato[hidden], .eh-tre-com[hidden] { display: none; }
+.eh-tre-com { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+.eh-tre-com button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #1d2128; color: #eef1f5; display: grid; place-items: center; cursor: pointer; }
+.eh-tre-com button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.eh-tre-com svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icona-192.png">
@@ -39896,7 +39908,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmy0hr0z8';
+var BUILD = 'vmy0j5o3e';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -40425,6 +40437,7 @@ function render() {
   collegaVisteTrainer();
   avviaManichini();
   avviaVideo3d();
+  avvia3d();
   collegaPassaggi();
   collegaCrono();
   collegaEroi();
@@ -41562,7 +41575,8 @@ function immagineDi(id) {
   var ill = typeof ILLUSTRAZIONI_FOTO !== 'undefined' && ILLUSTRAZIONI_FOTO[id];
   if (ill && COPERTINA_ANIMATA[id]) return ill[1];
   var f = fotoDi(id);
-  return f ? f[0] : gifDi(id) || (typeof FOTO_LIBERE !== 'undefined' && FOTO_LIBERE[id]) || (ill && ill[1]) || disegnoEsercizio(id);
+  return f ? f[0] : gifDi(id) || (typeof FOTO_LIBERE !== 'undefined' && FOTO_LIBERE[id]) || (ill && ill[1]) || disegnoEsercizio(id) ||
+    (MODELLI3D.id[id] === 2 && location.protocol !== 'file:' ? 'tre/cop/' + id + '.webp?v=' + MODELLI3D.v : null);
 }
 
 /* v28: i disegni delle abilità del calisthenics, come quelli dello stretching ma
@@ -41652,8 +41666,39 @@ function apriFoto(id, indice) {
    (illustrazioni.js); dove mancano, il manichino 3D (manichino.js). */
 /* 17/12/2026 (Luigi: «come sculture greche che si muovono»): i video col corpo scolpito, tre viste insieme. L'elenco
    {esercizio: impronta} lo scrive build.js. Il file si scarica intero e si tiene in memoria: cosi' va anche offline. */
-var VIDEO3D = {"alzate-laterali":"0107093a","hammer-curl":"4a9e1c35","hip-thrust":"a3fcd9b5","panca-inclinata-manubri":"4d8e0fa9","panca-piana":"f97bb569","squat-bilanciere":"332e52b3"};
-var VIDEO3D_FONTE = 'Corpo: Z-Anatomy / BodyParts3D, licenza CC BY-SA 4.0; movimento animato con l’intelligenza artificiale di Google';
+var VIDEO3D = {"ab-wheel":"7094ae26","abductor":"5e6fbaca","abduzione-cavo":"bcc2a8ea","abduzione-fianco":"3251a7b6","adductor-macchina":"3b00e222","adduzione-a-terra":"2237f648"};
+var VIDEO3D_FONTE = 'Corpo: Z-Anatomy / BodyParts3D, licenza CC BY-SA 4.0; pose e attrezzi nostri';
+/* 23/12/2026 (Luigi: «fai in modo che si possa girare in tre dimensioni»): lo stesso corpo dal vivo (tre/corpo3d.js, scritto da
+   strumenti/anatomia/web/). MODELLI3D lo scrive build.js: { v: impronta, id: { esercizio: 1 } }. */
+var MODELLI3D = {"v":"e7b85c8a","id":{"ab-wheel":1,"abductor":1,"abduzione-cavo":1,"abduzione-fianco":2,"adductor-macchina":1,"adduzione-a-terra":1,"adduzione-cavo":1,"affondi-camminati":1,"affondi-fermi":1,"affondi-incrociati":2,"affondi-indietro":1,"affondi-laterali":2,"affondi-sacco":2,"affondi":1,"air-bike":1,"alzate-cavo":1,"alzate-frontali":1,"alzate-laterali-inclinate":1,"alzate-laterali-macchina":1,"alzate-laterali":1,"alzate-scapolari":1,"alzate-y-cavi":1,"aperture-prono":2,"arnold-press":1,"back-lever":1,"balzi-una-gamba":2,"band-pull-apart":1,"bayesian-curl":2,"bear-crawl":1,"belt-squat":1,"bird-dog":2,"body-saw":2,"box-jump":1,"burpee-salto":2,"burpee":1,"calf-donkey":1,"calf-in-piedi-macchina":1,"calf-multipower":1,"calf-pressa":1,"calf-raise":1,"calf-seduto":1,"calf-una-gamba":1,"camminata-inclinata":1,"camminata-laterale-elastico":1,"chest-press-cavo":1,"chest-press-inclinata":1,"chest-press":1,"chest-supported-row":1,"chin-up":1,"clamshell":1,"collo-estensione":1,"collo-flessione":1,"collo-laterale":1,"copenhagen":1,"corde":1,"corsa-facile":1,"corsa-ripetute":1,"corsa-soglia":1,"corsa-tratti":1,"cossack-squat":1,"croci-cavi-bassi":1,"croci-cavi-panca":1,"croci-cavi":1,"croci-inclinate":1,"croci-manubri":1,"crunch-bicicletta":1,"crunch-cavo":1,"crunch-macchina":1,"crunch":1,"curl-bilanciere":1,"curl-cavi-alti":2,"curl-cavo-basso":1,"curl-cavo-seduto":2,"curl-concentrato":1,"curl-inverso":1,"curl-macchina":1,"curl-manubri":1,"curl-polsi-inverso":1,"curl-polsi":1,"cyclette-reclinata":1,"cyclette":1,"dead-bug":1,"dip-macchina":1,"dip-negativi":1,"dip-panca":1,"dip-petto":1,"dip":1,"drop-jump":2,"ellittica":1,"equilibrio-una-gamba":1,"estensione-in-ginocchio":2,"estensione-schiena-macchina":2,"estensione-tricipiti-macchina":1,"extrarotazione-cavo":1,"extrarotazione-elastico":1,"extrarotazione-manubrio":1,"face-pull":1,"farmer-walk":1,"fire-hydrant":2,"flessione-anca":2,"floor-press-manubri":1,"french-press-manubri":1,"french-press-manubrio":1,"french-press":1,"frog-pump":1,"frog-stand":1,"front-lever-raccolto":1,"front-squat":1,"ginocchia-al-petto-sbarra":1,"ginocchia-parallele":2,"ginocchia-petto-palla":2,"girata":2,"glute-bridge-una-gamba":1,"glute-bridge":1,"glute-ham-raise":1,"goblet-squat":1,"good-morning":1,"hack-squat":1,"hammer-curl-cavo":1,"hammer-curl":1,"high-row":1,"hip-hitch":2,"hip-thrust-macchina":1,"hip-thrust":1,"hollow-hold":1,"hop-laterale-una-gamba":1,"hop-ostacoli":1,"hyperextension-45":1,"inclinazione-laterale":1,"incline-curl":1,"intrarotazione-cavo":1,"inverted-row":1,"jm-press":1,"kettlebell-swing":1,"kickback-cavo":1,"kickback-manubrio":1,"l-sit":1,"lancio-petto":2,"lancio-rotazione":2,"landmine-press":1,"landmine-squat":1,"lat-machine-neutra":1,"lat-machine-supina":1,"lat-machine":1,"leg-curl-cavo":1,"leg-curl-in-piedi":1,"leg-curl-palla":2,"leg-curl-scivolando":2,"leg-curl-sdraiato":1,"leg-curl-seduto":1,"leg-extension-una-gamba":1,"leg-extension":1,"leg-press-orizzontale":1,"leg-press-una-gamba":1,"leg-press":1,"low-row":2,"military-press":1,"mountain-climber":1,"muscle-up-progressione":1,"navetta-cono":1,"nordic-curl":1,"overhead-extension":1,"pallof-press":1,"panca-declinata-manubri":1,"panca-declinata":1,"panca-inclinata-bilanciere":1,"panca-inclinata-manubri":1,"panca-inclinata-multipower":1,"panca-manubri-neutra":1,"panca-manubri":1,"panca-multipower":1,"panca-piana":1,"panca-presa-stretta":1,"pec-deck":1,"pendulum-squat":1,"pike-push-up":1,"pistol-squat":1,"planche-inclinata":2,"plank":1,"preacher-curl":1,"pull-through":1,"pulldown-braccia-tese":1,"pulley-basso":1,"pulley-largo":2,"pullover-macchina":1,"pullover-manubrio":1,"push-jerk":2,"push-press":2,"push-up-arciere":1,"push-up-esplosivo":1,"push-up-inclinati":1,"push-up-piedi-rialzati":1,"push-up-scapolari":2,"push-up-stretti":1,"push-up":1,"pushdown-inverso":1,"pushdown-una-mano":1,"pushdown":1,"rack-pull":2,"rematore-bilanciere":1,"rematore-landmine":1,"rematore-macchina":1,"rematore-manubrio":1,"rematore-mono-cavo":1,"rematore-supino":1,"rematore-t-macchina":1,"reverse-crunch":1,"reverse-fly-cavi":1,"reverse-fly-manubri":1,"reverse-fly":1,"reverse-hyper":1,"ribalta-gomma":2,"rotazione-cavo":1,"rotazione-landmine":2,"rotazione-macchina":2,"russian-twist":1,"salita-fune":2,"saltelli-corda":1,"salti-laterali":1,"salto-in-lungo":1,"scrollate-bilanciere":1,"scrollate-cavo":1,"scrollate-manubri":1,"seal-row":1,"sforbiciate":1,"shoulder-press-macchina":1,"shoulder-press-multipower":1,"shoulder-press":1,"shrimp-squat":1,"side-plank":1,"sissy-squat":1,"sit-up":2,"skierg":1,"skip-sprint":1,"slam-palla":1,"slancio-glutei-cavo":1,"slancio-glutei-macchina":1,"slancio-quadrupedia":2,"slitta-indietro":2,"slitta-spinta":2,"slitta-tirata":2,"sollevamento-anca-fianco":2,"sollevamento-gambe":1,"spider-curl":1,"split-jump":1,"split-squat-bulgaro":1,"squat-bilanciere":1,"squat-corpo-libero":1,"squat-jump":1,"squat-multipower":1,"stacco-rumeno-manubri":1,"stacco-rumeno":1,"stacco-sumo":1,"stacco-trap-bar":1,"stacco-una-gamba":1,"stacco":1,"step-down":1,"step-up-laterale":2,"step-up":1,"stepper":1,"strappo-manubrio":2,"strappo":2,"superman":1,"tergicristalli":1,"thruster-kettlebell":1,"tibiale":1,"tirata-meta-coscia":2,"tirate-al-mento":1,"toes-to-bar":1,"trasporto-sacco":2,"trasporto-sopra-testa":2,"trasporto-un-lato":2,"trazioni-arciere":1,"trazioni-assistite":1,"trazioni-l-sit":1,"trazioni-negative":1,"trazioni-scapolari":2,"trazioni-zavorrate":1,"trazioni":1,"tuck-jump":2,"turkish-get-up":1,"v-squat":2,"v-up":1,"verticale-muro":1,"verticale-spinte":1,"vogatore":1,"wall-ball":1,"wall-sit":1,"woodchop":1,"wrist-roller":1,"y-sospensione":2,"yoke":2,"zercher-carry":1,"zercher-squat":1,"zottman-curl":1}};
+var VIVO3D = null;   /* { id, tela, api } il corpo sullo schermo: a ogni render() si rimette la stessa tela, non si ricomincia */
+function avvia3d() {
+  var posto = document.querySelector('[data-tre]');
+  if (!posto) { VIVO3D = null; return; }
+  var id = posto.dataset.tre, com = document.querySelector('.eh-tre-com'), stato = document.querySelector('.eh-tre-stato');
+  var comandi = function () {
+    if (!VIVO3D || !VIVO3D.api) return;
+    stato.hidden = true; com.hidden = false;
+    com.querySelectorAll('button').forEach(function (b) {
+      var q = b.dataset.treC, premuto = q === 'pausa' ? VIVO3D.api.ferma() : q === 'lento' ? !!VIVO3D.lento : null;
+      if (premuto !== null) b.setAttribute('aria-pressed', premuto);
+      b.onclick = function () {
+        if (q === 'pausa') VIVO3D.api.pausa(); else if (q === 'lento') { VIVO3D.lento = !VIVO3D.lento; VIVO3D.api.lento(VIVO3D.lento); } else VIVO3D.api.dritto();
+        comandi();
+      };
+    });
+  };
+  if (VIVO3D && VIVO3D.id === id && (!VIVO3D.api || VIVO3D.api.viva())) { posto.replaceWith(VIVO3D.tela); return comandi(); }
+  var qui = VIVO3D = { id: id, tela: posto, api: null };
+  import('./tre/corpo3d.js?v=' + MODELLI3D.v).then(function (m) { return m.monta(qui.tela, './tre/', id, { v: MODELLI3D.v }); }).then(function (api) {
+    if (VIVO3D !== qui) return api.chiudi();
+    qui.api = api; stato = document.querySelector('.eh-tre-stato'); com = document.querySelector('.eh-tre-com'); if (stato && com) comandi();
+  }).catch(function (e) {
+    if (VIVO3D === qui) VIVO3D = null;
+    var s = document.querySelector('.eh-tre-stato');
+    if (s) s.textContent = navigator.onLine === false ? 'La prima volta serve la rete: poi il 3D resta sul telefono.' : 'Questo telefono non riesce a mostrare il 3D. Il video e le foto funzionano lo stesso.';
+  });
+}
 var VIDEO_PRONTI = {};
 function avviaVideo3d() {
   document.querySelectorAll('[data-video3d]').forEach(function (v) {
@@ -41675,6 +41720,7 @@ var NOMI_VISTA = { fronte: 'fronte', lato: 'lato', tre4: 'tre quarti' };
 function mediaDi(id, ex) {
   var m = [];
   if (VIDEO3D[id]) m.push(['video', 'Video']);
+  if (MODELLI3D.id[id] && location.protocol !== 'file:') m.push(['tre', '3D']);
   if ((typeof ILLUSTRAZIONI !== 'undefined' && ILLUSTRAZIONI[id]) || (typeof MANICHINI !== 'undefined' && MANICHINI[id]) || gifDi(id) || ex.media) m.push(['clip', 'Clip']);
   if (coppiaDi(id) || (typeof FOTO_LIBERE !== 'undefined' && FOTO_LIBERE[id]) || disegnoEsercizio(id)) m.push(['foto', 'Foto']);
   return m;
@@ -41687,13 +41733,20 @@ function selettoreEroe(chiave, voci, attiva, etichetta) {
 function eroeEsercizio(id, ex) {
   var voci = mediaDi(id, ex);
   var ill = typeof ILLUSTRAZIONI !== 'undefined' && ILLUSTRAZIONI[id], man = typeof MANICHINI !== 'undefined' && MANICHINI[id];
-  var sc = voci.some(function (v) { return v[0] === S.ctx.media; }) ? S.ctx.media : (voci[0] || [''])[0];
+  var sc = voci.some(function (v) { return v[0] === S.ctx.media; }) ? S.ctx.media : (voci.filter(function (v) { return v[0] !== 'tre'; })[0] || voci[0] || [''])[0];
   var vista = NOMI_VISTA[S.ctx.clipVista] ? S.ctx.clipVista : 'fronte';
   var dentro = '', nota = '', conViste = false;
   /* 20/11 (Luigi): al posto dei video di Gemini, l'animazione con i muscoli in rosso */
   if (sc === 'video') {
     dentro = '<video class="eh-3d" data-video3d="' + id + '" muted loop playsinline role="img" aria-label="' + esc(ex.nome + ': il movimento visto davanti, a 45 gradi e di lato') + '"></video>';
     nota = 'In arancione i muscoli che lavorano. Tocca per fermare o ripartire. ' + VIDEO3D_FONTE + '.';
+  } else if (sc === 'tre') {
+    dentro = '<canvas class="eh-3d" data-tre="' + id + '" tabindex="0" role="img" aria-label="' + esc(ex.nome + ' in 3D. Le frecce girano il corpo.') + '"></canvas>' +
+      '<p class="eh-tre-stato" role="status">Preparo il corpo…</p><div class="eh-tre-com" hidden>' +
+      [['pausa', 'Ferma', '<path d="M9 5v14M15 5v14"/>'], ['lento', 'Rallenta', '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'], ['dritto', 'Rimetti dritto', '<path d="M4 12a8 8 0 1 0 3-6.2M7 3v3.5h3.5"/>']].map(function (b) {
+        return '<button data-tre-c="' + b[0] + '" aria-label="' + b[1] + '"><svg aria-hidden="true" viewBox="0 0 24 24">' + b[2] + '</svg></button>';
+      }).join('') + '</div>';
+    nota = 'Trascina per girare il corpo, due dita per ingrandire. In arancione i muscoli che lavorano. ' + VIDEO3D_FONTE + '.';
   } else if (sc === 'clip' && ill) {
     dentro = '<img class="eh-ill" src="' + ill + '" alt="' + esc(ex.nome + ': il movimento, in rosso i muscoli che lavorano') + '">';
     nota = 'In rosso i muscoli che lavorano. ' + ILLUSTRAZIONI_FONTE + '.';
@@ -41724,7 +41777,7 @@ function eroeEsercizio(id, ex) {
     dentro = '<img class="eh-disegno" src="' + disegnoEsercizio(id) + '" alt="' + esc(ex.nome) + '">';
   }
   var fe = fontiEsercizio(id), cod = fe.codici;
-  return '<div class="es-hero' + (sc === 'foto' && coppiaDi(id) ? ' eh-foto' : '') + '">' + '<div class="eh-media">' + dentro + '</div>' +
+  return '<div class="es-hero' + (sc === 'foto' && coppiaDi(id) ? ' eh-foto' : sc === 'tre' ? ' eh-alto' : '') + '">' + '<div class="eh-media">' + dentro + '</div>' +
     '<button class="eh-tondo eh-back" data-back="1" aria-label="Indietro"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
     (cod.length ? '<button class="eh-tondo eh-fonti fonte" data-ex="' + esc(id) + '" aria-label="Le fonti dell’esercizio">Fonti<span hidden>' + cod.join(' ') + '</span></button>' : '') +
     '<div class="eh-barra">' + (voci.length > 1 ? selettoreEroe('media', voci, sc, 'Tipo di immagine') : '<span></span>') +
@@ -47382,7 +47435,7 @@ function vImpostazioni() {
   h += '<p class="dim">' + (typeof FOTO_CREDITO !== 'undefined' ? esc(FOTO_CREDITO) : '') + '</p>';
   h += '<p class="dim">' + (typeof GIF_CREDITO !== 'undefined' ? esc(GIF_CREDITO) : '') + '</p>';
   if (Object.keys(VIDEO3D).length) {
-    h += '<p class="dim"><b>Video degli esercizi</b>: ' + esc(VIDEO3D_FONTE) + '. Corpo scolpito e messo in posa da noi; i video hanno la ' +
+    h += '<p class="dim"><b>Video degli esercizi</b>: ' + esc(VIDEO3D_FONTE) + '. Il corpo si vede nei video e in 3D, disegnato da Three.js (licenza MIT); video e modelli hanno la ' +
          'stessa licenza, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a> ' +
          '(<a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a>).</p>';
   }
