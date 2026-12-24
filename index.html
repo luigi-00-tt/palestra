@@ -969,13 +969,6 @@ nav.cinque button svg { width: 20px; height: 20px; }
   border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .35); cursor: pointer; }
 .disp-fab svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.cucino { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; border: 0; background: var(--accent);
-  color: var(--on-accent); text-align: left; cursor: pointer; font: inherit; margin-bottom: 14px; }
-.cucino svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.cucino .ci-f { width: 18px; height: 18px; stroke-width: 2.2; }
-.cucino > span { display: flex; flex-direction: column; gap: 1px; flex-grow: 1; }
-.cucino b { font-size: 16px; font-weight: 750; }
-.cucino > span span { font-size: 13px; font-weight: 500; }
 .disp-cerca { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 999px; background: var(--surface); color: var(--text-dim); margin-bottom: 10px; }
 .disp-cerca svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .disp-cerca input#disp-q { border: 0; background: none !important; border-radius: 0 !important; color: var(--text); font-size: 16px; outline: none; flex-grow: 1; min-width: 0; height: 100%; padding: 0; }
@@ -1451,8 +1444,6 @@ button { font-family: inherit; }
 .menu > p.dim { font-size: 13px; line-height: 1.5; }
 
 /* v28: scelta del bilanciere e unità del tempo nelle serie */
-.bil-scelta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
-.bil-scelta > span { font-size: 11.5px; color: var(--text-dim); margin-right: 2px; }
 .bil-altro { font-size: 12px; color: var(--text-dim); display: inline-flex; align-items: center; gap: 4px; }
 .bil-altro input {
   width: 62px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
@@ -1629,13 +1620,11 @@ a, button { transition: transform .12s cubic-bezier(.23, 1, .32, 1), background-
 .tondo { width: 48px; height: 48px; flex: none; border-radius: 999px; border: 0; background: var(--surface); color: var(--text);
          display: grid; place-items: center; cursor: pointer; }
 .tondo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.eroe { background: var(--accent); color: var(--on-accent); border-radius: var(--radius); padding: 20px; margin: 4px 0 14px;
-        display: flex; flex-direction: column; gap: 14px; }
+.eroe { display: flex; flex-direction: column; gap: 14px; }
 .eroe-o { font-size: 14px; font-weight: 600; }
-.eroe-t { display: block; font-size: 34px; font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
 .eroe-f { display: block; font-size: 15px; font-weight: 500; margin-top: 4px; }
 .eroe-n { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.eroe-b { height: 56px; border: 0; border-radius: 999px; background: var(--on-accent); color: var(--accent);
+.eroe-b { height: 56px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent);
           font-size: 17px; font-weight: 700; cursor: pointer; }
 /* 20/11: le sedute scorrono di lato; la carta dopo si intravede, così si capisce che c'è altro */
 .eroi { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 4px -16px 0; padding: 0 16px;
@@ -1643,13 +1632,10 @@ a, button { transition: transform .12s cubic-bezier(.23, 1, .32, 1), background-
 .eroi::-webkit-scrollbar { display: none; }
 .eroi > .eroe { flex: 0 0 calc(100% - 36px); scroll-snap-align: start; margin: 0; }
 .eroi > .eroe:only-child { flex-basis: 100%; }
-.eroe.alt { background: var(--surface-2); color: var(--text); }
-.eroe.alt .eroe-b { background: var(--accent); color: var(--on-accent); }
 /* 24/11 sera: «Inizia» e «Vedi» affiancati su ogni carta */
 .eroe-az { display: flex; gap: 10px; }
 .eroe-az .eroe-b { flex: 1; }
 .eroe-az .eroe-v { flex: 0 0 34%; background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
-.eroe.alt .eroe-az .eroe-v { background: transparent; color: var(--text); }
 .eroi-p { display: flex; align-items: center; gap: 6px; margin: 10px 0 16px; }
 .eroi-p i { font-style: normal; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center;
             font-size: 13px; font-weight: 700; background: var(--surface-2); color: var(--text-dim); cursor: pointer; }
@@ -2723,6 +2709,60 @@ header.ch-testa { position: sticky; top: 0; z-index: 20; background: var(--bg); 
 .eh-tre-stato button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 650; cursor: pointer; }
 .eh-tre-stato small { font-size: 11px; color: #7d8490; max-width: 280px; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .risc-t summary::after { transition: none; } }
+
+/* ---------- riquadri con la foto (24/12, bozze Figma approvate) ----------
+   .rq-f è la foto scurita, .rq-t il titolo: stesso sfondo, stessa misura (tutto il riquadro), quindi le lettere «aprono» la foto a piena luce. */
+@font-face { font-family: 'Archivo Black'; src: url(data:font/woff2;base64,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) format('woff2'); font-display: swap; }
+.rq { --m: 18px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; min-height: 150px; padding: var(--m); margin: 0 0 12px;
+      border: 0; border-radius: var(--radius); overflow: hidden; background: #0b0c0a; color: #fff; text-align: left; font: inherit; cursor: pointer; container-type: inline-size; isolation: isolate; }
+.rq-f, .rq-t { position: absolute; inset: 0; background-image: var(--f, none); background-size: cover; background-position: 50% 50%; }
+.rq-f { z-index: -2; opacity: .62; transition: transform .32s var(--ease); }
+.rq::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(0,0,0,.86), rgba(0,0,0,.3) 60%, rgba(0,0,0,.18)); }
+.rq-t { z-index: -1; padding: var(--m); font-family: 'Archivo Black', var(--font); font-weight: 900; line-height: .98; letter-spacing: -.02em;
+        font-size: min(var(--max, 52px), calc((100cqw - 2px) / (var(--n) * .8))); color: transparent; background-color: #d6d8d2; background-blend-mode: normal;
+        background-image: linear-gradient(rgba(255,255,255,.56), rgba(255,255,255,.56)), var(--f, none); -webkit-background-clip: text; background-clip: text; filter: brightness(1.35); }
+.rq-s { position: relative; font-size: 15px; font-weight: 500; }
+.rq.alto { min-height: 196px; --max: 60px; }
+.rq.fascia { min-height: 132px; --max: 46px; cursor: default; view-transition-name: seduta; }
+.rq:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.rq:active .rq-f { transform: scale(1.04); }
+.rq-due { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.rq-due > .rq { margin: 0; --m: 16px; }
+.rq-due > .rq:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.rq-due .rq-s { font-size: 14px; }
+.rq.eroe { --m: 20px; --max: 64px; min-height: 340px; cursor: default; }
+.rq.eroe .rq-t { padding-top: 46px; }
+.rq.eroe .eroe-o { position: absolute; top: 18px; left: 20px; right: 20px; }
+.rq.eroe .eroe-f { margin: 0; }
+.eroi > .rq.eroe { width: auto; }
+/* la foto scorre un poco mentre passi da una seduta all'altra: stesso movimento per sfondo e lettere */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .eroi > .eroe { view-timeline: --sed inline; }
+    .eroi .rq-f, .eroi .rq-t { animation: rq-scorre linear both; animation-timeline: --sed; }
+    @keyframes rq-scorre { from { background-position: 25% 50%; } to { background-position: 75% 50%; } }
+  }
+}
+::view-transition-group(seduta) { animation-duration: .32s; animation-timing-function: var(--ease); }
+::view-transition-old(seduta), ::view-transition-new(seduta) { height: 100%; object-fit: cover; border-radius: var(--radius); }
+.due-tile.uno { grid-template-columns: 1fr; }
+/* i bilancieri disegnati */
+.bil > b { font-size: 18px; font-weight: 700; }
+.bil > p { margin: 4px 0 12px; }
+.bil-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.bil-b { min-height: 92px; padding: 10px 12px; border: 2px solid transparent; border-radius: 14px; background: var(--surface-2); color: var(--text); font: inherit; cursor: pointer;
+         display: grid; grid-template-columns: 1fr auto; align-items: end; row-gap: 8px; text-align: left; }
+.bil-b svg { grid-column: 1 / -1; width: 100%; height: 36px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.bil-b svg .m { stroke-width: 8; stroke-linecap: butt; }
+.bil-b svg .c { stroke-width: 4; }
+.bil-b span { font-size: 14px; color: var(--text-dim); }
+.bil-b b { font-size: 16px; font-weight: 700; }
+.bil-b.on { border-color: var(--accent); }
+.bil-b.on svg, .bil-b.on b { color: var(--accent); }
+.bil-b.on span { color: var(--text); }
+/* la foto di un passo */
+.passo-foto { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; margin: 8px 0 4px; background: var(--surface-2); }
+.qz-durata .qz-pills { margin: 8px 0; }
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icona-192.png">
@@ -36298,6 +36338,469 @@ var VIDEO_RICETTE = {
 var PASSAGGI_GEMINI = {"albumi-neve": [0, 1, 2], "tuorli-zucchero": [0, 1, 2], "panna-montata": [0, 1, 2], "soffritto": [0, 1, 2], "rosolare-carne": [0, 1, 2], "sfumare-carne": [0, 1, 2], "sfumare-pesce": [0, 1, 2], "sfumare-riso": [0, 1, 2], "tostare-riso": [0, 1, 2], "risotto": [0, 1, 2], "mantecare-pasta": [0, 1, 2], "pasta-al-dente": [0, 1, 2], "besciamella": [0, 1, 2], "crema-pasticcera": [0, 1, 2], "caramello": [0, 1, 2], "impasto-liscio": [0, 1, 2], "lievitazione": [0, 1, 2], "sfoglia": [0, 1, 2], "frittura-pesce": [0, 1, 2], "frittura-verdure": [0, 1, 2], "frittura-carne": [0, 1, 2], "frittura-crocchette": [0, 1, 2], "frittura-dolci": [0, 1, 2], "panatura": [0, 1, 2], "frittata": [0, 1, 2], "uova-sode": [0, 1, 2], "ragu": [0, 1, 2], "sugo-pomodoro": [0, 1, 2], "pesce-cotto": [0, 1, 2], "pollo-cotto": [0, 1, 2], "arrosto-carne": [0, 1, 2], "arrosto-pesce": [0, 1, 2], "arrosto-verdure": [0, 1, 2], "sbollentare": [0, 1, 2], "verdure-padella": [0, 1, 2], "legumi": [0, 1, 2], "polenta": [0, 1, 2], "gnocchi": [0, 1, 2], "brodo-carne": [0, 1, 2], "brodo-verdure": [0, 1, 2], "emulsione": [0, 1, 2], "cioccolato": [0, 1, 2], "torta-dolce": [0, 1, 2], "torta-salata": [0, 1, 2], "gratinare-pasta": [0, 1, 2], "gratinare-verdure": [0, 1, 2], "carne-griglia": [0, 1, 2], "cottura-cartoccio": [0, 1, 2], "stufare": [0, 1, 2], "porridge": [0, 1, 2], "frullato-verdure": [0, 1, 2], "frullato-frutta": [0, 1, 2], "soffritto-cipolla": [0, 1, 2], "soffritto-aglio": [0, 1, 2], "rosolare-pollo": [0, 1, 2], "mantecare-corta": [0, 1, 2], "legumi-ceci": [0, 1, 2]};
 
 
+/* ===== azioni.js ===== */
+/* azioni.js — 24/12/2026 (Luigi: foto anche per i passi comuni). Legge un passo del procedimento e ne ricava «azione + ingrediente»
+   (taglia-cipolla, lessa-patate): la foto si mostra solo se quella coppia esiste in PASSI_GEMINI. Vale la prima coppia che sta nella
+   stessa frase: nel dubbio niente foto. Lo usa anche app/strumenti/passi_gemini.py per sapere quali foto servono di più. */
+var AZIONI_PASSO = [
+  ['trita', /\b(trit\w*|pest(a|ate|ale|alo|are)\b)/i], ['grattugia', /\bgrattugi(a|ate|ala|alo|are)\b/i],
+  ['pulisci', /\b(pulisc\w*|pulit[ei]|puli(re|te)|lava\w*|sciacqua\w*|sbucci\w*|pela(te|le|li|re)?\b|spella\w*|monda\w*|sguscia\w*|squama\w*|sfiletta\w*|disossa\w*|togli\w*|snocciola\w*)/i],
+  ['taglia', /\b(taglia\w*|affetta\w*|a (dadini|cubetti|fette|fettine|rondelle|striscioline|strisce|pezzi|pezzetti|spicchi)\b|dividi\w*)/i],
+  ['ammolla', /\bammoll\w*/i], ['marina', /\bmarina\w*/i], ['batti', /\bbatti\w*/i], ['infarina', /\binfarina\w*/i], ['setaccia', /\bsetaccia\w*/i],
+  ['sbatti', /\bsbatt\w*/i], ['monta', /\bmonta\w*/i], ['sciogli', /\b(sciogli\w*|fondi\w*)/i], ['tosta', /\btosta\w*/i],
+  ['forno', /\b(inforna\w*|(al|in|nel) forno|gradi)\b/i], ['lessa', /\b(lessa\w*|boll\w*|sbollenta\w*|acqua (bollente|salata))\b/i],
+  ['griglia', /\b(griglia\w*|gratella|piastra)\b/i], ['padella', /\b(rosola\w*|salta\w*|padella|soffrigg\w*|dora\w*|cuoci\w*|cuocet\w*)\b/i],
+  ['scola', /\bscola\w*/i], ['frulla', /\b(frulla\w*|passa(te|la|le|li|lo)? al (passaverdura|setaccio|mixer))/i],
+  ['stendi', /\b(stendi\w*|tira\w* la sfoglia)/i], ['farcisci', /\b(farcisc\w*|riempi\w*|ripieno)\b/i], ['forma', /\b(forma\w*|modella\w*)\b/i],
+  ['impasta', /\b(impasta\w*|fontana|lavora\w*)\b/i], ['raffredda', /\b(raffredda\w*|frigo\w*)\b/i], ['condisci', /\b(condisc\w*|spolverizza\w*|cospargi\w*)\b/i],
+  ['aggiungi', /\b(aggiung\w*|unisci\w*|unite|versa\w*|mett\w*|incorpora\w*|mescola\w*)\b/i]
+];
+var INGREDIENTI_PASSO = [
+  ['cipolla', /cipoll|scalogn/i], ['aglio', /\baglio\b/i], ['pomodori', /pomodor(i|ini|o)\b/i], ['patate', /patat/i], ['carote', /carot/i], ['sedano', /\bsedan[oi]\b/i], ['zucchine', /zucchin/i],
+  ['melanzane', /melanzan/i], ['peperoni', /peperon(i|e)\b/i], ['carciofi', /carciof/i], ['funghi', /fungh|porcin|champignon/i], ['spinaci', /spinac|biet/i], ['cavolfiore', /cavolfior/i], ['cavolo', /\bcavol[oi]\b|verz/i],
+  ['broccoli', /broccol|cime di rapa/i], ['asparagi', /asparag/i], ['fagiolini', /fagiolin/i], ['piselli', /pisell/i], ['fave', /\bfav[ae]\b|favett/i], ['fagioli', /fagiol[ie]\b|borlott|cannellin/i], ['ceci', /\bceci\b/i], ['lenticchie', /lenticch/i],
+  ['zucca', /\bzucca\b/i], ['finocchi', /finocch(i|io)\b/i], ['radicchio', /radicchi/i], ['porri', /\bporr[oi]\b/i], ['cetrioli', /cetriol/i], ['prezzemolo', /prezzemol/i], ['basilico', /basilic/i], ['erbe', /rosmarin|salvia|timo\b|erbe aromat|odori/i],
+  ['olive', /\boliv[ea]\b/i], ['capperi', /capper/i], ['limone', /limon/i], ['arancia', /aranc[ei]/i], ['mele', /\bmel[ae]\b/i], ['pere', /\bpere\b|\bpera\b/i], ['fragole', /fragol/i], ['pesche', /\bpesche\b|\bpesca\b/i], ['banana', /banan/i], ['frutti-bosco', /lampon|mirtill|frutti di bosco|ribes/i],
+  ['castagne', /castagn|marron/i], ['mandorle', /mandorl/i], ['noci', /\bnoci\b|nocciol/i], ['pinoli', /pinol/i], ['uvetta', /uvett|uva passa/i], ['pistacchi', /pistacch/i],
+  ['pollo', /\bpoll[oi]\b|pollastr/i], ['tacchino', /tacchin/i], ['manzo', /manzo|\bbue\b|bistecc/i], ['vitello', /vitell/i], ['maiale', /maial|lonza|\blombo\b/i], ['agnello', /agnell|abbacch|capretto|castrat/i], ['coniglio', /conigl|lepre/i], ['salsiccia', /salsicc/i],
+  ['pancetta', /pancett|guancial|lardo/i], ['prosciutto', /prosciutt|speck/i], ['anatra', /anatr|\boca\b|faraon|piccion/i], ['carne-macinata', /carne (trit|macin)|macinat/i], ['fegato', /fegat|rognon|animell/i],
+  ['baccala', /baccal|stoccafiss/i], ['gamberi', /gamber|scamp|mazzancoll/i], ['calamari', /calamar|totan|sepp/i], ['polpo', /\bpolp[oi]\b|moscardin/i], ['cozze', /\bcozz/i], ['vongole', /vongol|tellin|arsell/i], ['acciughe', /acciug|\balici\b|sard(e|ine)\b/i],
+  ['tonno', /\btonno\b/i], ['salmone', /salmon/i], ['pesce', /\bpesc[ei]\b|merluzz|nasell|orat[ae]\b|branzin|sogliol|trigli|trot[ae]|rombo/i],
+  ['uova', /\buov[ao]\b/i], ['tuorli', /tuorl/i], ['albumi', /album|chiare/i], ['burro', /\bburro\b/i], ['latte', /\blatte\b/i], ['panna', /\bpanna\b/i], ['ricotta', /ricott/i], ['mozzarella', /mozzarell/i], ['parmigiano', /parmigian|pecorin|\bgrana\b/i], ['formaggio', /formaggi|fontin|grovier/i], ['yogurt', /yogurt/i],
+  ['pasta', /\bpasta\b(?! (frolla|sfoglia|brisée|fresca))|spaghett|maccher|tagliatell|penne/i], ['riso', /\briso\b/i], ['pane', /\bpane\b|crostin/i], ['pangrattato', /pangrattat|mollica/i], ['farina', /\bfarina\b/i], ['zucchero', /zuccher/i], ['cioccolato', /cioccolat|cacao/i], ['miele', /\bmiele\b/i],
+  ['gelatina', /gelatin/i], ['lievito', /lievit/i], ['sfoglia', /sfoglia|impasto/i], ['avena', /\bavena\b|fiocchi/i], ['tofu', /\btofu\b/i], ['vino', /\bvino\b/i], ['brodo', /\bbrodo\b/i], ['olio', /\bolio\b/i]
+];
+/* coppie senza senso in una foto («taglia l'olio»): l'ingrediente giusto è un altro */
+var AZIONE_NO = {
+  liquidi: ['olio', 'burro', 'latte', 'vino', 'brodo', 'panna', 'zucchero', 'farina', 'miele', 'yogurt', 'gelatina', 'lievito'],
+  solidi: { taglia: 1, trita: 1, pulisci: 1, grattugia: 1, batti: 1, infarina: 1, griglia: 1, scola: 1, forno: 1, forma: 1, farcisci: 1, marina: 1, tosta: 1, frulla: 1 }
+};
+function azioneNo(az, ing) {
+  if (AZIONE_NO.solidi[az] && AZIONE_NO.liquidi.indexOf(ing) >= 0) return true;
+  if (az === 'taglia' && /^(uova|tuorli|albumi|riso|pangrattato|parmigiano)$/.test(ing)) return true;
+  if (az === 'forma' && /^(formaggio|parmigiano)$/.test(ing)) return true;
+  return az === 'lessa' && /^(burro|zucchero|olio|farina|panna|vino|formaggio|parmigiano|miele)$/.test(ing);
+}
+function azionePasso(testo, foto) {
+  var frasi = String(testo).split(/[.;:]\s/);
+  for (var f = 0; f < frasi.length; f++) {
+    var t = frasi[f], az = null, pos = 1e9;
+    AZIONI_PASSO.forEach(function (a) { var m = a[1].exec(t); if (m && m.index < pos) { pos = m.index; az = a[0]; } });
+    if (!az) continue;
+    if (az === 'impasta' && /carn|macinat|polpett/i.test(testo)) continue;   /* la foto è un impasto di farina */
+    /* l'ingrediente più vicino dopo il verbo; se il verbo è in fondo («le patate tagliate»), quello prima */
+    var ing = null, dist = 1e9;
+    INGREDIENTI_PASSO.forEach(function (i) { if (azioneNo(az, i[0])) return; var m = i[1].exec(t); if (!m) return; var d = m.index >= pos ? m.index - pos : 40 + pos - m.index; if (d < dist) { dist = d; ing = i[0]; } });
+    if (!ing || dist > 90) continue;
+    var k = az + '-' + ing;
+    if (!foto || foto[k]) return k;
+  }
+  return null;
+}
+if (false) module.exports = { azionePasso: azionePasso };
+
+
+/* ===== passi-gemini.js ===== */
+/* passi-gemini.js — foto dei passi (sito/foto/s/<chiave>.jpg): AZIONI «azione-ingrediente», RICETTE per numero di passo.
+   Scritto da app/strumenti/passi_gemini.py taglia: non modificarlo a mano. */
+var PASSI_AZIONI = {"padella-olio": 1, "sciogli-burro": 1, "aggiungi-burro": 1, "aggiungi-olio": 1, "aggiungi-brodo": 1, "padella-burro": 1, "sbatti-uova": 1, "aggiungi-uova": 1, "impasta-farina": 1, "aggiungi-farina": 1, "taglia-cipolla": 1, "aggiungi-riso": 1, "aggiungi-zucchero": 1, "pulisci-pesce": 1, "trita-cipolla": 1, "padella-pesce": 1, "aggiungi-latte": 1, "aggiungi-panna": 1, "padella-aglio": 1, "stendi-pasta": 1, "aggiungi-pomodori": 1, "condisci-olio": 1, "lessa-brodo": 1, "aggiungi-vino": 1, "aggiungi-tuorli": 1, "padella-brodo": 1, "lessa-patate": 1, "aggiungi-pasta": 1, "aggiungi-cipolla": 1, "taglia-pane": 1, "padella-cipolla": 1, "aggiungi-limone": 1, "trita-prezzemolo": 1, "lessa-riso": 1, "aggiungi-pane": 1, "aggiungi-parmigiano": 1, "lessa-latte": 1, "aggiungi-prosciutto": 1, "pulisci-aglio": 1, "taglia-pomodori": 1, "trita-aglio": 1, "pulisci-carciofi": 1, "aggiungi-pesce": 1, "aggiungi-formaggio": 1, "pulisci-acciughe": 1, "tosta-pane": 1, "aggiungi-patate": 1, "padella-pasta": 1, "aggiungi-funghi": 1, "padella-riso": 1, "trita-prosciutto": 1, "condisci-parmigiano": 1, "aggiungi-erbe": 1, "pulisci-mandorle": 1, "pulisci-calamari": 1, "lessa-pasta": 1, "pulisci-patate": 1, "aggiungi-pangrattato": 1, "impasta-burro": 1, "aggiungi-acciughe": 1, "taglia-pancetta": 1, "pulisci-funghi": 1, "pulisci-formaggio": 1, "pulisci-pomodori": 1, "aggiungi-pancetta": 1, "aggiungi-prezzemolo": 1, "taglia-patate": 1, "padella-uova": 1, "aggiungi-cioccolato": 1, "pulisci-limone": 1, "ammolla-funghi": 1, "aggiungi-basilico": 1, "taglia-melanzane": 1, "pulisci-cipolla": 1, "aggiungi-fagioli": 1, "pulisci-gamberi": 1, "condisci-pangrattato": 1, "sbatti-tuorli": 1, "aggiungi-vongole": 1, "aggiungi-ricotta": 1, "taglia-zucchine": 1, "lessa-cipolla": 1, "condisci-prezzemolo": 1, "taglia-sfoglia": 1, "taglia-limone": 1, "taglia-prosciutto": 1, "condisci-burro": 1, "aggiungi-noci": 1, "aggiungi-fegato": 1, "impasta-pasta": 1, "padella-patate": 1, "pulisci-cozze": 1, "padella-pancetta": 1, "padella-funghi": 1, "taglia-pasta": 1, "scola-pasta": 1, "impasta-uova": 1, "taglia-carote": 1, "monta-albumi": 1, "padella-pomodori": 1, "pulisci-noci": 1, "lessa-pomodori": 1, "aggiungi-piselli": 1, "aggiungi-olive": 1, "aggiungi-carciofi": 1, "aggiungi-baccala": 1, "aggiungi-mozzarella": 1, "pulisci-mele": 1, "aggiungi-tonno": 1, "aggiungi-gamberi": 1, "aggiungi-aglio": 1, "pulisci-vongole": 1, "pulisci-pollo": 1, "aggiungi-gelatina": 1, "stendi-sfoglia": 1, "taglia-fegato": 1, "aggiungi-capperi": 1, "taglia-formaggio": 1, "aggiungi-peperoni": 1, "lessa-erbe": 1, "pulisci-anatra": 1, "taglia-mele": 1, "sciogli-zucchero": 1, "pulisci-baccala": 1, "taglia-erbe": 1, "taglia-pollo": 1, "taglia-aglio": 1, "aggiungi-cavolo": 1, "aggiungi-spinaci": 1, "padella-vino": 1, "padella-latte": 1, "monta-burro": 1, "lessa-aglio": 1, "lessa-pesce": 1, "pulisci-peperoni": 1, "aggiungi-carote": 1, "aggiungi-mele": 1, "condisci-zucchero": 1, "padella-fegato": 1, "lessa-prezzemolo": 1, "impasta-ricotta": 1, "taglia-mozzarella": 1, "aggiungi-calamari": 1, "aggiungi-zucca": 1, "pulisci-spinaci": 1, "trita-acciughe": 1, "aggiungi-pollo": 1, "trita-pancetta": 1, "condisci-formaggio": 1, "ammolla-gelatina": 1, "aggiungi-sfoglia": 1, "aggiungi-arancia": 1, "aggiungi-albumi": 1, "pulisci-zucca": 1, "aggiungi-yogurt": 1, "frulla-prezzemolo": 1, "taglia-zucca": 1, "aggiungi-cozze": 1, "pulisci-sedano": 1, "trita-sedano": 1, "taglia-sedano": 1, "trita-carote": 1, "pulisci-erbe": 1, "pulisci-pancetta": 1, "impasta-tuorli": 1, "pulisci-arancia": 1, "aggiungi-frutti-bosco": 1, "pulisci-polpo": 1, "aggiungi-fave": 1, "padella-pane": 1, "aggiungi-salsiccia": 1, "setaccia-ricotta": 1, "trita-spinaci": 1, "aggiungi-lenticchie": 1, "lessa-spinaci": 1, "aggiungi-uvetta": 1, "aggiungi-pinoli": 1, "forma-pasta": 1, "trita-parmigiano": 1, "pulisci-cavolo": 1, "condisci-limone": 1, "padella-albumi": 1, "pulisci-prezzemolo": 1, "taglia-cetrioli": 1, "aggiungi-carne-macinata": 1, "aggiungi-sedano": 1, "taglia-cavolo": 1, "trita-capperi": 1, "aggiungi-zucchine": 1, "condisci-aglio": 1, "padella-erbe": 1, "aggiungi-mandorle": 1, "ammolla-uvetta": 1, "lessa-gamberi": 1, "taglia-carciofi": 1, "impasta-pangrattato": 1, "ammolla-pesce": 1, "setaccia-farina": 1, "sciogli-cioccolato": 1, "taglia-baccala": 1, "frulla-aglio": 1, "aggiungi-melanzane": 1, "frulla-pomodori": 1, "tosta-pinoli": 1, "farcisci-pasta": 1, "padella-acciughe": 1, "aggiungi-castagne": 1, "padella-pangrattato": 1, "padella-salsiccia": 1, "lessa-vongole": 1, "scola-formaggio": 1, "forno-pesce": 1, "aggiungi-anatra": 1, "aggiungi-miele": 1, "lessa-uova": 1, "aggiungi-lievito": 1, "monta-panna": 1, "aggiungi-pere": 1, "frulla-basilico": 1, "taglia-tonno": 1, "padella-formaggio": 1, "condisci-erbe": 1, "forno-formaggio": 1, "ammolla-baccala": 1, "taglia-pesce": 1, "padella-zucca": 1, "forno-peperoni": 1, "padella-fagioli": 1, "taglia-funghi": 1, "padella-zucchine": 1, "padella-spinaci": 1, "pulisci-carote": 1, "ammolla-pangrattato": 1, "taglia-manzo": 1, "taglia-agnello": 1, "taglia-anatra": 1, "lessa-broccoli": 1, "lessa-piselli": 1, "frulla-limone": 1, "lessa-carote": 1, "padella-prosciutto": 1, "condisci-pasta": 1, "taglia-radicchio": 1, "aggiungi-manzo": 1, "taglia-vitello": 1, "taglia-pere": 1, "monta-uova": 1, "trita-mandorle": 1, "pulisci-pere": 1, "pulisci-pane": 1, "aggiungi-ceci": 1, "aggiungi-finocchi": 1, "trita-erbe": 1, "lessa-basilico": 1, "frulla-tuorli": 1, "padella-vongole": 1, "padella-gamberi": 1, "pulisci-fegato": 1, "condisci-pomodori": 1, "impasta-carne-macinata": 1, "trita-cetrioli": 1, "ammolla-pane": 1, "trita-pomodori": 1, "sciogli-gelatina": 1, "raffredda-uova": 1, "frulla-ceci": 1, "padella-carciofi": 1, "taglia-peperoni": 1, "lessa-cavolo": 1, "padella-melanzane": 1, "taglia-finocchi": 1, "trita-noci": 1, "frulla-acciughe": 1, "taglia-noci": 1, "lessa-fegato": 1, "farcisci-pollo": 1, "taglia-mandorle": 1, "forno-uova": 1, "pulisci-broccoli": 1, "trita-basilico": 1, "condisci-pesce": 1, "pulisci-coniglio": 1, "taglia-cavolfiore": 1, "pulisci-melanzane": 1, "padella-cavolo": 1, "pulisci-salsiccia": 1, "pulisci-tuorli": 1, "trita-zucchine": 1, "trita-pollo": 1, "padella-piselli": 1, "lessa-pollo": 1, "lessa-cavolfiore": 1, "sciogli-panna": 1, "condisci-uova": 1, "forno-mozzarella": 1, "forma-pangrattato": 1, "aggiungi-agnello": 1, "pulisci-agnello": 1, "trita-tonno": 1, "padella-agnello": 1, "monta-tuorli": 1, "forno-pasta": 1, "sciogli-farina": 1, "farcisci-sfoglia": 1, "frulla-mandorle": 1, "trita-funghi": 1, "forma-pesce": 1, "tosta-mandorle": 1, "tosta-pistacchi": 1, "frulla-ricotta": 1, "sciogli-formaggio": 1, "taglia-salmone": 1, "tosta-aglio": 1, "padella-sedano": 1, "forma-riso": 1, "frulla-pangrattato": 1, "frulla-fagioli": 1, "padella-carote": 1, "padella-calamari": 1, "tosta-riso": 1, "aggiungi-asparagi": 1, "taglia-porri": 1, "farcisci-pomodori": 1, "aggiungi-cetrioli": 1, "pulisci-asparagi": 1, "pulisci-tonno": 1, "padella-baccala": 1, "aggiungi-salmone": 1, "lessa-carciofi": 1, "trita-olive": 1, "frulla-peperoni": 1, "trita-carciofi": 1, "trita-porri": 1, "padella-peperoni": 1, "pulisci-prosciutto": 1, "lessa-lenticchie": 1, "trita-pane": 1, "marina-coniglio": 1, "taglia-coniglio": 1, "trita-tuorli": 1, "aggiungi-fagiolini": 1, "condisci-riso": 1, "lessa-manzo": 1, "aggiungi-pesche": 1, "marina-prezzemolo": 1, "impasta-formaggio": 1, "lessa-cioccolato": 1, "taglia-fragole": 1, "sbatti-farina": 1, "impasta-pane": 1, "trita-pinoli": 1, "trita-uova": 1, "forno-aglio": 1, "pulisci-cavolfiore": 1, "scola-patate": 1, "frulla-spinaci": 1, "frulla-riso": 1, "lessa-baccala": 1};
+var PASSI_RICETTE = {"finocchi-in-doppia-consistenza-uva-nera-peperone-e-arancia": [0, 1, 2, 3, 4], "tofu-strapazzato-con-pane-senza-glutine": [0, 1, 2], "mele-in-gelatina": [0, 1], "gelo-di-mellone": [0, 1, 2, 3, 4, 5, 6], "yogurt-greco-e-miele-prima-della-palestra": [0], "yogurt-greco-corn-flakes-e-banana": [0, 1, 2], "yogurt-e-frutta": [0], "porridge-d-avena-con-yogurt-greco-e-banana": [0, 1, 2, 3], "riso-al-latte-veloce": [0], "panino-con-arrosto-di-tacchino-e-formaggio-spalmabile": [0, 1], "yogurt-greco-avena-e-frutti-di-bosco": [0, 1, 2], "sabadoni": [0, 1, 2, 3, 4, 5, 6, 7], "yogurt-di-soia-riso-soffiato-e-frutti-di-bosco": [0, 1, 2], "polenta-calda-al-latte-freddo": [0, 1, 2, 3], "latte-e-cereali-versione-con-le-proteine": [1, 2], "torta-di-pere-cioccolato-e-limone-verde": [0, 1, 2, 3, 4, 5], "pancake-di-farina-di-ceci-e-banana": [0, 1, 2], "pancake-di-avena-e-albumi": [0, 1, 2], "schiacciatelle-con-rucola-selvatica-e-salmone-marinato": [0, 1, 2, 3, 4, 5], "tagliatella-di-polpo-alla-pignata-limone-pepe-lungo": [0, 1, 2, 3, 4, 5], "insalata-di-riso-e-pollo-con-zenzero-e-zafferano": [0, 1, 2, 3], "tortino-saraceno": [0, 1, 2, 3], "uova-strapazzate-e-pane-integrale": [0, 1, 2, 3], "mozzarella-in-carrozza-dolce-con-ricotta-fragole-pepe-e-basilico": [0, 1, 2, 3, 4, 5, 6], "spaghetti-alle-sarde": [0, 1, 2, 3, 4], "maccheroni-al-ragu-con-ricotta-e-provola": [0, 1, 2, 3], "yogurt-cereali-e-frutta": [0, 1, 2], "paella-di-pesce": [0, 1, 2, 3, 4], "paella-alla-valenciana": [0, 1, 2, 3, 4], "rotolo-di-vitello-con-frittata-agli-spinaci": [0, 1, 2, 3], "ajo-ojo-e-anguillara": [0, 1, 2, 3, 4, 5], "insalata-mista-di-riso-e-verdure-con-due-salse": [0, 1, 2, 3], "yogurt-greco-frutta-e-frutta-secca": [0], "tagliatelle-con-pomodorini-canditi-capperi-cubi-di-tonno-e-stracciata-di-fiordilatte-su-crema-di-spinaci": [0, 1, 2, 3, 4, 5], "frullato-di-frutta-e-yogurt": [0, 1], "fiocchi-di-latte-e-ananas": [0, 1], "polenta-e-fave": [0, 1, 2, 3], "riso-al-latte-brodettato": [0, 1, 2, 3], "zuppa-d-uovo": [0, 1, 2, 3], "cheesecake-di-baccala-al-finocchietto-su-crema-di-ceci-pomodori-confit-e-buccia-di-limone": [0, 1, 2, 3, 4], "skyr-e-mandorle": [0], "la-tua-di-sempre-sistemata": [0, 1, 2], "polenta-alle-acciughe": [0, 1, 2, 3], "mozzarella-in-carrozza-con-broccoli-saltati": [0, 1, 2, 3, 4], "polpette-ripiene-di-parmigiana": [0, 1, 2, 3, 4], "gyoza-pomodoro-ricotta-e-limone": [0, 1, 2, 3, 4, 5, 6, 7], "stracci-ai-frutti-di-mare-e-cannellini": [0, 1, 2, 3, 4, 5], "insalata-di-salmone-all-aceto-balsamico": [0, 1, 2, 3], "fette-biscottate-formaggio-spalmabile-e-bresaola": [0, 1, 2], "pernice-alla-sarda-e-foie-gras": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "polenta-con-calamari": [0, 1, 2, 3], "tonno-e-gallette": [0, 1], "tiella-di-vitello-patate-e-cipolle-all-origano": [0, 1, 2, 3], "salsicce-con-indivia": [0, 1], "salsicce-e-fagioli-al-pomodoro": [0, 1, 2, 3], "polpettone-ripieno-di-fave-e-cipollotti": [0, 1, 2, 3, 4], "pesce-di-maiale-arrosto": [0], "arrosto-d-agnello-all-aretina": [0, 1], "tagliatelle-domenicali": [0, 1, 2, 3, 4], "insalata-di-riso-venere-con-zucchine-e-pinoli": [0, 1, 2, 3], "palombacci-colombacci-alla-cacciatora-al-vino-bianco": [0, 1, 2, 3], "riso-freddo-con-cetrioli-e-uva-all-olio-aromatico": [0, 1, 2, 3], "prugne-giulebbate": [0, 1, 2, 3, 4], "insalata-di-riso-radicchio-mandorle-e-pinoli": [0, 1, 2, 3], "riso-verze-e-finocchietto-selvatico": [0, 1, 2, 3, 4, 5], "riso-all-orientale": [0, 1, 2, 3], "polpette-di-baccala-crudo": [0, 1, 2, 3, 4], "polenta-e-anguilla": [0, 1, 2, 3], "pizza-ripiena-di-cipolle-e-olive": [0, 1, 2, 3], "peperone-ripieno-alla-nonna-sara": [0, 1, 2, 3, 4], "riso-allo-zenzero-al-cartoccio": [0, 1, 2, 3], "gyoza-di-interiora-di-agnello-porro-in-brodo-orientale": [0, 1, 2, 3, 4], "spaghetti-aglio-e-pomodoro": [0, 1, 2, 3], "le-tazzine": [0, 1, 2, 3, 4], "penne-ai-piselli-e-carciofi": [0, 1, 2], "pane-uova-e-prosciutto-cotto": [0, 1, 2, 3], "gateau-di-pane-duro-patate-e-baccala": [0, 1, 2, 3, 4], "bicchierini-di-insalata-alla-paesana-e-sgombro-marinato": [0, 1, 2, 3, 4], "spaghetti-ai-fiori-gialli": [1, 2, 3], "castagnaccio": [1, 2, 3, 4], "frittata-di-cipolle-novelle-e-pane-duro": [0, 1, 2, 3, 4], "gelato-di-pane-duro-al-cappuccino": [0, 1, 2, 3, 4, 5], "sogliole-alla-mugnaia-secondo-me": [0, 1, 2, 3, 4], "agnello-yogurt-cumino-e-bietoline-chapati-e-scottadito-di-adriano-baldassarre": [0, 1, 2, 3, 4, 5], "sarde-al-pomodoro-e-basilico-fredde": [0, 1, 2, 3], "pasticcio-di-polenta": [0, 1, 2, 3], "pane-bresaola-e-grana": [0], "costata-di-manzo-alla-pizzaiola": [0, 1, 2], "raviolo-della-casa": [0, 1, 2, 3, 4], "maccheroni-con-le-sarde-alla-siciliana": [0, 1, 2, 3, 4, 5], "cannelloni-con-caciofiore-di-acquaranda": [0, 1, 2, 3, 4], "tortelli-di-zucca": [0, 1, 2, 3, 4, 5], "cavatelli-integrali-senatore-cappelli-con-ceci-neri-polpo-pomodorini-e-pan-fritto": [0, 1, 2, 3, 4, 5, 6, 7], "minestra-di-fagioli-al-pomodoro": [0, 1, 2, 3], "cavallucci-di-siena": [0, 1, 2, 3, 4, 5, 6], "vellutata-di-carciofi-e-patate": [0, 1, 2, 3, 4], "cozze-come-la-tradizione-forse-vorrebbe": [0, 1, 2, 3, 4, 5, 6, 7], "risotto-nero-con-le-seppie-alla-fiorentina": [0, 1, 2, 3, 4, 5], "lasagne-al-pomodoro-e-mozzarella": [0, 1, 2, 3], "lasagne-alla-ricotta": [0, 1, 2, 3], "baccala-mantecato-arancia-e-zucca": [0, 1, 2, 3, 4, 5], "polpette-di-carote": [0, 1, 2, 3, 4], "polenta-pasticciata-con-le-acciughe": [0, 1, 2, 3], "polenta-al-forno-con-mozzarella-e-acciughe": [0, 1, 2, 3], "baccala-alla-pizzaiola": [0, 1, 2, 3], "insalata-di-asparagi-merluzzo-e-zabaione-allo-zafferano": [0, 1, 2, 3], "pancake-di-avena-e-uova": [0, 1, 2, 3], "millefoglie-di-parmigiana-di-melanzane": [0, 1, 2, 3, 4], "vol-au-vent-con-gamberi": [0, 1, 2, 3], "ravioli-marinari-alla-bottarga": [0, 1, 2, 3, 4], "pasta-con-le-sarde": [0, 1, 2, 3, 4, 5], "pasta-mista-con-crema-di-zucchine-cozze-scapece-e-ragusano-dop-di-martina-caruso": [0, 1, 2, 3, 4], "uova-pane-e-frutta": [0, 1, 2], "bruschette-di-pane-duro-con-uova-all-arrabbiata": [0, 1, 2, 3], "maccheroni-alla-chitarra-con-ragu-di-agnello-e-peperoni": [0, 1, 2, 3, 4], "maccheroni-piccanti-ai-peperoni": [0, 1, 2], "zuppa-del-marinaio": [0, 1, 2, 3], "cudduruni-con-pecorino": [0, 1, 2, 3, 4, 5], "insalata-dietetica-di-riso": [0, 1, 2, 3], "anolini-al-parmigiano": [0, 1, 2, 3], "lasagne-tricolori-alla-ricotta": [0, 1, 2, 3], "spigola-lessa-su-riso-con-salsa-d-uova": [0, 1, 2, 3], "rigatoni-al-forno": [0, 1, 2], "fegato-di-fassona-salsa-bordolese-estratto-di-mela-verde-curcuma-noci-e-cipolla": [0, 1, 2, 3, 4, 5, 6, 7, 8], "uova-sode-e-pane": [0], "bottoni-ripieni-di-fegato-e-mango-cipolla-all-agro-polvere-di-limone-e-consomme-di-manzo": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "riso-patate-e-cozze-espresso": [0, 1, 2, 3, 4], "frittata-di-pasta": [0, 1, 2, 3, 4], "scampi-all-americana-con-riso-pilaf": [0, 1, 2, 3], "salama-da-sugo-di-ferrara": [0], "orecchiette-al-petto-di-pollo": [0, 1, 2, 3], "farro-della-garfagnana-mantecato-al-pecorino-con-porcini-e-tartufo": [0, 1, 2, 3, 4], "porridge-di-avena": [0, 1, 2], "ditalini-piselli-fave-pecorino-e-cipolla-bruciata": [0, 1, 2, 3, 4, 5], "riso-al-vapore-con-gamberetti": [0, 1, 2, 3], "risotto-ai-frutti-di-mare-e-fave": [0, 1, 2, 3], "l-amatricina-di-mattia-spadone": [0, 1, 2, 3, 4, 5], "gnocchi-di-ricotta-spinaci-e-peperoni-di-caterina-ceraudo": [0, 1, 2, 3, 4, 5], "cozze-arraganate": [0, 1, 2, 3, 4], "spaghetti-cacio-e-pepe": [0, 1, 2], "patate-riso-e-cozze-uno-dei-piu-noti-piatti-pugliesi": [0, 1, 2, 3, 4], "polpo-alla-luciana": [0, 1, 2, 3, 4], "tubettino-scampi-ceci-neri-e-spuma-di-patate": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "linguine-al-granchio-e-salmone": [0, 1, 2], "manfattini-ai-fagioli": [0, 1, 2, 3, 4], "pane-e-prosciutto": [0], "pizza-margherita-di-pane-duro": [0, 2, 3, 4], "polpette-di-pane-con-uvetta-e-pinoli": [0, 1, 2, 3, 4], "polenta-e-uova-sode": [0, 1, 2, 3], "grattata-salentina-al-salto-con-canestrato-pugliese-e-frattaglie-di-agnello": [0, 1, 2, 3, 4], "caesar-s-salad-con-polpettine-di-acciughe": [0, 1, 2, 3, 4], "orecchiette-al-ragu": [0, 2], "wellington-di-pesce-spada": [0, 1, 2, 3, 4, 5, 6, 7, 8], "tiella-di-riso-e-cozze": [0, 1, 2, 3], "un-siciliano-in-giappone-con-sfoglia-croccante-tartare-di-tonno-rosso-balfego-e-gamberi-rossi-di-mazara-del-vallo-capperi-di-pantelleria-pistacchio-di-bronte-yuzu-e-soia": [0, 1, 2, 3, 4, 5, 6, 7], "orecchiette-con-le-seppie-ripiene": [0, 1, 2, 3, 4], "toast-prosciutto-e-scamorza": [0], "spaghetti-con-coregone-e-sarde-di-lago": [0, 1, 2, 3, 4, 5, 6, 7], "risotto-con-fave-e-piselli": [0, 1, 2, 3], "pappardelle-con-cavolfiori-alla-crema-di-gorgonzola": [0, 1, 2, 3], "tajarin-di-farro-integrale-al-ragu-di-cortile-astigiano-consorzio-torino": [0, 1, 2, 3, 4, 5, 6], "frittata-di-albumi-con-prosciutto-cotto": [0, 1, 2], "bucatini-con-cozze-vongole-e-funghi": [0, 1, 2, 3], "salsicce-con-patate": [0, 1, 2, 3], "pizza-con-funghi-e-mozzarella": [0, 1, 2, 3], "sartu-vegetariano-con-crema-di-pomodoro": [0, 1, 2, 3, 4], "minestra-d-orzo": [0, 1, 2, 3], "polenta-pasticciata-in-terrina-con-vitello-e-funghi": [0, 1, 2, 3], "sartu-di-riso-alla-napoletana": [0, 1, 2, 3], "sarde-al-rosmarino-in-teglia": [0, 1, 2, 3], "agnello-coi-piselli-all-uso-di-romagna": [0, 1, 2], "tiedda-alla-barese-la-mia-interpretazione": [0, 1, 2, 3, 4, 5], "toast-uova-e-grana": [0, 1, 2], "fusilli-tonnati": [0, 1, 2, 3], "pane-fritto-ricotta-alle-erbe-e-limone-con-battuto-mediterraneo": [0, 1, 2, 3, 4], "cous-cous-trapanese-con-zuppa-di-pesce-di-scoglio": [0, 1, 2, 3, 4], "polenta-di-patate": [0, 1, 2, 3], "fagottini-di-punte-d-asparagi-e-formaggi": [0, 1, 2, 3], "gelato-di-pistacchi": [0, 1, 2, 3], "lasagne-alla-bolognese": [0, 1, 2, 3], "polenta-pasticciata-alla-valdostana": [0, 1, 2, 3], "uova-gallette-di-riso-e-frutta": [0, 1, 2], "riso-con-prosciutto-e-mozzarella": [0, 1, 2], "risotto-allo-zafferano-e-filetti-di-sogliola": [0, 1, 2]};
+
+
+/* ===== foto-temi.js ===== */
+/* foto-temi.js — le foto dei riquadri per tema: [file in sito/foto/t/, autore, pagina]. Tutte CC0 o generate.
+   Scritto da app/strumenti/foto_temi.py: non modificarlo a mano. */
+var FOTO_TEMI = {
+ "seduta": [
+  [
+   "manubri9",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5905602/photo-image-public-domain-free-workout"
+  ],
+  [
+   "bilanciere4",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5911898/image-background-public-domain-free"
+  ],
+  [
+   "bilanciere3",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5923091/photo-image-public-domain-free-plates"
+  ],
+  [
+   "manubri12",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/6038067/photo-image-public-domain-free-sport"
+  ],
+  [
+   "manubri13",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5927274/photo-image-public-domain-free-workout"
+  ],
+  [
+   "manubri18",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5923855/dumbbell-free-public-domain-cc0-photo"
+  ],
+  [
+   "stacco0",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5924913/photo-image-public-domain-black-person"
+  ],
+  [
+   "bilanciere8",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5905913/photo-image-public-domain-black-person"
+  ]
+ ],
+ "progressi": [
+  [
+   "manubri18",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5923855/dumbbell-free-public-domain-cc0-photo"
+  ],
+  [
+   "manubri7",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5920917/photo-image-public-domain-free-workout"
+  ],
+  [
+   "bilanciere1",
+   "Marcin Czaja (stocksnap, CC0)",
+   "https://stocksnap.io/photo/gym-weights-SRWV8BAHE6"
+  ]
+ ],
+ "catalogo": [
+  [
+   "manubri8",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/6025334/photo-image-public-domain-free-sport"
+  ],
+  [
+   "manubri16",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5903386/photo-image-public-domain-free-workout"
+  ],
+  [
+   "bilanciere7",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5904245/free-public-domain-cc0-photo"
+  ],
+  [
+   "manubri7",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5920917/photo-image-public-domain-free-workout"
+  ]
+ ],
+ "stretching": [
+  [
+   "tappetino4",
+   "Matthew Henry (stocksnap, CC0)",
+   "https://stocksnap.io/photo/people-woman-40N6XLERBU"
+  ],
+  [
+   "tappetino12",
+   "Matthew Henry (stocksnap, CC0)",
+   "https://stocksnap.io/photo/people-woman-QRPVBIQR04"
+  ],
+  [
+   "tappetino16",
+   "autore non indicato (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/5926943/photo-image-public-domain-tree-plant"
+  ],
+  [
+   "tappetino11",
+   "Matthew Henry (stocksnap, CC0)",
+   "https://stocksnap.io/photo/people-woman-BX2RHS7N2R"
+  ]
+ ],
+ "postura": [
+  [
+   "tappetino13",
+   "Matthew Henry (stocksnap, CC0)",
+   "https://stocksnap.io/photo/people-woman-TKB58IJH8C"
+  ],
+  [
+   "tappetino8",
+   "Matthew Henry (stocksnap, CC0)",
+   "https://stocksnap.io/photo/people-woman-6DO00JGW33"
+  ]
+ ],
+ "core": [
+  [
+   "tappetino3",
+   "Matthew Henry (stocksnap, CC0)",
+   "https://stocksnap.io/photo/people-woman-K722OIZFTH"
+  ]
+ ],
+ "ricette": [
+  [
+   "cucina8",
+   "Jarosław Ceborski (stocksnap, CC0)",
+   "https://stocksnap.io/photo/fried-egg-USO5VWLM54"
+  ],
+  [
+   "cucina18",
+   "Jakub Kapusnak (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/448449/free-photo-image-dish-italian-pan-food"
+  ],
+  [
+   "tavola11",
+   "Lisa Fotios (stocksnap, CC0)",
+   "https://stocksnap.io/photo/cheese-lettuce-DXYKZRZBRD"
+  ],
+  [
+   "tavola19",
+   "Lisa Fotios (stocksnap, CC0)",
+   "https://stocksnap.io/photo/avocado-toast-NQNFUT9KD7"
+  ],
+  [
+   "cucina3",
+   "ela haney (stocksnap, CC0)",
+   "https://stocksnap.io/photo/food-cook-GIJCUH10K7"
+  ]
+ ],
+ "cucino": [
+  [
+   "cucina18",
+   "Jakub Kapusnak (rawpixel, CC0)",
+   "https://www.rawpixel.com/image/448449/free-photo-image-dish-italian-pan-food"
+  ],
+  [
+   "tavola9",
+   "Foodie Girl (stocksnap, CC0)",
+   "https://stocksnap.io/photo/garlic-spice-AGRMVP0ADI"
+  ],
+  [
+   "cucina7",
+   "ela haney (stocksnap, CC0)",
+   "https://stocksnap.io/photo/food-cook-2FQVE28HNU"
+  ],
+  [
+   "cucina11",
+   "Andrew Ridley (stocksnap, CC0)",
+   "https://stocksnap.io/photo/cook-meat-9ZCNWYJTSP"
+  ]
+ ],
+ "community": [
+  [
+   "tavola19",
+   "Lisa Fotios (stocksnap, CC0)",
+   "https://stocksnap.io/photo/avocado-toast-NQNFUT9KD7"
+  ],
+  [
+   "cucina1",
+   "Dan Edwards (stocksnap, CC0)",
+   "https://stocksnap.io/photo/pan-food-HBKNN7QLOS"
+  ],
+  [
+   "cucina0",
+   "Jorge Zapata (stocksnap, CC0)",
+   "https://stocksnap.io/photo/pasta-flour-I4MIIMHZ5M"
+  ]
+ ],
+ "menu": [
+  [
+   "tavola5",
+   "Vince Lee (stocksnap, CC0)",
+   "https://stocksnap.io/photo/food-vegetables-F5488HI9HM"
+  ],
+  [
+   "tavola13",
+   "Foodie Girl (stocksnap, CC0)",
+   "https://stocksnap.io/photo/salad-bowl-NI4QYAXHA0"
+  ],
+  [
+   "tavola15",
+   "Foodie Girl (stocksnap, CC0)",
+   "https://stocksnap.io/photo/corn-salad-407JYVPIPO"
+  ],
+  [
+   "tavola14",
+   "Travel Photographer (stocksnap, CC0)",
+   "https://stocksnap.io/photo/sliced-oranges-3JMQFOTM1Z"
+  ]
+ ],
+ "d:Verdure": [
+  [
+   "d00",
+   "immagine generata con l’AI",
+   ""
+  ],
+  [
+   "tavola5",
+   "Vince Lee (stocksnap, CC0)",
+   "https://stocksnap.io/photo/food-vegetables-F5488HI9HM"
+  ]
+ ],
+ "spesa": [
+  [
+   "tavola1",
+   "Jonathan Pielmayer (stocksnap, CC0)",
+   "https://stocksnap.io/photo/orange-fruit-WGDEFUYVCJ"
+  ],
+  [
+   "tavola8",
+   "Altered Reality (stocksnap, CC0)",
+   "https://stocksnap.io/photo/fresh-apple-KNCHMWUOR0"
+  ],
+  [
+   "tavola2",
+   "Altered Reality (stocksnap, CC0)",
+   "https://stocksnap.io/photo/sliced-citrus-P9M6WLW6QF"
+  ],
+  [
+   "tavola10",
+   "Nordwood Themes (stocksnap, CC0)",
+   "https://stocksnap.io/photo/rustic-table-MMRBK5PCFJ"
+  ]
+ ],
+ "d:Frutta": [
+  [
+   "d01",
+   "immagine generata con l’AI",
+   ""
+  ],
+  [
+   "tavola1",
+   "Jonathan Pielmayer (stocksnap, CC0)",
+   "https://stocksnap.io/photo/orange-fruit-WGDEFUYVCJ"
+  ],
+  [
+   "tavola8",
+   "Altered Reality (stocksnap, CC0)",
+   "https://stocksnap.io/photo/fresh-apple-KNCHMWUOR0"
+  ]
+ ],
+ "d:Legumi": [
+  [
+   "d08",
+   "immagine generata con l’AI",
+   ""
+  ],
+  [
+   "tavola4",
+   "Tim Sullivan (stocksnap, CC0)",
+   "https://stocksnap.io/photo/cooking-ingredients-573HXXCQWB"
+  ]
+ ],
+ "d:Frutta secca e semi": [
+  [
+   "d02",
+   "immagine generata con l’AI",
+   ""
+  ]
+ ],
+ "d:Pasta e riso": [
+  [
+   "d03",
+   "immagine generata con l’AI",
+   ""
+  ]
+ ],
+ "d:Pane e cereali": [
+  [
+   "d04",
+   "immagine generata con l’AI",
+   ""
+  ]
+ ],
+ "d:Carne e salumi": [
+  [
+   "d05",
+   "immagine generata con l’AI",
+   ""
+  ]
+ ],
+ "d:Pesce": [
+  [
+   "d06",
+   "immagine generata con l’AI",
+   ""
+  ]
+ ],
+ "d:Latticini e uova": [
+  [
+   "d07",
+   "immagine generata con l’AI",
+   ""
+  ]
+ ],
+ "d:Condimenti e salse": [
+  [
+   "d09",
+   "immagine generata con l’AI",
+   ""
+  ]
+ ],
+ "d:Dolci e snack": [
+  [
+   "d10",
+   "immagine generata con l’AI",
+   ""
+  ]
+ ],
+ "d:Bevande": [
+  [
+   "d11",
+   "immagine generata con l’AI",
+   ""
+  ]
+ ],
+ "d:Surgelati": [
+  [
+   "d12",
+   "immagine generata con l’AI",
+   ""
+  ]
+ ],
+ "d:Altro": [
+  [
+   "d13",
+   "immagine generata con l’AI",
+   ""
+  ]
+ ]
+};
+
+
+/* ===== riquadri.js ===== */
+/* riquadri.js — 24/12/2026 (bozze Figma approvate da Luigi): i riquadri con la foto scurita e il titolo le cui lettere mostrano la stessa foto
+   a piena luce. Foto e titolo hanno lo stesso sfondo sulla stessa misura, quindi combaciano da soli (CSS, .rq). Le foto stanno in
+   sito/foto/t/, tutte CC0: elenco e autori in foto-temi.js. Senza rete e mai vista: fondo scuro e lettere chiare, si legge lo stesso.
+   Quale foto: dipende dall'account e cambia ogni settimana (Luigi: «ruotale o falle un po' diverse per ogni account»). */
+function numeroDa(s) { var n = 7; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 1000003; return n; }
+function fotoTema(tema, posto) {
+  var l = typeof FOTO_TEMI !== 'undefined' && FOTO_TEMI[tema];
+  if (!l || !l.length) return null;
+  var a = (typeof accountNoto === 'function' && accountNoto()) || {}, sett = Math.floor((Date.now() / 864e5 + 3) / 7);   /* dal lunedì */
+  return l[(numeroDa(String(a.id || a.username || '')) + sett + (posto || 0)) % l.length][0];
+}
+/* il titolo su una o due righe, le più pari possibile: «Seduta A — full body» → SEDUTA / A */
+function righeTitolo(s) {
+  var p = String(s).split(' — ')[0].trim().toUpperCase().split(/\s+/), t = p.join(' ');
+  if (p.length < 2 || t.length <= 6) return [t];
+  var m = null;
+  for (var i = 1; i < p.length; i++) { var a = p.slice(0, i).join(' '), b = p.slice(i).join(' '), l = Math.max(a.length, b.length); if (!m || l < m.l) m = { l: l, r: [a, b] }; }
+  return m.r;
+}
+/* o: { tema, posto, titolo, una (una riga sola), sotto, attr (del pulsante), cls, dentro (html al posto del pulsante) } */
+function riquadro(o) {
+  var f = fotoTema(o.tema, o.posto), r = o.una ? [String(o.titolo).toUpperCase()] : righeTitolo(o.titolo);
+  var n = Math.max.apply(null, r.map(function (x) { return x.length; }));
+  var tag = o.dentro ? 'div' : 'button';
+  return '<' + tag + ' class="rq ' + (o.cls || '') + '"' + (o.attr ? ' ' + o.attr : '') + ' style="--n:' + n + (f ? ';--f:url(foto/t/' + f + '.jpg)' : '') + '">' +
+    '<i class="rq-f" aria-hidden="true"></i><b class="rq-t">' + r.map(esc).join('<br>') + '</b>' +
+    (o.dentro || (o.sotto ? '<span class="rq-s">' + esc(o.sotto) + '</span>' : '')) + '</' + tag + '>';
+}
+/* i bilancieri disegnati in proporzione (Luigi: «la gente lo nota e capisce che lo deve selezionare»). Lunghezze indicative */
+function disegnoBilanciere(kg) {
+  if (kg === 9) return '<svg viewBox="0 0 150 40" aria-hidden="true"><path d="M42 20h8l8-6 9 10h16l9-10 8 6h8"/><path class="m" d="M24 20h15M111 20h15"/><path class="c" d="M42 13v14M108 13v14"/></svg>';
+  var L = kg >= 20 ? 142 : kg >= 15 ? 122 : 98, a = (150 - L) / 2, b = 150 - a, s = L * .17;
+  return '<svg viewBox="0 0 150 40" aria-hidden="true"><path d="M' + (a + s) + ' 20H' + (b - s) + '"/><path class="m" d="M' + a + ' 20h' + (s - 3) + 'M' + (b - s + 3) + ' 20h' + (s - 3) + '"/><path class="c" d="M' + (a + s) + ' 13v14M' + (b - s) + ' 13v14"/></svg>';
+}
+
+
 /* ===== barcode.js ===== */
 /* ============================================================
    CODICE A BARRE E ARCHIVIO DEI PRODOTTI
@@ -39888,7 +40391,31 @@ var QZ_PAGINE = [
   { passo: 4, parti: ['gusti'], t: 'Cosa ti piace mangiare?', s: 'Nel menù della settimana i piatti con questi cibi passano avanti, sempre dentro le tue calorie e proteine.' },
   { passo: 5, parti: ['scheda'], t: 'La tua scheda', s: '' }
 ];
-function pagineQz(d) { return QZ_PAGINE.filter(function (p) { return !(p.app && d.fonte === 'mia'); }); }
+/* con l'avviso della durata la scelta degli extra sta già lì: la pagina «Conto anche questi» non si ripete */
+function pagineQz(d) { return QZ_PAGINE.filter(function (p) { return !(p.app && d.fonte === 'mia') && !(p.parti[0] === 'extra' && d.fonte !== 'mia' && avvisoDurata(d)); }); }
+/* 24/12 (Luigi): chi comincia o mantiene finisce prima del tempo scelto, perché le serie utili sono già tutte nella scheda. Lo si dice
+   mentre sceglie la durata, e si propone come riempirla. Prima dell'obiettivo si stima con «massa». */
+var DURATA_STIMATA = { k: '', v: null };
+function durateStimate(d) {
+  var k = JSON.stringify([d.esperienza, d.giorni, d.minuti, d.obiettivo, d.divisione, d.ruota, d.attrezzi, d.ambito, d.attrezziCasa, d.priorita, d.condizioni, d.dolori, d.seriePer, d.ripetizioni, d.cardio, d.sport, d.stagione, d.nascita]);
+  if (DURATA_STIMATA.k !== k) {
+    var c = JSON.parse(JSON.stringify(d)); c.nelTempo = []; if (!c.obiettivo) c.obiettivo = 'massa';
+    DURATA_STIMATA = { k: k, v: null };
+    try { DURATA_STIMATA.v = generaScheda(c).blocchi[0].giorni.map(function (g) { return g.guidata ? 0 : durataGiorno(g, true); }); } catch (e) { /* risposte ancora incomplete: niente avviso */ }
+  }
+  return DURATA_STIMATA.v;
+}
+function avvisoDurata(d) {
+  if (d.esperienza === null || d.ambito === 'yoga') return '';
+  var v = durateStimate(d); if (!v || !v.length) return '';
+  var a = Math.min.apply(null, v), b = Math.max.apply(null, v), media = v.reduce(function (s, x) { return s + x; }, 0) / v.length;
+  if (!a || media > d.minuti - 8) return '';
+  var extra = d.nelTempo.reduce(function (s, x) { return s + EXTRA_MINUTI[x]; }, 0);
+  return '<div class="hint qz-durata"><b>Per te bastano ' + (a === b ? 'circa ' + a : a + '-' + b) + ' minuti di pesi.</b> ' +
+    'Le serie che ti fanno progredire ci sono già tutte: aggiungerne altre stanca e serve a poco.' + fonteSpan(['A01']) +
+    '<p>Vuoi usare il tempo che resta? Scegli che cosa mettere alla fine:</p>' + pillole('nelTempo', vociNelTempo(), d.nelTempo) +
+    (extra ? '<p class="dim">Con questi arrivi a circa ' + Math.min(d.minuti, Math.round(media) + extra) + ' minuti.</p>' : '<p class="dim">Se non scegli niente, la seduta finisce prima.</p>') + '</div>';
+}
 /* la pagina corrente; se una prova (o il codice) ha cambiato QZ.passo, si va alla prima pagina di quel passo */
 function paginaQz() {
   var P = pagineQz(QZ.d), i = QZ.pag || 0;
@@ -40175,7 +40702,7 @@ var NESSUNO = {
   integratori:  { passo: 4, parte: 'integratori', testo: 'Nessun integratore', dom: 'gli integratori', vuoto: function (d) { return !d.integratori.length && !d.integratoriTesto; } },
   piace:        { passo: 4, parte: 'gusti', testo: 'Mangio un po’ di tutto', dom: 'cosa ti piace mangiare', vuoto: function (d) { return !d.piace.length && !d.piaceTesto; } }
 };
-function vociNelTempo() { return Object.keys(EXTRA_MINUTI).map(function (k) { return [k, { core: 'Addominali', stretching: 'Stretching', postura: 'Postura' }[k] + ' (' + EXTRA_MINUTI[k] + ' min)']; }); }
+function vociNelTempo() { return Object.keys(EXTRA_MINUTI).map(function (k) { return [k, { core: 'Addominali', stretching: 'Stretching', postura: 'Mobilità e postura' }[k] + ' (' + EXTRA_MINUTI[k] + ' min)']; }); }
 function nessunoPill(k) {
   return '<div class="qz-pills qz-no"><button class="pill' + (QZ.d.no[k] ? ' on' : '') + '" data-nessuno="' + k + '">' + esc(NESSUNO[k].testo) + '</button></div>';
 }
@@ -40310,7 +40837,7 @@ function vQuestionario() {
     if (su('esperienza')) h += pillole('esperienza', [[0, 'Mai'], [1, 'Meno di 6 mesi'], [2, '6-12 mesi'], [3, 'Oltre un anno']], d.esperienza, true);
     if (su('giorni')) h += domandaGiorni(d) + '<div class="field"><span>Quanto tempo hai per ogni seduta</span>' +
       pillole('minuti', [[30, '30 min'], [45, '45 min'], [60, '1 ora'], [75, '1 ora e ¼'], [90, '1 ora e ½'],
-        [105, '1 ora e ¾'], [120, '2 ore'], [150, '2 ore e ½'], [180, '3 ore']], d.minuti, true) + '</div>';
+        [105, '1 ora e ¾'], [120, '2 ore'], [150, '2 ore e ½'], [180, '3 ore']], d.minuti, true) + '</div>' + avvisoDurata(d);
     if (su('extra')) h += pillole('nelTempo', vociNelTempo(), d.nelTempo) + nessunoPill('nelTempo');
     if (su('divisione')) h += domandeDivisione(d);
   } else if (p === 1) {
@@ -40464,10 +40991,10 @@ function vQuestionario() {
       h += '<div class="card"><b>' + esc(s.nome) + '</b><p class="dim">' + s.blocchi[0].giorni.length +
         ' sedute a settimana, 3 blocchi da 6 settimane che cambiano da soli.</p>';
       h += s.blocchi[0].giorni.map(function (g) {
-        return '<div class="qz-seduta"><b>' + esc(g.nome) + '</b><span>' + g.esercizi.map(function (e) {
+        return '<div class="qz-seduta"><b>' + esc(g.nome) + (g.guidata ? '' : ', circa ' + durataGiorno(g, true) + ' min') + '</b><span>' + g.esercizi.map(function (e) {
           return esc(ESERCIZI[e.ex].nome) + ' ' + e.serie + '×' + esc(e.rip);
         }).join(' · ') + (g.cardio ? ' · ' + esc(g.cardio.testo) : '') + '</span></div>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' + avvisoDurata(d);
       if (s.perche.avvisi.length) h += '<div class="hint danger-h"><b>Prima di cominciare, parlane con il tuo medico.</b> ' +
         'Hai indicato ' + s.perche.avvisi.map(etichettaCondizione).join(', ').toLowerCase() + '.</div>';
       h += '<h2>Perché è fatta così</h2>';
@@ -43934,7 +44461,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmy1v7jap';
+var BUILD = 'vmy1xrrne';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -44318,6 +44845,8 @@ function applica(v, ctx, dir) {
   }
   document.documentElement.setAttribute('data-dir', dir || 'avanti');
   if (v === 'ricetta' && ctx && ctx.ricetta) nomeFotoVT(ctx.ricetta);
+  /* il riquadro della seduta si allarga e diventa la testata della pagina */
+  if (v === 'giorno' && ctx && ctx.giorno) { var rq = document.querySelector('[data-rq-g="' + ctx.giorno + '"]'); if (rq) rq.style.viewTransitionName = 'seduta'; }
   try {
     var t = document.startViewTransition(fai);
     /* una transizione interrotta da un tocco veloce non è un errore */
@@ -45071,7 +45600,7 @@ function pesoMinimo(exId) {
 /* v28: il bilanciere si sceglie una volta per esercizio; nelle serie si scrivono
    solo i dischi e il totale (quello che si salva) lo somma l'app. Il multipower
    resta fuori: il suo bilanciere guidato pesa diverso da palestra a palestra. */
-var BILANCIERI = [[20, 'olimpico 20'], [15, '15'], [10, '10'], [9, 'EZ 9']];
+var BILANCIERI = [[20, 'Olimpico'], [15, 'Medio'], [10, 'Corto'], [9, 'Curvo (EZ)']];
 function usaBilanciere(exId) {
   var t = descrizioneAttrezzo(exId);
   return /bilanciere/.test(t) && !/multipower|guidat|smith/.test(t);
@@ -45380,14 +45909,15 @@ function vHome() {
       var sopra = qui ? 'In corso' : fattaOggiP ? 'Fatta oggi' : i > 0 ? (fatti[g.id] ? 'L’ultima volta ' + giornoEData(fatti[g.id]) : 'Quando vuoi') :
         SCHEDA.seconda ? (schedaOggi ? 'Oggi tocca a «' + esc(schedaOggi === 2 ? SCHEDA.seconda.nome : SCHEDA.seconda.nome1) + '»' :
         'Oggi nel calendario è riposo: se ti alleni lo stesso') : 'La prossima';
-      return '<div class="eroe' + (i ? ' alt' : '') + '"><span class="eroe-o">' + sopra + '</span>' +
-         '<div><b class="eroe-t">' + esc(g.nome) + '</b><span class="eroe-f">' + esc(g.focus) + '</span></div>' +
+      var tipo = g.nome.split(' — ')[1];
+      return riquadro({ tema: 'seduta', posto: giorniCorrenti().indexOf(g), titolo: g.nome, cls: 'eroe', attr: 'data-rq-g="' + g.id + '"', dentro:
+         '<span class="eroe-o">' + sopra + (tipo ? ', ' + esc(tipo) : '') + '</span><span class="eroe-f">' + esc(g.focus.replace(/ · /g, ', ')) + '</span>' +
          '<div class="eroe-n"><span>' + g.esercizi.length + ' esercizi</span><span>' + serieP + ' serie</span>' +
          '<span>~' + durataSeduta(g) + ' min</span></div>' +
          /* 24/11 sera (Luigi): con una seduta cominciata le altre si consultano soltanto, niente «Inizia» */
          '<div class="eroe-az">' + (qui ? '<button class="eroe-b" data-giorno="' + g.id + '">Riprendi la seduta</button>'
            : conSerie ? '<button class="eroe-b" data-giorno="' + g.id + '">Consulta</button>'
-           : '<button class="eroe-b" data-inizia="' + g.id + '">Inizia</button><button class="eroe-b eroe-v" data-giorno="' + g.id + '">Vedi</button>') + '</div></div>';
+           : '<button class="eroe-b" data-inizia="' + g.id + '">Inizia</button><button class="eroe-b eroe-v" data-giorno="' + g.id + '">Vedi</button>') + '</div>' });
     }).join('') + '</div>';
     if (carte.length > 1) h += '<div class="eroi-p" aria-hidden="true">' + carte.map(function (g, i) { return '<i' + (i ? '' : ' class="on"') + '>' + g.id + '</i>'; }).join('') +
       '<span class="dim">scorri per un’altra seduta</span></div>';
@@ -45468,8 +45998,8 @@ function vHome() {
   h += '<div class="card tua-scheda"><div class="ts-t"><span class="ts-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg></span>' +
        '<div><b>La tua scheda</b><span class="dim">' + esc(SCHEDA.nome) + (S.questionario && S.questionario.fonte === 'mia' ? ', caricata da te' : S.questionario && S.questionario.preset ? ', scritta su misura' : ', creata dal questionario') + '</span></div></div>' +
        '<div class="ts-b"><button data-go="editor">Modifica</button><button class="acc" data-go="carica">Carica la tua</button></div></div>';
-  h += '<div class="due-tile"><button data-go="libreria"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Catalogo</button>' +
-       '<button data-go="dolori"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-11a7 7 0 0 1 14 0c0 6.5-7 11-7 11z"/><path d="M12 8v4M12 15v.5"/></svg>Ho un dolore</button></div>';
+  h += riquadro({ tema: 'catalogo', titolo: 'Catalogo', sotto: Object.keys(MODELLI3D.id).length + ' movimenti da girare in 3D', attr: 'data-go="libreria"' });
+  h += '<div class="due-tile uno"><button data-go="dolori"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-11a7 7 0 0 1 14 0c0 6.5-7 11-7 11z"/><path d="M12 8v4M12 15v.5"/></svg>Ho un dolore</button></div>';
 
   var vOggi = h; h = '';
   /* il ciclo dei blocchi e il volume per gruppo (v29: una vista a sé) */
@@ -45496,13 +46026,10 @@ function vHome() {
   h += '</div>';
   var vCiclo = h; h = '';
 
-  h += '<h2>Se ti va di aggiungere</h2><div class="lista">';
+  h += '<h2>Se ti va di aggiungere</h2>';
   SCHEDA.extra.forEach(function (e, i) {
-    h += '<div class="ex extra-riga" data-extra="' + i + '"><div class="t">' +
-      '<b>' + esc(e.titolo) + '</b><span>' + esc(e.quando) + '</span></div>' +
-      '<div class="chev">›</div></div>';
+    h += riquadro({ tema: /stretch/i.test(e.titolo) ? 'stretching' : /addom|core/i.test(e.titolo) ? 'core' : 'postura', titolo: e.titolo, sotto: e.quando, attr: 'data-extra="' + i + '"' });
   });
-  h += '</div>';
   vOggi += h; h = '';
 
   h += '<p class="dim">Tutti i termini della scheda, spiegati. Se non sai cosa sia il RIR, parti da qui.</p>';
@@ -46020,7 +46547,7 @@ function vGiorno() {
     '<button class="g-btn" data-ed-apri="' + g.id + '">Modifica</button>' +
     (ini && !fin ? '<button class="g-btn acc" id="crono-fine">Termina</button>' : ini && fin ? '<button class="g-btn" id="crono-riprendi">Riprendi</button>' : '') +
     '</div><div class="tt"><span class="sub">' + esc(bloccoCorrente().nome + (cG.nuovo ? '' : ', settimana ' + cG.nelBlocco)) + '</span><h1>' + esc(g.nome) + '</h1></div></header>';
-  h += '<main>' + rigaLuogo();
+  h += '<main>' + riquadro({ tema: 'seduta', posto: giorniCorrenti().indexOf(g), titolo: g.focus.split(' · ').length > 3 ? 'Tutto il corpo' : g.focus.replace(/ · /g, ' '), cls: 'fascia', dentro: '<span class="rq-s"></span>' }) + rigaLuogo();
   if (altra) h += '<div class="hint">Oggi stai facendo la <b>seduta ' + esc(corso) + '</b>: questa la stai solo guardando.' +
     '<div class="row" style="margin-top:10px"><button class="ghost" data-giorno="' + esc(corso) + '">Torna alla seduta ' + esc(corso) + '</button></div></div>';
   var ultimaQui = Object.keys(S.log).sort().reverse().filter(function (d) { return d !== oggi() && S.log[d].giorno === g.id; })[0];
@@ -46501,9 +47028,10 @@ function vEsercizio() {
   var tempo = aTempo(e), inMin = tempo && !!(S.prefEsercizi[e.ex] || {}).min;
   if (bil) {
     var mio = !BILANCIERI.some(function (b) { return b[0] === bil; });
-    h += '<div class="bil-scelta"><span>Bilanciere</span>' + BILANCIERI.map(function (b) {
-      return '<button class="pill' + (b[0] === bil ? ' on' : '') + '" data-bil="' + b[0] + '">' + b[1] + ' kg</button>';
-    }).join('') + '<label class="bil-altro">altro <input type="number" inputmode="decimal" step="0.5" min="0" max="50" id="bil-altro" value="' +
+    h += '<div class="card bil"><b>Quale bilanciere usi?</b><p class="dim">Sceglilo prima di segnare le serie: il suo peso è già contato nel totale. Tu scrivi solo i dischi.</p>' +
+      '<div class="bil-g">' + BILANCIERI.map(function (b) {
+      return '<button class="bil-b' + (b[0] === bil ? ' on' : '') + '" aria-pressed="' + (b[0] === bil) + '" data-bil="' + b[0] + '">' + disegnoBilanciere(b[0]) + '<span>' + b[1] + '</span><b>' + b[0] + ' kg</b></button>';
+    }).join('') + '</div><label class="bil-altro">Altro peso <input type="number" inputmode="decimal" step="0.5" min="0" max="50" id="bil-altro" value="' +
       (mio ? bil : '') + '"> kg</label></div>';
   }
   if (tempo) {
@@ -47589,10 +48117,11 @@ function vNutrizione() {
     h += '<div class="card gp-dieta"><div><span class="dim">' + (dA ? 'Dieta attiva' : 'Il tuo piano') + '</span><b>' + esc(dA ? dA.nome : suMisura() ? 'Su misura, dalla rassegna' : 'Il menù dell’app') + '</b>' +
       '<span class="dim">' + (dA ? 'Dal professionista, ' + dA.voci.length + ' pasti' : 'Hai una dieta del nutrizionista? Caricala') + '</span></div>' +
       '<button class="gp-carica" data-go="caricadieta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Carica</button></div>';
+    h += riquadro({ tema: 'ricette', titolo: 'Cosa mangio?', sotto: 'Ricette e alimenti, già scelti per te', attr: 'data-nsez="ricette"', cls: 'alto' });
+    h += '<div class="rq-due">' + (suMisura() ? '' : riquadro({ tema: 'menu', titolo: 'Menù', sotto: 'La settimana', attr: 'data-nsez="menu"' })) +
+      riquadro({ tema: 'spesa', titolo: 'Spesa', sotto: 'La lista pronta', attr: 'data-go="spesa"' }) + '</div>';
     h += giornataPasti(f);
-    h += '<button class="ghost gp-ricette" data-nsez="ricette">Ricette e alimenti</button>';
-    if (!suMisura()) h += '<button class="ghost" data-nsez="menu">Il tuo menù della settimana</button>';
-    h += '<button class="ghost" data-nsez="community">Ricette della community</button>';
+    h += riquadro({ tema: 'community', titolo: 'Community', sotto: 'Le ricette degli altri', attr: 'data-nsez="community"' });
     h += '<button class="ghost" data-nsez="numeri">Vedi i tuoi numeri e le regole</button>';
     return h + '</main>';
   }
@@ -47954,8 +48483,8 @@ function dettagliRicetta(v) {
 /* Il riquadro di un passaggio: le tre fasi (inizio, a metà, pronto) con la foto
    di ciascuna, se per questo cibo c'è (fotoPassaggio), e il testo che dice a che
    cosa guardare. Le fasi scorrono da sole finché non si tocca. */
-function riquadroPassaggio(pg, testo, v) {
-  var k = fotoPassaggio(pg, testo, v), n = k ? PASSAGGI_GEMINI[k] : [];
+function riquadroPassaggio(pg, testo, v, senza) {
+  var k = senza ? null : fotoPassaggio(pg, testo, v), n = k ? PASSAGGI_GEMINI[k] : [];
   var h = '<div class="passaggio" data-pass="' + pg.id + '">';
   if (n.length) {
     h += '<div class="fot">' + pg.fasi.map(function (f, i) {
@@ -48139,16 +48668,24 @@ function vRicetta() {
     /* v24 (7/10): sotto il passo che contiene un passaggio della libreria
        (soffritto, mantecatura, albumi a neve...) il riquadro «Come deve venire».
        Ogni passaggio una volta sola per ricetta, al primo passo che lo nomina. */
-    var visti = {};
-    passi.forEach(function (c) {
+    var visti = {}, conAI = false;
+    passi.forEach(function (c, iP) {
       var c2 = v.orig ? c : testoPerTe(c);
       if (!c2) return;
       var pg = typeof passaggioDi === 'function' ? passaggioDi(c2) : null;
       var box = '';
-      if (pg && !visti[pg.id]) { visti[pg.id] = 1; box = riquadroPassaggio(pg, c2, v); }
+      /* 24/12: prima la foto di QUESTO passo di questa ricetta, poi quella dell'azione (tagliare le cipolle); mai due volte la stessa */
+      var mia = typeof PASSI_RICETTE !== 'undefined' && (PASSI_RICETTE[chiaveFoto(v.nome)] || []).indexOf(iP) >= 0 ? chiaveFoto(v.nome) + '-' + iP : null;
+      var foto = mia;
+      if (pg && !visti[pg.id]) { visti[pg.id] = 1; box = riquadroPassaggio(pg, c2, v, !!mia); if (box.indexOf('class="fot"') >= 0) foto = null; }
+      if (!foto && !(box && box.indexOf('class="fot"') >= 0) && typeof PASSI_AZIONI !== 'undefined') foto = azionePasso(c2, PASSI_AZIONI);
+      if (foto && !visti['f:' + foto]) {
+        visti['f:' + foto] = 1; conAI = true;
+        box = '<img class="passo-foto" src="foto/s/' + foto + '.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">' + box;
+      }
       h += '<li>' + esc(c2) + box + '</li>';
     });
-    h += '</ol>';
+    h += '</ol>' + (conAI ? '<p class="credito">Le foto dei passi sono generate con l’AI: aiutano a capire, il tuo piatto può essere diverso.</p>' : '');
   } else if (v.link) {
     /* capita su poche ricette che sul sito non hanno il testo del procedimento */
     h += '<div class="hint"><p>Di questa il procedimento non c\'era: ' +
@@ -48191,7 +48728,7 @@ function vRicetta() {
       'Dal libro vengono il piatto e le dosi; il procedimento è riscritto in questa app.') + '</p>';
   }
   if (v.link) {
-    h += '<p class="note">Ricetta, procedimento e fotografia dall\'archivio di ' +
+    h += '<p class="note">Ricetta e procedimento dall\'archivio di ' +
       '<a href="' + esc(v.link) + '" target="_blank" rel="noopener">gamberorosso.it</a>, ' +
       'qui per uso personale. La classificazione, i motivi, i rimedi e i valori nutrizionali ' +
       'qui sopra sono invece calcolati e scritti in questa app.</p>';
@@ -48568,8 +49105,7 @@ function vDispensaCorpo() {
     (nSp ? '<i>' + nSp + '</i>' : '') + '</button></div></header>') + '<main class="dispensa">';
   h += '<button class="disp-fab" id="disp-scan" aria-label="Aggiungi con il codice a barre"><svg aria-hidden="true" viewBox="0 0 24 24">' +
     '<path d="M4 6v12M7 6v12M11 6v12M14 6v12M18 6v12M20 6v12"/></svg></button>';
-  h += '<button class="cucino" data-cucina="1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0zM9 7c0-2 1-2 1-4M14 7c0-2 1-2 1-4"/></svg>' +
-    '<span><b>Cosa cucino stasera?</b><span>Ricette con quello che hai già</span></span><svg class="ci-f" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>';
+  h += riquadro({ tema: 'cucino', titolo: 'Cosa cucino?', sotto: 'Ricette con quello che hai già', attr: 'data-cucina="1"', cls: 'alto' });
 
   if (!lista.length) {
     h += '<div class="hint"><p>La dispensa è vuota. Scansiona il codice a barre di quello che hai ' +
@@ -48610,6 +49146,10 @@ function vDispensaCorpo() {
     if (filtro === 'In scadenza') return inScadenza.indexOf(x.v) >= 0;
     return filtro === 'Tutto' || x.cat === filtro;
   });
+  /* 24/12: le categorie che hai in casa, con la foto; toccandone una si filtra */
+  if (filtro === 'Tutto' && !q && gruppi.length > 1) h += '<div class="rq-due">' + gruppi.filter(function (g) { return typeof FOTO_TEMI !== 'undefined' && FOTO_TEMI['d:' + g.cat]; }).map(function (g) {
+    return riquadro({ tema: 'd:' + g.cat, titolo: g.cat.split(' e ')[0].replace('Frutta secca', 'Frutta secca'), sotto: g.voci.length + (g.voci.length === 1 ? ' prodotto' : ' prodotti'), attr: 'data-disp-f="' + esc(g.cat) + '"' });
+  }).join('') + '</div>';
   h += '<div class="disp-griglia">';
   if (!voci.length) h += '<p class="dim disp-vuoto">Niente qui. Scansiona un prodotto per aggiungerlo.</p>';
   voci.forEach(function (x) {
@@ -50733,6 +51273,7 @@ function vProgressi() {
   var vista = S.ctx.progTab || 'riepilogo';
   h += barraViste('progTab', [['riepilogo', 'Riepilogo'], ['peso', 'Peso'], ['carichi', 'Carichi'], ['durate', 'Durate']], vista);
   if (vista === 'riepilogo') {
+    h += riquadro({ tema: 'progressi', una: true, titolo: nSed ? nSed + (nSed === 1 ? ' seduta' : ' sedute') : 'Si comincia', cls: 'fascia', dentro: '<span class="rq-s">' + (nSed ? 'fatte fin qui' : 'La prima seduta riempie questa pagina') + '</span>' });
     var adesso = new Date(), mese = dataIso(adesso).slice(0, 7), nMese = 0, settRec = {};
     var da7 = dataIso(new Date(Date.now() - 6 * 864e5));
     Object.keys(S.log).forEach(function (d) { if (d.slice(0, 7) === mese && S.log[d].giorno && sedutaVera(S.log[d])) nMese++; });
@@ -50749,7 +51290,7 @@ function vProgressi() {
     Object.keys(volumiSettimanali()).forEach(function (m) {
       var f = Math.round((fatteR[m] || 0) * 10) / 10, t = tg[m] || [0, 0];
       h += '<div class="pm"><div class="pm-t"><i style="background:' + (COLORE_GRUPPO[m] || 'var(--accent)') + '"></i><span>' + m + '</span><span class="dim">' +
-        virgola(f) + (t[1] ? ' / ' + t[0] + '-' + t[1] : '') + '</span></div><div class="bar"><i style="width:' + (t[1] ? Math.min(100, f / t[1] * 100) : 0) +
+        virgola(f) + (t[1] ? ', ideale ' + t[0] + '-' + t[1] : '') + '</span></div><div class="bar"><i style="width:' + (t[1] ? Math.min(100, f / t[1] * 100) : 0) +
         '%;background:' + (COLORE_GRUPPO[m] || 'var(--accent)') + '"></i></div></div>';
     });
     h += '<div class="dim" style="margin-top:6px">Ultimi 7 giorni. Come nel motore: una serie diretta vale 1, una indiretta 0,5; a destra l’intervallo consigliato.</div></div>';
@@ -51456,6 +51997,13 @@ function vImpostazioni() {
   if (typeof FOTO_LIBERE_CREDITI !== 'undefined' && Object.keys(FOTO_LIBERE_CREDITI).length) {
     h += '<p class="dim">Le foto di alcuni esercizi e dello stretching vengono da Wikimedia Commons e da Flickr, con licenze libere:</p>' +
          tabellaCrediti(FOTO_LIBERE_CREDITI);
+  }
+  if (typeof FOTO_TEMI !== 'undefined') {
+    var fT = {};
+    Object.keys(FOTO_TEMI).forEach(function (t) { FOTO_TEMI[t].forEach(function (x) { if (x[2]) fT[x[0]] = x; }); });
+    h += '<details><summary>Foto dei riquadri: ' + Object.keys(fT).length + ' di pubblico dominio (CC0)</summary><ul class="dim">' + Object.keys(fT).map(function (k) {
+      return '<li><a href="' + esc(fT[k][2]) + '" target="_blank" rel="noopener">' + esc(fT[k][1]) + '</a></li>'; }).join('') + '</ul><p class="dim">Il carattere dei titoli è Archivo Black, licenza OFL. ' +
+      'Le foto delle categorie in dispensa e dei passi delle ricette sono generate con l’AI.</p></details>';
   }
   h += '<p class="dim">I valori dei prodotti trovati col codice a barre vengono da ' +
        '<a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, ' +
