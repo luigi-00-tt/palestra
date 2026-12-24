@@ -1,7 +1,7 @@
 /* Service worker: cache-first sull'app, che e' un file solo.
    Il nome della cache cambia a ogni build, quindi una versione nuova
    sostituisce sempre la precedente invece di restare in coda. */
-var CACHE = 'palestra-vmy0uftt1';
+var CACHE = 'palestra-vmy0v99i8';
 /* Le animazioni degli esercizi fuori scheda arrivano dal CDN e stanno in una
    cache SENZA versione: scaricate una volta, restano anche dopo le build
    successive. Sarebbe un peccato rifarle scaricare a ogni pubblicazione. */
@@ -29,6 +29,7 @@ self.addEventListener('activate', function (e) {
 
 /* cache-first in una cache permanente: una volta preso, il file resta */
 function daCachePermanente(e, nome) {
+  /* memoria del telefono piena o cache rovinata: si passa dalla rete, non si resta senza */
   e.respondWith(caches.open(nome).then(function (c) {
     return c.match(e.request).then(function (hit) {
       return hit || fetch(e.request).then(function (r) {
@@ -39,7 +40,7 @@ function daCachePermanente(e, nome) {
         return r;
       });
     });
-  }));
+  }).catch(function () { return fetch(e.request); }));
 }
 
 self.addEventListener('fetch', function (e) {

@@ -2092,8 +2092,6 @@ main:has(+ .cs-piede) { padding-bottom: 96px; }
 .g-crono { font-size: 15px; font-weight: 500; color: var(--text-dim); font-variant-numeric: tabular-nums; margin-right: 2px; }
 .g-btn { height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
 .g-btn.acc { color: var(--accent); }
-.g-risc-ok { border: 0; background: none; color: var(--text-dim); font: inherit; font-size: 13px; font-weight: 650; min-height: 36px; cursor: pointer; }
-.g-risc-ok[aria-pressed="true"] { color: var(--accent); }
 .g-core { padding: 14px 16px; margin: 14px 0 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
 .g-core > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .g-core b { font-size: 15px; font-weight: 650; }
@@ -2673,7 +2671,6 @@ header.ch-testa { position: sticky; top: 0; z-index: 20; background: var(--bg); 
 .eh-tre-com svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 24/12: il riscaldamento un passo alla volta (riscaldamento.js) */
-.risc-h { display: flex; align-items: center; justify-content: space-between; }
 .risc-scelta { margin: 0 0 14px; }
 .passo-t { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 18px 16px 16px; margin: 14px 0; }
 .passo-t > b { font-size: clamp(64px, 22vw, 92px); font-weight: 750; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
@@ -2693,6 +2690,29 @@ header.ch-testa { position: sticky; top: 0; z-index: 20; background: var(--bg); 
 .risc-pag { display: flex; flex-direction: column; }
 .risc-pag > .eh-nota { order: 3; }
 .risc-pag .es-titolo { margin-bottom: 6px; }
+.risc-t { padding: 0; margin: 12px 0 8px; overflow: hidden; }
+.risc-t summary { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 16px; cursor: pointer; list-style: none; }
+.risc-t summary::-webkit-details-marker { display: none; }
+.risc-t summary b { flex: 1; font-size: 16px; font-weight: 650; }
+.risc-t summary .dim { font-size: 14px; }
+.risc-t summary::after { content: ''; position: static; width: 8px; height: 8px; margin: -4px 4px 0; border: solid var(--text-dim); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .18s ease-out; }
+.risc-t[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+.risc-l { padding: 0 8px 8px; }
+.risc-r { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 0; }
+.risc-apri { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 0 0 8px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.risc-apri .thumb { flex: none; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.risc-apri .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.risc-apri .t { min-width: 0; }
+.risc-apri .t b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.risc-apri .t span { font-size: 13.5px; color: var(--text-dim); }
+.risc-r.fatto .risc-apri { opacity: .55; }
+.risc-r .ok { flex: none; width: 48px; height: 48px; border: 0; border-radius: 14px; background: var(--surface-3); color: var(--text-dim); font-size: 19px; cursor: pointer; }
+.risc-r .ok.on { background: var(--accent); color: var(--on-accent); }
+.risc-l > .g-risc-ok { width: 100%; min-height: 44px; margin-top: 4px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.eh-tre-stato { align-content: center; gap: 14px; }
+.eh-tre-stato button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 650; cursor: pointer; }
+.eh-tre-stato small { font-size: 11px; color: #7d8490; max-width: 280px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .risc-t summary::after { transition: none; } }
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icona-192.png">
@@ -14221,17 +14241,18 @@ function fineTimerPasso(p, sec) {
   if (!giornoDi(p.g) || !segnaPasso(p.g, p.k, { sec: sec })) return;
   if (S.vista === 'riscaldamento' || S.vista === 'giorno') render();
 }
-/* le righe nella pagina della seduta */
+/* nella pagina della seduta: una tendina (chi non lo fa, o si scalda a modo suo, la chiude e resta chiusa). La spunta segna subito il
+   passo con la dose prevista; toccando la riga si apre il passo col 3D e il cronometro */
 function righeRiscaldamento(g) {
-  var passi = passiRiscaldamento(g), fatti = passiFatti(g.id), n = passi.filter(function (p) { return fatti[p.k]; }).length;
-  var prossimo = passi.filter(function (p) { return !fatti[p.k]; })[0];
-  return '<div class="blocco-h risc-h"><b>Riscaldamento</b><button class="g-risc-ok" id="risc-ok" aria-pressed="' + (n === passi.length) + '">' + (n === passi.length ? 'fatto ✓' : n ? n + ' di ' + passi.length : 'segna tutto') + '</button></div>' +
-    passi.map(function (p, i) {
-      var f = fatti[p.k];
-      return '<div class="ex' + (f ? ' finito' : p === prossimo && !serieSegnateOggi() ? ' attuale' : '') + '" role="button" tabindex="0" data-risc="' + i + '" data-giorno-r="' + g.id + '"><div class="thumb">' + (p.tre ? miniatura(p.tre, p.nome) : '') + '</div>' +
-        '<div class="t"><b>' + esc(p.nome) + '</b><span>' + esc(dosePasso(p)) + '</span></div>' +
-        (f ? '<svg class="spunta" aria-label="fatto" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>' : '<div class="chev">›</div>') + '</div>';
-    }).join('');
+  var passi = passiRiscaldamento(g), fatti = passiFatti(g.id), n = passi.filter(function (p) { return fatti[p.k]; }).length, tutto = n === passi.length;
+  var min = Math.round(passi.reduce(function (t, p) { return t + (p.sec || 60); }, 0) / 60);
+  return '<details class="card risc-t"' + (S.profilo.riscChiuso ? '' : ' open') + '><summary><b>Riscaldamento</b><span class="dim">' + (tutto ? 'fatto ✓' : n ? n + ' di ' + passi.length : passi.length + ' passi, ' + min + ' min') + '</span></summary>' +
+    '<div class="risc-l">' + passi.map(function (p, i) {
+      var f = !!fatti[p.k];
+      return '<div class="risc-r' + (f ? ' fatto' : '') + '"><button class="risc-apri" data-risc="' + i + '" data-giorno-r="' + g.id + '"><span class="thumb">' + (p.tre ? miniatura(p.tre, '') : '') + '</span>' +
+        '<span class="t"><b>' + esc(p.nome) + '</b><span>' + esc(dosePasso(p)) + '</span></span></button>' +
+        '<button class="ok' + (f ? ' on' : '') + '" data-risc-ok="' + i + '" data-giorno-r="' + g.id + '" aria-pressed="' + f + '" aria-label="' + esc(p.nome) + ' fatto">✓</button></div>';
+    }).join('') + '<button class="g-risc-ok" id="risc-ok">' + (tutto ? 'Togli le spunte' : 'Segna tutto fatto') + '</button></div></details>';
 }
 function vRiscaldamento() {
   var g = giornoDi(S.ctx.giorno), passi = passiRiscaldamento(g), i = Math.min(+S.ctx.passo || 0, passi.length - 1), p = passi[i], f = passiFatti(g.id)[p.k];
@@ -14258,6 +14279,12 @@ function vRiscaldamento() {
 }
 function collegaRiscaldamento() {
   document.querySelectorAll('[data-risc]').forEach(function (n) { n.onclick = function () { vai('riscaldamento', { giorno: n.dataset.giornoR, passo: +n.dataset.risc }); }; });
+  document.querySelectorAll('[data-risc-ok]').forEach(function (n) { n.onclick = function () {
+    var gr = giornoDi(n.dataset.giornoR), ps = passiRiscaldamento(gr)[+n.dataset.riscOk];
+    segnaPasso(gr.id, ps.k, passiFatti(gr.id)[ps.k] ? null : ps.sec ? { sec: ps.sec } : { rip: ps.rip }); render();
+  }; });
+  var tendina = document.querySelector('.risc-t');
+  if (tendina) tendina.ontoggle = function () { if (!!S.profilo.riscChiuso === !tendina.open) return; S.profilo.riscChiuso = !tendina.open; save(); render(); };
   if (S.vista !== 'riscaldamento') return;
   var g = giornoDi(S.ctx.giorno), passi = passiRiscaldamento(g), i = Math.min(+S.ctx.passo || 0, passi.length - 1), p = passi[i];
   var su = function (id, fn) { var n = document.getElementById(id); if (n) n.onclick = fn; };
@@ -44107,7 +44134,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmy0uftt1';
+var BUILD = 'vmy0v99i8';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -44835,6 +44862,12 @@ function collega() {
       if (f) f.classList.add('senza-rete');
     };
   });
+
+  /* una clip che non arriva si richiede una volta; poi si dice che cosa fare */
+  document.querySelectorAll('[data-ritenta]').forEach(function (im) { im.onerror = function () {
+    if (im.dataset.ritenta) { im.dataset.ritenta = ''; setTimeout(function () { im.src = im.src.split('?')[0] + '?r=' + Date.now(); }, 900); return; }
+    im.replaceWith(el('<p class="eh-tre-stato"><span>La clip non si è scaricata: serve la rete la prima volta.</span></p>'));
+  }; });
 
   /* la copertina di MuscleWiki senza rete: resta la nostra */
   document.querySelectorAll('[data-ripiego]').forEach(function (im) { im.onerror = function () { im.onerror = null; im.src = im.dataset.ripiego; }; });
@@ -45786,7 +45819,7 @@ function gifDi(id) {
 var COPERTINA_ANIMATA = { plank: 1, copenhagen: 1, 'calf-una-gamba': 1 };
 function immagineDi(id) {
   /* 23/12 (Luigi: «aggiorna le anteprime»): tutte col corpo 3D, lo stesso che si vede nei video */
-  if (MODELLI3D.id[id] === 2 && location.protocol !== 'file:') return 'tre/cop/' + id + '.webp?v=' + MODELLI3D.v;
+  if (MODELLI3D.id[id] === 2 && location.protocol !== 'file:') return DIR3D().slice(2) + 'cop/' + id + '.webp';
   var ill = typeof ILLUSTRAZIONI_FOTO !== 'undefined' && ILLUSTRAZIONI_FOTO[id];
   if (ill && COPERTINA_ANIMATA[id]) return ill[1];
   var f = fotoDi(id);
@@ -45881,7 +45914,7 @@ function apriFoto(id, indice) {
 var VIDEO3D_FONTE = 'Corpo: Z-Anatomy / BodyParts3D, licenza CC BY-SA 4.0; pose e attrezzi nostri';
 /* 23/12/2026 (Luigi: «fai in modo che si possa girare in tre dimensioni»): lo stesso corpo dal vivo (tre/corpo3d.js, scritto da
    strumenti/anatomia/web/). MODELLI3D lo scrive build.js: { v: impronta, id: { esercizio: 1 } }. */
-var MODELLI3D = {"v":"bfd00b53","id":{"ab-wheel":2,"abductor":2,"abduzione-cavo":2,"abduzione-fianco":2,"adductor-macchina":2,"adduzione-a-terra":2,"adduzione-cavo":2,"affondi-camminati":2,"affondi-fermi":2,"affondi-incrociati":2,"affondi-indietro":2,"affondi-laterali":2,"affondi-sacco":2,"affondi":2,"air-bike":2,"alzate-cavo":2,"alzate-frontali":2,"alzate-laterali-inclinate":2,"alzate-laterali-macchina":2,"alzate-laterali":2,"alzate-scapolari":2,"alzate-y-cavi":2,"aperture-prono":2,"arnold-press":2,"back-lever":2,"balzi-una-gamba":2,"band-pull-apart":2,"bayesian-curl":2,"bear-crawl":2,"belt-squat":2,"bird-dog":2,"body-saw":2,"box-jump":2,"burpee-salto":2,"burpee":2,"calf-donkey":2,"calf-in-piedi-macchina":2,"calf-multipower":2,"calf-pressa":2,"calf-raise":2,"calf-seduto":2,"calf-una-gamba":2,"camminata-inclinata":2,"camminata-laterale-elastico":2,"chest-press-cavo":2,"chest-press-inclinata":2,"chest-press":2,"chest-supported-row":2,"chin-up":2,"clamshell":2,"collo-estensione":2,"collo-flessione":2,"collo-laterale":2,"copenhagen":2,"corde":2,"corsa-facile":2,"corsa-ripetute":2,"corsa-soglia":2,"corsa-tratti":2,"cossack-squat":2,"croci-cavi-bassi":2,"croci-cavi-panca":2,"croci-cavi":2,"croci-inclinate":2,"croci-manubri":2,"crunch-bicicletta":2,"crunch-cavo":2,"crunch-macchina":2,"crunch":2,"curl-bilanciere":2,"curl-cavi-alti":2,"curl-cavo-basso":2,"curl-cavo-seduto":2,"curl-concentrato":2,"curl-inverso":2,"curl-macchina":2,"curl-manubri":2,"curl-polsi-inverso":2,"curl-polsi":2,"cyclette-reclinata":2,"cyclette":2,"dead-bug":2,"dip-macchina":2,"dip-negativi":2,"dip-panca":2,"dip-petto":2,"dip":2,"drop-jump":2,"ellittica":2,"equilibrio-una-gamba":2,"estensione-in-ginocchio":2,"estensione-schiena-macchina":2,"estensione-tricipiti-macchina":2,"extrarotazione-cavo":2,"extrarotazione-elastico":2,"extrarotazione-manubrio":2,"face-pull":2,"farmer-walk":2,"fire-hydrant":2,"flessione-anca":2,"floor-press-manubri":2,"french-press-manubri":2,"french-press-manubrio":2,"french-press":2,"frog-pump":2,"frog-stand":2,"front-lever-raccolto":2,"front-squat":2,"ginocchia-al-petto-sbarra":2,"ginocchia-parallele":2,"ginocchia-petto-palla":2,"girata":2,"glute-bridge-una-gamba":2,"glute-bridge":2,"glute-ham-raise":2,"goblet-squat":2,"good-morning":2,"hack-squat":2,"hammer-curl-cavo":2,"hammer-curl":2,"high-row":2,"hip-hitch":2,"hip-thrust-macchina":2,"hip-thrust":2,"hollow-hold":2,"hop-laterale-una-gamba":2,"hop-ostacoli":2,"hyperextension-45":2,"inclinazione-laterale":2,"incline-curl":2,"intrarotazione-cavo":2,"inverted-row":2,"jm-press":2,"kettlebell-swing":2,"kickback-cavo":2,"kickback-manubrio":2,"l-sit":2,"lancio-petto":2,"lancio-rotazione":2,"landmine-press":2,"landmine-squat":2,"lat-machine-neutra":2,"lat-machine-supina":2,"lat-machine":2,"leg-curl-cavo":2,"leg-curl-in-piedi":2,"leg-curl-palla":2,"leg-curl-scivolando":2,"leg-curl-sdraiato":2,"leg-curl-seduto":2,"leg-extension-una-gamba":2,"leg-extension":2,"leg-press-orizzontale":2,"leg-press-una-gamba":2,"leg-press":2,"low-row":2,"military-press":2,"mountain-climber":2,"muscle-up-progressione":2,"navetta-cono":2,"nordic-curl":2,"overhead-extension":2,"pallof-press":2,"panca-declinata-manubri":2,"panca-declinata":2,"panca-inclinata-bilanciere":2,"panca-inclinata-manubri":2,"panca-inclinata-multipower":2,"panca-manubri-neutra":2,"panca-manubri":2,"panca-multipower":2,"panca-piana":2,"panca-presa-stretta":2,"pec-deck":2,"pendulum-squat":2,"pike-push-up":2,"pistol-squat":2,"planche-inclinata":2,"plank":2,"po-ago-filo":2,"po-bacino":2,"po-bird-dog":2,"po-caviglia":2,"po-cerniera":2,"po-chin-tuck":2,"po-dentato":2,"po-elevatore":2,"po-equilibrio":2,"po-estensione-panca":2,"po-fianco-bambino":2,"po-flessori-collo":2,"po-flessori":2,"po-foam-roller":2,"po-gatto":2,"po-ginocchia-petto":2,"po-ponte":2,"po-pull-apart":2,"po-punte":2,"po-retrazione":2,"po-rotazione-fianco":2,"po-rotazione-muro":2,"po-rotazione-toracica":2,"po-sbarra":2,"po-scapular-pull-up":2,"po-stipite":2,"po-wall-slide":2,"po-y-panca":2,"preacher-curl":2,"pull-through":2,"pulldown-braccia-tese":2,"pulley-basso":2,"pulley-largo":2,"pullover-macchina":2,"pullover-manubrio":2,"push-jerk":2,"push-press":2,"push-up-arciere":2,"push-up-esplosivo":2,"push-up-inclinati":2,"push-up-piedi-rialzati":2,"push-up-scapolari":2,"push-up-stretti":2,"push-up":2,"pushdown-inverso":2,"pushdown-una-mano":2,"pushdown":2,"rack-pull":2,"rematore-bilanciere":2,"rematore-landmine":2,"rematore-macchina":2,"rematore-manubrio":2,"rematore-mono-cavo":2,"rematore-supino":2,"rematore-t-macchina":2,"reverse-crunch":2,"reverse-fly-cavi":2,"reverse-fly-manubri":2,"reverse-fly":2,"reverse-hyper":2,"ribalta-gomma":2,"risc-affondo-rotazione":2,"risc-cammina":2,"risc-cerchi":2,"risc-yt":2,"rotazione-cavo":2,"rotazione-landmine":2,"rotazione-macchina":2,"russian-twist":2,"salita-fune":2,"saltelli-corda":2,"salti-laterali":2,"salto-in-lungo":2,"scrollate-bilanciere":2,"scrollate-cavo":2,"scrollate-manubri":2,"seal-row":2,"sforbiciate":2,"shoulder-press-macchina":2,"shoulder-press-multipower":2,"shoulder-press":2,"shrimp-squat":2,"side-plank":2,"sissy-squat":2,"sit-up":2,"skierg":2,"skip-sprint":2,"slam-palla":2,"slancio-glutei-cavo":2,"slancio-glutei-macchina":2,"slancio-quadrupedia":2,"slitta-indietro":2,"slitta-spinta":2,"slitta-tirata":2,"sollevamento-anca-fianco":2,"sollevamento-gambe":2,"spider-curl":2,"split-jump":2,"split-squat-bulgaro":2,"squat-bilanciere":2,"squat-corpo-libero":2,"squat-jump":2,"squat-multipower":2,"st-adduttori":2,"st-avambracci":2,"st-bambino":2,"st-cobra":2,"st-collo":2,"st-dorsale-muro":2,"st-dorsali-sbarra":2,"st-femorali":2,"st-flessori-anca":2,"st-glutei":2,"st-obliqui":2,"st-pettorali":2,"st-polpacci":2,"st-quadricipiti":2,"st-spalla":2,"st-tricipiti":2,"stacco-rumeno-manubri":2,"stacco-rumeno":2,"stacco-sumo":2,"stacco-trap-bar":2,"stacco-una-gamba":2,"stacco":2,"step-down":2,"step-up-laterale":2,"step-up":2,"stepper":2,"strappo-manubrio":2,"strappo":2,"superman":2,"tergicristalli":2,"thruster-kettlebell":2,"tibiale":2,"tirata-meta-coscia":2,"tirate-al-mento":2,"toes-to-bar":2,"trasporto-sacco":2,"trasporto-sopra-testa":2,"trasporto-un-lato":2,"trazioni-arciere":2,"trazioni-assistite":2,"trazioni-l-sit":2,"trazioni-negative":2,"trazioni-scapolari":2,"trazioni-zavorrate":2,"trazioni":2,"tuck-jump":2,"turkish-get-up":2,"v-squat":2,"v-up":2,"verticale-muro":2,"verticale-spinte":2,"vogatore":2,"wall-ball":2,"wall-sit":2,"woodchop":2,"wrist-roller":2,"y-sospensione":2,"yoke":2,"zercher-carry":2,"zercher-squat":2,"zottman-curl":2}};
+var MODELLI3D = {"v":"9ce4ca1a","id":{"ab-wheel":2,"abductor":2,"abduzione-cavo":2,"abduzione-fianco":2,"adductor-macchina":2,"adduzione-a-terra":2,"adduzione-cavo":2,"affondi-camminati":2,"affondi-fermi":2,"affondi-incrociati":2,"affondi-indietro":2,"affondi-laterali":2,"affondi-sacco":2,"affondi":2,"air-bike":2,"alzate-cavo":2,"alzate-frontali":2,"alzate-laterali-inclinate":2,"alzate-laterali-macchina":2,"alzate-laterali":2,"alzate-scapolari":2,"alzate-y-cavi":2,"aperture-prono":2,"arnold-press":2,"back-lever":2,"balzi-una-gamba":2,"band-pull-apart":2,"bayesian-curl":2,"bear-crawl":2,"belt-squat":2,"bird-dog":2,"body-saw":2,"box-jump":2,"burpee-salto":2,"burpee":2,"calf-donkey":2,"calf-in-piedi-macchina":2,"calf-multipower":2,"calf-pressa":2,"calf-raise":2,"calf-seduto":2,"calf-una-gamba":2,"camminata-inclinata":2,"camminata-laterale-elastico":2,"chest-press-cavo":2,"chest-press-inclinata":2,"chest-press":2,"chest-supported-row":2,"chin-up":2,"clamshell":2,"collo-estensione":2,"collo-flessione":2,"collo-laterale":2,"copenhagen":2,"corde":2,"corsa-facile":2,"corsa-ripetute":2,"corsa-soglia":2,"corsa-tratti":2,"cossack-squat":2,"croci-cavi-bassi":2,"croci-cavi-panca":2,"croci-cavi":2,"croci-inclinate":2,"croci-manubri":2,"crunch-bicicletta":2,"crunch-cavo":2,"crunch-macchina":2,"crunch":2,"curl-bilanciere":2,"curl-cavi-alti":2,"curl-cavo-basso":2,"curl-cavo-seduto":2,"curl-concentrato":2,"curl-inverso":2,"curl-macchina":2,"curl-manubri":2,"curl-polsi-inverso":2,"curl-polsi":2,"cyclette-reclinata":2,"cyclette":2,"dead-bug":2,"dip-macchina":2,"dip-negativi":2,"dip-panca":2,"dip-petto":2,"dip":2,"drop-jump":2,"ellittica":2,"equilibrio-una-gamba":2,"estensione-in-ginocchio":2,"estensione-schiena-macchina":2,"estensione-tricipiti-macchina":2,"extrarotazione-cavo":2,"extrarotazione-elastico":2,"extrarotazione-manubrio":2,"face-pull":2,"farmer-walk":2,"fire-hydrant":2,"flessione-anca":2,"floor-press-manubri":2,"french-press-manubri":2,"french-press-manubrio":2,"french-press":2,"frog-pump":2,"frog-stand":2,"front-lever-raccolto":2,"front-squat":2,"ginocchia-al-petto-sbarra":2,"ginocchia-parallele":2,"ginocchia-petto-palla":2,"girata":2,"glute-bridge-una-gamba":2,"glute-bridge":2,"glute-ham-raise":2,"goblet-squat":2,"good-morning":2,"hack-squat":2,"hammer-curl-cavo":2,"hammer-curl":2,"high-row":2,"hip-hitch":2,"hip-thrust-macchina":2,"hip-thrust":2,"hollow-hold":2,"hop-laterale-una-gamba":2,"hop-ostacoli":2,"hyperextension-45":2,"inclinazione-laterale":2,"incline-curl":2,"intrarotazione-cavo":2,"inverted-row":2,"jm-press":2,"kettlebell-swing":2,"kickback-cavo":2,"kickback-manubrio":2,"l-sit":2,"lancio-petto":2,"lancio-rotazione":2,"landmine-press":2,"landmine-squat":2,"lat-machine-neutra":2,"lat-machine-supina":2,"lat-machine":2,"leg-curl-cavo":2,"leg-curl-in-piedi":2,"leg-curl-palla":2,"leg-curl-scivolando":2,"leg-curl-sdraiato":2,"leg-curl-seduto":2,"leg-extension-una-gamba":2,"leg-extension":2,"leg-press-orizzontale":2,"leg-press-una-gamba":2,"leg-press":2,"low-row":2,"military-press":2,"mountain-climber":2,"muscle-up-progressione":2,"navetta-cono":2,"nordic-curl":2,"overhead-extension":2,"pallof-press":2,"panca-declinata-manubri":2,"panca-declinata":2,"panca-inclinata-bilanciere":2,"panca-inclinata-manubri":2,"panca-inclinata-multipower":2,"panca-manubri-neutra":2,"panca-manubri":2,"panca-multipower":2,"panca-piana":2,"panca-presa-stretta":2,"pec-deck":2,"pendulum-squat":2,"pike-push-up":2,"pistol-squat":2,"planche-inclinata":2,"plank":2,"po-ago-filo":2,"po-bacino":2,"po-bird-dog":2,"po-caviglia":2,"po-cerniera":2,"po-chin-tuck":2,"po-dentato":2,"po-elevatore":2,"po-equilibrio":2,"po-estensione-panca":2,"po-fianco-bambino":2,"po-flessori-collo":2,"po-flessori":2,"po-foam-roller":2,"po-gatto":2,"po-ginocchia-petto":2,"po-ponte":2,"po-pull-apart":2,"po-punte":2,"po-retrazione":2,"po-rotazione-fianco":2,"po-rotazione-muro":2,"po-rotazione-toracica":2,"po-sbarra":2,"po-scapular-pull-up":2,"po-stipite":2,"po-wall-slide":2,"po-y-panca":2,"preacher-curl":2,"pull-through":2,"pulldown-braccia-tese":2,"pulley-basso":2,"pulley-largo":2,"pullover-macchina":2,"pullover-manubrio":2,"push-jerk":2,"push-press":2,"push-up-arciere":2,"push-up-esplosivo":2,"push-up-inclinati":2,"push-up-piedi-rialzati":2,"push-up-scapolari":2,"push-up-stretti":2,"push-up":2,"pushdown-inverso":2,"pushdown-una-mano":2,"pushdown":2,"rack-pull":2,"rematore-bilanciere":2,"rematore-landmine":2,"rematore-macchina":2,"rematore-manubrio":2,"rematore-mono-cavo":2,"rematore-supino":2,"rematore-t-macchina":2,"reverse-crunch":2,"reverse-fly-cavi":2,"reverse-fly-manubri":2,"reverse-fly":2,"reverse-hyper":2,"ribalta-gomma":2,"risc-affondo-rotazione":2,"risc-cammina":2,"risc-cerchi":2,"risc-yt":2,"rotazione-cavo":2,"rotazione-landmine":2,"rotazione-macchina":2,"russian-twist":2,"salita-fune":2,"saltelli-corda":2,"salti-laterali":2,"salto-in-lungo":2,"scrollate-bilanciere":2,"scrollate-cavo":2,"scrollate-manubri":2,"seal-row":2,"sforbiciate":2,"shoulder-press-macchina":2,"shoulder-press-multipower":2,"shoulder-press":2,"shrimp-squat":2,"side-plank":2,"sissy-squat":2,"sit-up":2,"skierg":2,"skip-sprint":2,"slam-palla":2,"slancio-glutei-cavo":2,"slancio-glutei-macchina":2,"slancio-quadrupedia":2,"slitta-indietro":2,"slitta-spinta":2,"slitta-tirata":2,"sollevamento-anca-fianco":2,"sollevamento-gambe":2,"spider-curl":2,"split-jump":2,"split-squat-bulgaro":2,"squat-bilanciere":2,"squat-corpo-libero":2,"squat-jump":2,"squat-multipower":2,"st-adduttori":2,"st-avambracci":2,"st-bambino":2,"st-cobra":2,"st-collo":2,"st-dorsale-muro":2,"st-dorsali-sbarra":2,"st-femorali":2,"st-flessori-anca":2,"st-glutei":2,"st-obliqui":2,"st-pettorali":2,"st-polpacci":2,"st-quadricipiti":2,"st-spalla":2,"st-tricipiti":2,"stacco-rumeno-manubri":2,"stacco-rumeno":2,"stacco-sumo":2,"stacco-trap-bar":2,"stacco-una-gamba":2,"stacco":2,"step-down":2,"step-up-laterale":2,"step-up":2,"stepper":2,"strappo-manubrio":2,"strappo":2,"superman":2,"tergicristalli":2,"thruster-kettlebell":2,"tibiale":2,"tirata-meta-coscia":2,"tirate-al-mento":2,"toes-to-bar":2,"trasporto-sacco":2,"trasporto-sopra-testa":2,"trasporto-un-lato":2,"trazioni-arciere":2,"trazioni-assistite":2,"trazioni-l-sit":2,"trazioni-negative":2,"trazioni-scapolari":2,"trazioni-zavorrate":2,"trazioni":2,"tuck-jump":2,"turkish-get-up":2,"v-squat":2,"v-up":2,"verticale-muro":2,"verticale-spinte":2,"vogatore":2,"wall-ball":2,"wall-sit":2,"woodchop":2,"wrist-roller":2,"y-sospensione":2,"yoke":2,"zercher-carry":2,"zercher-squat":2,"zottman-curl":2}};
 var VIVO3D = null;   /* { id, tela, api } il corpo sullo schermo: a ogni render() si rimette la stessa tela, non si ricomincia */
 function avvia3d() {
   var posto = document.querySelector('[data-tre]');
@@ -45901,15 +45934,38 @@ function avvia3d() {
   };
   if (VIVO3D && VIVO3D.id === id && VIVO3D.vuoto === vuoto && (!VIVO3D.api || VIVO3D.api.viva())) { posto.replaceWith(VIVO3D.tela); return comandi(); }
   var qui = VIVO3D = { id: id, vuoto: vuoto, tela: posto, api: null };
-  import('./tre/corpo3d.js?v=' + MODELLI3D.v).then(function (m) { return m.monta(qui.tela, './tre/', id, { v: MODELLI3D.v, vuoto: vuoto }); }).then(function (api) {
+  /* la versione sta nel percorso: una pagina rimasta aperta durante un aggiornamento non può ricevere i file di quella nuova
+     (24/12: capitava, e l'app dava la colpa al telefono) */
+  var prova = function (n) {
+    return import(DIR3D() + 'corpo3d.js' + (n ? '?r=' + Date.now() : '')).then(function (m) {
+      return m.monta(qui.tela, DIR3D(), id, { vuoto: vuoto, leggero: n > 0, perso: function () { if (VIVO3D === qui) { VIVO3D = null; if (document.hidden) RIACCENDI3D = true; else avvia3d(); } } });
+    }).catch(function (e) {
+      if (n >= 1 || VIVO3D !== qui) throw e;
+      /* una tela che ha già fallito non si riusa: se ne mette una nuova e si riprova più leggeri */
+      return new Promise(function (ok) { setTimeout(ok, 900); }).then(function () {
+        if (VIVO3D !== qui) throw e;
+        var nuova = qui.tela.cloneNode(false); qui.tela.replaceWith(nuova); qui.tela = nuova;
+        return prova(n + 1);
+      });
+    });
+  };
+  prova(0).then(function (api) {
     if (VIVO3D !== qui) return api.chiudi();
     qui.api = api; stato = document.querySelector('.eh-tre-stato'); com = document.querySelector('.eh-tre-com'); if (stato && com) comandi();
   }).catch(function (e) {
-    if (VIVO3D === qui) VIVO3D = null;
-    var s = document.querySelector('.eh-tre-stato');
-    if (s) s.textContent = navigator.onLine === false ? 'La prima volta serve la rete: poi il 3D resta sul telefono.' : 'Questo telefono non riesce a mostrare il 3D. Il video e le foto funzionano lo stesso.';
+    if (VIVO3D !== qui) return;
+    VIVO3D = null;
+    var s = document.querySelector('.eh-tre-stato'); if (!s) return;
+    var motivo = String(e && e.message || e), rete = navigator.onLine === false || /manca |fetch|import/i.test(motivo);
+    s.hidden = false;
+    s.innerHTML = '<span>' + (navigator.onLine === false ? 'La prima volta serve la rete: poi il 3D resta sul telefono.' : rete ? 'Il 3D non si è scaricato. Se l’app si è appena aggiornata, ricaricala.' : 'Il 3D non è partito.') +
+      '</span><button data-tre-r="' + (rete ? 'pagina' : 'qui') + '">' + (rete && navigator.onLine !== false ? 'Ricarica' : 'Riprova') + '</button><small>' + esc(motivo.slice(0, 90)) + '</small>';
+    s.querySelector('button').onclick = function () { if (rete && navigator.onLine !== false) location.reload(); else render(); };
   });
 }
+function DIR3D() { return './tre/' + MODELLI3D.v + '/'; }
+var RIACCENDI3D = false;
+document.addEventListener('visibilitychange', function () { if (!document.hidden && RIACCENDI3D) { RIACCENDI3D = false; render(); } });
 var NOMI_VISTA = { fronte: 'fronte', lato: 'lato', tre4: 'tre quarti' };
 function mediaDi(id, ex) {
   var m = [];
@@ -45939,7 +45995,7 @@ function eroeEsercizio(id, ex, vuoto) {
       }).join('') + '</div>';
     nota = 'Trascina per girare il corpo, due dita per ingrandire. In arancione i muscoli che lavorano. ' + VIDEO3D_FONTE + '.';
   } else if (sc === 'clip' && ill) {
-    dentro = '<img class="eh-ill" src="' + ill + '" alt="' + esc(ex.nome + ': il movimento, in rosso i muscoli che lavorano') + '">';
+    dentro = '<img class="eh-ill" data-ritenta="1" src="' + ill + '" alt="' + esc(ex.nome + ': il movimento, in rosso i muscoli che lavorano') + '">';
     nota = 'In rosso i muscoli che lavorano. ' + ILLUSTRAZIONI_FONTE + '.';
   } else if (sc === 'clip' && man) {
     var mv = { fronte: 'fronte', lato: 'lato', tre4: 'obliqua' }[vista];
@@ -46248,7 +46304,7 @@ function vGiorno() {
   /* in fondo: comincia o continua, e chiudi */
   if (altra && serieSegnateOggi()) h += '<button class="primary continua" data-giorno="' + esc(corso) + '">Torna alla seduta ' + esc(corso) + '</button>';
   else if (!ini || altra) h += '<button class="primary continua" id="crono-via">Inizia la seduta</button>';
-  else if (!serieFatte && !fin && !(oggiLog && oggiLog.risc)) h += '<button class="primary continua" data-risc="' + Math.max(0, passiRiscaldamento(g).map(function (p) { return !passiFatti(g.id)[p.k]; }).indexOf(true)) + '" data-giorno-r="' + g.id + '">Continua: riscaldamento</button>';
+  else if (!serieFatte && !fin && !S.profilo.riscChiuso && !(oggiLog && oggiLog.risc)) h += '<button class="primary continua" data-risc="' + Math.max(0, passiRiscaldamento(g).map(function (p) { return !passiFatti(g.id)[p.k]; }).indexOf(true)) + '" data-giorno-r="' + g.id + '">Continua: riscaldamento</button>';
   else if (prossimoEx && !fin) h += '<button class="primary continua" data-ex="' + prossimoEx.ex + '" data-giorno="' + g.id + '">' + (serieFatte ? 'Continua: ' : 'Parti da: ') + esc(esercizioDi(prossimoEx.ex).nome) + '</button>';
   h += '</main>' + foglioSceltaExtra();
   return h;
