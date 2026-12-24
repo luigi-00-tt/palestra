@@ -46,7 +46,7 @@ export async function monta(tela, dir, id, opz = {}) {
       Object.assign(s.uniforms, comuni);
       s.vertexShader = TESTA + s.vertexShader.replace('#include <beginnormal_vertex>', 'lega(); vec3 objectNormal=ruota(normalize(normal));').replace('#include <begin_vertex>', POS);
       s.fragmentShader = 'varying vec3 vFib,vMas;uniform float forza,forza2;\n' + RUMORE + '\n' + s.fragmentShader
-        .replace('#include <color_fragment>', `float fr=.5; if(max(vMas.x,vMas.y)>.002) fr=(gn(vFib)+.30*gn(vFib*2.+7.))*.52+.5; float fi=clamp((fr-.30)/.30,0.,1.); float fo=clamp(vMas.x,0.,1.),li=clamp(vMas.y,0.,1.),so=clamp(vMas.z,0.,1.);
+        .replace('#include <color_fragment>', `float fr=.5; if(max(vMas.x,vMas.y)>.002) fr=(gn(vFib)+.30*gn(vFib*2.+7.))*.52*(1.-smoothstep(.45,1.5,length(fwidth(vFib))))+.5; float fi=clamp((fr-.30)/.30,0.,1.); float fo=clamp(vMas.x,0.,1.),li=clamp(vMas.y,0.,1.),so=clamp(vMas.z,0.,1.);
           vec3 c1=mix(mix(vec3(.62,.035,.002),vec3(1.,.17,.010),fi),vec3(.22,.008,.001),so),c2=mix(mix(vec3(.60,.13,.045),vec3(.95,.36,.15),fi),vec3(.35,.06,.02),so);
           diffuseColor.rgb=mix(mix(diffuseColor.rgb,c2,li),c1,fo);`)
         .replace('#include <normal_fragment_maps>', `{ float h=fr*.0011*max(fo,li); vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float de=dot(sx,r1);
@@ -77,7 +77,7 @@ export async function monta(tela, dir, id, opz = {}) {
 
   /* ---------- attrezzi ---------- */
   const M = (c, r, m = 0) => new THREE.MeshStandardMaterial({ color: new THREE.Color(...c), roughness: r, metalness: m });
-  const MAT = { ferro: M([.13, .135, .15], .34, .6), gomma: M([.018, .019, .021], .55), cavo: M([.30, .31, .33], .4, .4), elastico: M([.75, .20, .03], .6), legno: M([.20, .115, .055], .6), palla: M([.10, .16, .24], .5), sacco: M([.09, .075, .055], .85) };
+  const MAT = { ferro: M([.40, .42, .45], .36, .35), cromo: M([.72, .74, .77], .2, .75), pesi: M([.045, .048, .054], .42, .2), gomma: M([.018, .019, .021], .55), corda: M([.055, .05, .045], .85), cavo: M([.05, .052, .056], .5, .2), elastico: M([.75, .20, .03], .6), legno: M([.20, .115, .055], .6), palla: M([.10, .16, .24], .5), sacco: M([.09, .075, .055], .85) };
   const tornio = (r, l, m, b = .004) => {   /* cilindro lungo x, centrato, con gli spigoli smussati */
     b = Math.min(b, r * .4, l * .4); const p = [[0, 0], [r - b, 0], [r - b * .29, b * .29], [r, b], [r, l - b], [r - b * .29, l - b * .29], [r - b, l], [0, l]].map(v => new THREE.Vector2(...v)), g = new THREE.LatheGeometry(p, 48).toNonIndexed();
     g.computeVertexNormals(); const n = g.attributes.normal, q = g.attributes.position;
@@ -92,14 +92,15 @@ export async function monta(tela, dir, id, opz = {}) {
   };
   const gruppo = l => { const g = new THREE.Group(); l.forEach(([m, x]) => { m.position.x = x; g.add(m); }); return g; };
   const PEZZI = {
-    scat: (d, m) => cassa(d, m), cil: ([r, l], m) => tornio(r, l, m), sfera: ([r], m) => new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), MAT[m]),
+    scat: (d, m) => cassa(d, m === 'ferro' && d[2] < .06 && Math.min(d[0], d[1]) > .2 ? 'pesi' : m), cil: ([r, l], m) => r < .15 || l > .08 || m !== 'gomma' ? tornio(r, l, m) : gruppo([[tornio(r, l * .8, m, .008), 0], [tornio(r * .97, l, m, .006), 0], [tornio(r * .80, l + .002, 'pesi', .002), 0], [tornio(r * .34, l + .008, m, .004), 0], [tornio(.045, l + .014, 'cromo', .002), 0]]), sfera: ([r], m) => new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), MAT[m]),
     tubo: ([r], m) => { const g = new THREE.CylinderGeometry(r, r, 1, 20); g.rotateZ(-Math.PI / 2); return new THREE.Mesh(g, MAT[m]); },
     bil: ([carico]) => { const l = [[tornio(.0145, 1.32, 'ferro', .001), 0]]; for (const s of [1, -1]) { l.push([tornio(.034, .02, 'ferro'), s * .665], [tornio(.025, .345, 'ferro'), s * .8475]);
       (carico > 1 ? [[.700, .225, .045], [.745, .200, .035]] : carico ? [[.697, .150, .040], [.740, .150, .040], [.777, .110, .028]] : []).forEach(([x, r, g]) => l.push([tornio(r, g, 'gomma', .008), s * x], [tornio(r * .8, g + .003, 'gomma'), s * x], [tornio(.045, g + .004, 'ferro', .002), s * x])); } return gruppo(l); },
     man: () => gruppo([[tornio(.0145, .14, 'ferro', .001), 0], [tornio(.05, .06, 'gomma', .008), .098], [tornio(.05, .06, 'gomma', .008), -.098], [tornio(.034, .066, 'ferro', .001), .098], [tornio(.034, .066, 'ferro', .001), -.098]]),
+    pila: ([w, d, n, h], m) => { const g = new THREE.Group(), q = new THREE.BoxGeometry(w, d, h - .007), o = new THREE.InstancedMesh(q, MAT[m], n), t = new THREE.Matrix4(); for (let i = 0; i < n; i++) o.setMatrixAt(i, t.makeTranslation(0, 0, (i + .5) * h)); o.frustumCulled = false; g.add(o); return g; },
     kb: () => { const g = new THREE.Group(), a = new THREE.Mesh(new THREE.TorusGeometry(.055, .0145, 16, 40), MAT.ferro), p = new THREE.Mesh(new THREE.SphereGeometry(.085, 40, 28), MAT.gomma); a.rotation.x = Math.PI / 2; a.position.z = -.055; p.position.z = -.165; g.add(a, p); return g; }
   };
-  const ATT = E.att.map(([tipo, dim, mat, tr]) => { const o = PEZZI[tipo](dim, mat); o.traverse(x => { x.castShadow = x.receiveShadow = true; }); gira.add(o); return { o, tr, tubo: tipo === 'tubo' }; });
+  const ATT = E.att.map(([tipo, dim, mat, tr]) => { const o = PEZZI[tipo](opz.vuoto && tipo === 'bil' ? [0] : dim, mat); o.traverse(x => { x.castShadow = x.receiveShadow = true; }); gira.add(o); return { o, tr, tubo: tipo === 'tubo' }; });
   const X = new THREE.Vector3(1, 0, 0), va = new THREE.Vector3(), vb = new THREE.Vector3();
   function attrezzi(x, primo) {
     const [j, w] = vicini(x);
