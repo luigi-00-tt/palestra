@@ -339,6 +339,16 @@ table.hist td.num { text-align: right; }
 .volhead > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .volhead .dim { flex: none; font-variant-numeric: tabular-nums; }
 .volhead .dim b { color: var(--text); font-weight: 600; }
+.volz { position: relative; height: 10px; border-radius: 5px; background: var(--surface-2); margin-top: 7px; }
+.volz > i { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
+.z-rende { background: var(--accent-line); }
+.z-ideale { background: var(--good); opacity: .55; }
+.volz > .z-tu { position: absolute; top: -3px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--surface); }
+.volz > .z-tu.poco { background: var(--warn); }
+.volnota { font-size: 12px; color: var(--text-dim); text-align: right; margin-top: 3px; }
+.vol-leg { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; color: var(--text-dim); margin-top: 6px; }
+.vol-leg i { width: 14px; height: 8px; border-radius: 4px; }
+.vol-leg b { width: 4px; height: 14px; border-radius: 2px; background: var(--text); margin-left: 4px; }
 
 .bar { height: 7px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 5px; }
 .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
@@ -730,7 +740,7 @@ span.att { color: var(--warm); font-size: 11.5px; }
 
 /* invito a compilare il profilo, al primo avvio della copia pubblica */
 .profilo-invito { border-color: var(--accent-line); }
-.profilo-invito b { display: block; font-size: 15px; margin-bottom: 6px; }
+.profilo-invito > b { display: block; font-size: 15px; margin-bottom: 6px; }
 .profilo-invito p { margin: 0 0 12px; }
 
 /* avviso rosso: usato solo quando il salvataggio non funziona davvero */
@@ -12802,10 +12812,17 @@ function tempoGenerico() {
   return T;
 }
 
-/* ---------- durata, con le stesse voci di TEMPI in vista-allenamento.js ---------- */
-
-var TEMPI_M = { serie: 45, setupDischi: 90, setupMacchina: 30, setupCorpoLibero: 10, dentroBlocco: 60, fraBlocchi: 75,
-                generale: 300, avvicSerie: 75, margine: 1 };
+/* ---------- durata: i tempi fissi in secondi, gli unici di tutta l'app (li usa anche vista-allenamento.js) ----------
+   24/12 sera (Luigi: «finito in 44 minuti» una seduta stimata 58-60, facendo tutto come scritto, avvicinamento e recuperi
+   compresi): serie e recuperi erano giusti, erano doppi i tempi per preparare gli attrezzi, spostarsi e scaldarsi. È la misura
+   di una seduta sola: dalla seconda cronometrata corregge ritmoMio(). */
+var TEMPI_M = { setupDischi: 45, setupMacchina: 15, setupCorpoLibero: 10, dentroBlocco: 30, fraBlocchi: 40,
+                generale: 300, avvicSerie: 50, voceRisc: 40 };
+/* Una voce a minuti conta i suoi minuti, le altre (chin tuck, Y e T…) 40 secondi ciascuna. */
+function secondiRiscaldamento(g) {
+  var r = (g && g.riscaldamento) || [];
+  return r.length ? r.reduce(function (s, v) { var m = /^(\d+) minuti/.exec(v[0] || v); return s + (m ? m[1] * 60 : TEMPI_M.voceRisc); }, 0) : TEMPI_M.generale;
+}
 /* 24/12 (Luigi: «due serie per esercizio, un'ora scelta, e finisco in mezz'ora»): il tempo sotto il peso dipende dalle
    ripetizioni (circa 3,5 s l'una, più 10 per mettersi in posizione) e raddoppia se si lavora un lato alla volta. Prima erano
    45 secondi per tutti, e il riscaldamento generale contava due volte. Lo usa anche dettaglioDurata() (vista-allenamento.js). */
@@ -12859,14 +12876,8 @@ function durataGiorno(g, realistica) {
     if (prec !== null) s += prec === e.blocco ? TEMPI_M.dentroBlocco : TEMPI_M.fraBlocchi;
     prec = e.blocco;
   });
-  if (realistica) s *= typeof ritmoMio === 'function' ? ritmoMio().fattore : TEMPI_M.margine;   /* 23/12: tarato sulle sedute cronometrate */
-  /* 25/11 (Luigi: «avevo chiesto 1 ora, dura 1 ora e mezza»): il riscaldamento sta nei minuti scelti.
-     Una voce a minuti conta i suoi minuti, le altre (chin tuck, Y e T…) un minuto ciascuna. */
-  if (!(g.riscaldamento || []).length) s += TEMPI_M.generale;
-  (g.riscaldamento || []).forEach(function (v) {
-    var m = /^(\d+) minuti/.exec(v[0] || v);
-    s += m ? m[1] * 60 : 60;
-  });
+  if (realistica) s *= typeof ritmoMio === 'function' ? ritmoMio().fattore : 1;   /* 23/12: tarato sulle sedute cronometrate */
+  s += secondiRiscaldamento(g);   /* 25/11 (Luigi: «avevo chiesto 1 ora, dura 1 ora e mezza»): sta nei minuti scelti */
   if (g.cardio) s += g.cardio.minuti * 60;
   return Math.round(s / 60);
 }
@@ -12969,6 +12980,16 @@ function spinta(seme, chiave) {
   return h;
 }
 function famigliaDi(id) { return (ESERCIZI[id] && ESERCIZI[id].famiglia) || id; }
+/* rientro dopo un dolore: la nota e il margine valgono per ogni esercizio che carica la zona, anche quelli aggiunti per riempire il tempo */
+function notaRientro(voce, q) {
+  var ri = rientriAttivi(q), zr = Object.keys(ri).filter(function (z) { return ri[z] === 'impegnativi' && caricaZona(voce.ex, z); });
+  if (zr.length) {
+    voce.rir = piuMargine(voce.rir);
+    voce.rientro = zr;
+    voce.nota = (voce.nota ? voce.nota + ' ' : '') + 'Rientra dopo il dolore ' + zr.map(function (z) { return DOLORI[z].al; }).join(' e ') + '. ' +
+      REGOLE_RIENTRO.impegnativi + ' Se il fastidio torna sopra 3 su 10, segnalalo con il pulsante qui sotto.';
+  }
+}
 function costruisciGiorno(tipo, quota, q, fam, blocco, esclusi, perche, occorrenza, usati) {
   usati = usati || {};
   var es = [], primo = true;
@@ -13048,13 +13069,7 @@ function costruisciGiorno(tipo, quota, q, fam, blocco, esclusi, perche, occorren
         }
       }
       /* v21: esercizio che rientra dopo un dolore passato da 3-6 mesi */
-      var ri = rientriAttivi(q), zr = Object.keys(ri).filter(function (z) { return ri[z] === 'impegnativi' && caricaZona(id, z); });
-      if (zr.length) {
-        voce.rir = piuMargine(voce.rir);
-        voce.rientro = zr;
-        voce.nota = (voce.nota ? voce.nota + ' ' : '') + 'Rientra dopo il dolore ' + zr.map(function (z) { return DOLORI[z].al; }).join(' e ') + '. ' +
-          REGOLE_RIENTRO.impegnativi + ' Se il fastidio torna sopra 3 su 10, segnalalo con il pulsante qui sotto.';
-      }
+      notaRientro(voce, q);
       if (c.m) primo = false;
       es.push(voce);
     });
@@ -13247,6 +13262,7 @@ function aggiungiEsercizi(giorni, tipi, target, minuti, prio, q, fam, blocco, es
         var pr = prescrizione(trovato, fam, q, blocco, false);
         var voce = { ex: trovato, blocco: nomeBlocco(gruppi[k]), serie: n, rip: pr.rip, rir: pr.rir, rec: conRecMinimo(pr.rec, trovato, q.obiettivo) };
         if (CATALOGO[trovato].ind && CATALOGO[trovato].ind.length) voce.indiretti = CATALOGO[trovato].ind.slice();
+        notaRientro(voce, q);
         gg.esercizi.push(voce);
         if (durataGiorno(gg, true) > minuti) { gg.esercizi.pop(); continue; }
         usati[famigliaDi(trovato)] = 1; messi++;
@@ -13475,6 +13491,9 @@ function generaScheda(q) {
       giorni.forEach(function (g) { g.riscaldamento = riscaldamentoGiorno(risc, g, q); });
       if (staNelTempo(giorni, tCiclo, minuti, tv.prio)) { perche.tempoStretto = true; dentroIlTempo(giorni, minuti, tv.prio); }
     }
+    /* sedute piene e un gruppo ancora sotto l'intervallo: la scheda lo dice */
+    var vF = volumeSettimana(giorni);
+    if (giorni.some(function (g) { return durataGiorno(g, true) > minuti - 5; }) && GRUPPI.some(function (g) { return vF[g] < tCiclo[g][0]; })) perche.volumeRidotto = true;
     return {
       id: posto + 1,
       nome: 'Blocco ' + (posto + 1) + ' — ' + ['costruire la base', 'più volume, più ripetizioni', 'più carico'][b],
@@ -13758,8 +13777,8 @@ function spiega(q, fam, str, target, esclusi, perche, blocchi) {
   if (manc.length) V.push(['Gruppi senza esercizio',
     'Con l\'attrezzatura che hai indicato non c\'è un esercizio adatto per: ' + manc.join(', ') + '. Se in palestra trovi altro, rifai il questionario dalle Impostazioni.' +
     ((q.attrezzi || []).indexOf('elastici') < 0 && manc.indexOf('Spalle') >= 0 ? ' A casa basta un paio di elastici di resistenza, che costano pochi euro: con quelli entrano gli esercizi per spalle e cuffia dei rotatori.' : '')]);
-  if (perche.volumeRidotto && !perche.tempoStretto) V.push(['Volume al minimo per stare nel tempo',
-    'In ' + q.minuti + ' minuti l\'intervallo di serie consigliato non ci sta: alcuni gruppi sono al minimo efficace, 4 serie frazionarie a settimana. Funziona, ma cresce meno: con più tempo o un giorno in più il volume sale da solo.' + fonti(['A01'])]);
+  if (perche.volumeRidotto && !perche.tempoStretto) V.push(['Meno volume, per stare nel tempo',
+    'In ' + q.minuti + ' minuti l\'intervallo di serie consigliato non ci sta per tutti i muscoli: alcuni ne hanno meno, ma sempre almeno 4 a settimana, il minimo che fa crescere. Fra 5 e 10 ogni serie rende di più; con più tempo o un giorno in più il volume sale da solo.' + fonti(['A01'])]);
   if (perche.tempoStretto) V.push(['Il tempo è poco',
     'In ' + q.minuti + ' minuti non ci sta tutto il volume consigliato anche portando ogni gruppo al minimo: la seduta stimata supera il tempo. Con qualche minuto in più, o un giorno in più, rientra.']);
   if (perche.cardio) {
@@ -44134,7 +44153,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmy0v99i8';
+var BUILD = 'vmy1u8ay8';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -45095,16 +45114,7 @@ function testoSec(sec) {
    La stima ora e' un intervallo: il margine alto e' la giornata storta
    (palestra piena, macchine occupate, esercizi che non sai ancora dove sono). */
 
-var TEMPI = {
-  serie: 45,        // una serie di lavoro, dall'inizio alla fine
-  setupDischi: 90,  // caricare/scaricare bilanciere, pressa, hip thrust
-  setupMacchina: 30,// regolare sedile, spinotto, altezza del cavo
-  dentroBlocco: 60, // spostamento fra due esercizi dello stesso gruppo
-  fraBlocchi: 75,  // spostamento in un'altra zona della palestra
-  generale: 300,    // riscaldamento generale
-  avvicSerie: 75,   // una serie di avvicinamento, recupero compreso
-  margine: 1.25     // quanto puo' allungarsi una giornata storta: tarato sugli 85 minuti reali
-};
+var MARGINE_STORTA = 1.25;   // quanto puo' allungarsi una giornata storta: tarato sugli 85 minuti reali
 
 /* Gli esercizi in cui i dischi si caricano a mano: sono quelli che costano
    davvero tempo fra una serie e l'altra. */
@@ -45121,7 +45131,7 @@ function caricaDischi(id) {
 function dettaglioDurata(g, superserie) {
   /* v31 L4b: la seduta guidata conta i secondi delle pose */
   if (g.guidata && typeof secondiGuidata === 'function') return { serie: 0, recuperi: 0, setup: 0, spostamenti: 0, riscaldamento: 0, avvicinamento: 0, totale: secondiGuidata(g) };
-  var d = { serie: 0, recuperi: 0, setup: 0, spostamenti: 0, riscaldamento: TEMPI.generale, avvicinamento: 0 };
+  var d = { serie: 0, recuperi: 0, setup: 0, spostamenti: 0, riscaldamento: secondiRiscaldamento(g), avvicinamento: 0 };
   var prec = null;
   eserciziDi(g).forEach(function (e) {
     if (e.opzionale) return;
@@ -45132,9 +45142,9 @@ function dettaglioDurata(g, superserie) {
     /* v22: a un braccio o una gamba la serie si fa due volte, una per lato */
     d.serie += n * secondiSerie(e);
     if (!accoppiato) d.recuperi += (n - 1) * recuperoDi(e);
-    d.setup += caricaDischi(e.ex) ? TEMPI.setupDischi : TEMPI.setupMacchina;
-    if (e.avvicinamento) d.avvicinamento += e.avvicinamento * TEMPI.avvicSerie;
-    if (prec !== null) d.spostamenti += (prec === e.blocco ? TEMPI.dentroBlocco : TEMPI.fraBlocchi);
+    d.setup += caricaDischi(e.ex) ? TEMPI_M.setupDischi : TEMPI_M.setupMacchina;
+    if (e.avvicinamento) d.avvicinamento += e.avvicinamento * TEMPI_M.avvicSerie;
+    if (prec !== null) d.spostamenti += (prec === e.blocco ? TEMPI_M.dentroBlocco : TEMPI_M.fraBlocchi);
     prec = e.blocco || '';
   });
   d.totale = d.serie + d.recuperi + d.setup + d.spostamenti + d.riscaldamento + d.avvicinamento;
@@ -45155,10 +45165,10 @@ function ritmoMio() {
       return { ex: ex, serie: fatte, rip: v.rip, rec: v.rec || '90 sec', blocco: v.blocco || ex, avvicinamento: v.avvicinamento };
     }).filter(function (e) { return e.serie; });
     if (n < 8) return;
-    var t = TEMPI.generale;
+    var t = secondiRiscaldamento(giorno);
     es.forEach(function (e, i) {
-      t += e.serie * secondiSerie(e) + (e.serie - 1) * recuperoDi(e) + (caricaDischi(e.ex) ? TEMPI.setupDischi : TEMPI.setupMacchina) +
-        (e.avvicinamento || 0) * TEMPI.avvicSerie + (i ? (es[i - 1].blocco === e.blocco ? TEMPI.dentroBlocco : TEMPI.fraBlocchi) : 0);
+      t += e.serie * secondiSerie(e) + (e.serie - 1) * recuperoDi(e) + (caricaDischi(e.ex) ? TEMPI_M.setupDischi : TEMPI_M.setupMacchina) +
+        (e.avvicinamento || 0) * TEMPI_M.avvicSerie + (i ? (es[i - 1].blocco === e.blocco ? TEMPI_M.dentroBlocco : TEMPI_M.fraBlocchi) : 0);
     });
     r.push(min * 60 / t);
   });
@@ -45174,14 +45184,14 @@ function durataSeduta(g, superserie) {
 }
 function durataMax(g, superserie) {
   var r = ritmoMio();   /* tarata sulle tue sedute, la stima ha bisogno di meno margine */
-  return Math.round(dettaglioDurata(g, superserie).totale * (r.sedute > 1 ? r.fattore * 1.1 : TEMPI.margine) / 60);
+  return Math.round(dettaglioDurata(g, superserie).totale * (r.sedute > 1 ? r.fattore * 1.1 : MARGINE_STORTA) / 60);
 }
 
 /* Quanto costano gli addominali, che stanno fuori dal conto di sopra. */
 function durataCore() {
   var sec = 0;
   (SCHEDA.core ? SCHEDA.core.esercizi : []).forEach(function (e) {
-    sec += e.serie * secondiSerie(e) + (e.serie - 1) * recuperoDi(e) + TEMPI.setupMacchina;
+    sec += e.serie * secondiSerie(e) + (e.serie - 1) * recuperoDi(e) + TEMPI_M.setupMacchina;
   });
   return Math.round(sec / 60);
 }
@@ -45696,15 +45706,11 @@ function vHome() {
   h += '</div>';
   h += '<div class="ciclo-idea">' + b.idea + '</div>';
   h += '</div>';
-  h += '<h3 class="sotto">Volume settimanale per gruppo</h3><div class="card">';
+  h += '<h3 class="sotto">Serie a settimana per muscolo</h3>' + spiegaVolume() + '<div class="card">';
   var volG = volumiSettimanali();
   Object.keys(volG).forEach(function (m) {
     var v = volG[m], t = SCHEDA.target[m] || [0, 99];
-    var perc = Math.min(100, v / t[1] * 100);
-    var cls = v >= t[0] ? 'good' : '';
-    h += '<div class="volrow"><div class="volhead">' +
-      '<span>' + m + '</span><span class="dim"><b>' + String(v).replace('.', ',') + '</b> / ' + t[0] + '-' + t[1] + '</span></div>' +
-      '<div class="bar"><i class="' + cls + '" style="width:' + perc + '%"></i></div></div>';
+    h += rigaVolume(m, v, t);
   });
   h += '</div>';
   var vCiclo = h; h = '';
@@ -45756,6 +45762,27 @@ function ultimaDiScheda(n) {
   return u ? S.log[u].giorno : null;
 }
 
+/* 24/12 (Luigi: «ho 7 e a destra c'è 12-20, ha una fonte?»): quel numero non era il minimo. La barra mostra le zone di A01
+   (tab. 2A, p. 24: 4 minimo, 5-10 le serie che rendono di più) e l'intervallo ideale del tuo livello, col segno di dove sei. */
+var VOL_MIN = 4, VOL_RENDE = 10;
+function rigaVolume(m, v, t) {
+  var max = Math.max(22, t[1], v), x = function (n) { return Math.round(n / max * 1000) / 10; }, n = String(v).replace('.', ',');
+  var dove = t[1] < 99 && v >= t[0] ? (v > t[1] ? 'sopra l’ideale' : 'nell’ideale') : v < VOL_MIN ? 'sotto il minimo' :
+    v <= VOL_RENDE ? 'dove ogni serie rende di più' : 'quasi all’ideale';
+  return '<div class="volrow"><div class="volhead"><span>' + m + '</span><span class="dim"><b>' + n + '</b> · ' + dove + '</span></div>' +
+    '<div class="volz" role="img" aria-label="' + m + ': ' + n + ' serie a settimana, ' + dove + (t[1] < 99 ? '. Ideale da ' + t[0] + ' a ' + t[1] : '') + '">' +
+    '<i class="z-rende" style="left:' + x(VOL_MIN) + '%;width:' + x(VOL_RENDE - VOL_MIN) + '%"></i>' +
+    (t[1] < 99 ? '<i class="z-ideale" style="left:' + x(t[0]) + '%;width:' + x(t[1] - t[0]) + '%"></i>' : '') +
+    '<b class="z-tu' + (v < VOL_MIN ? ' poco' : '') + '" style="left:' + x(v) + '%"></b></div>' +
+    (t[1] < 99 ? '<div class="volnota">ideale ' + t[0] + '-' + t[1] + '</div>' : '') + '</div>';
+}
+function spiegaVolume() {
+  return '<details class="card volsp"><summary>Come si legge<span class="vol-leg"><i class="z-rende"></i>rende di più <i class="z-ideale"></i>ideale <b class="z-tu"></b>tu</span></summary>' +
+    '<p>Una serie fatta per quel muscolo conta 1, una in cui aiuta soltanto conta mezza: la panca vale 1 per il petto e mezza per i tricipiti.</p>' +
+    '<p><b>Bastano 4 serie a settimana</b> per crescere in modo misurabile. Fra 5 e 10 ogni serie rende di più; dopo si cresce ancora, ma ogni serie aggiunge meno.' + fonteSpan(['A01']) + '</p>' +
+    '<p><b>L’ideale non è un minimo.</b> Dipende da quanto ti alleni, dall’obiettivo e dalle priorità: per chi si allena da oltre un anno e vuole massa è 12-20.' + fonteSpan(['I01', 'A01']) +
+    ' Se il tempo non basta per tutti i muscoli, restare sotto va bene.</p></details>';
+}
 function volumiSettimanali() {
   var v = {};
   giorniCorrenti().forEach(function (g) {
@@ -52043,7 +52070,7 @@ function sezioneAltriSport() {
   var nome = function (id) { return (SPORT_KCAL.filter(function (x) { return x[0] === id; })[0] || [0, id])[1]; };
   var gg = function (arr) { return GIORNI_SETT.filter(function (d) { return arr.indexOf(d[0]) >= 0; }).map(function (d) { return d[1]; }).join(', '); };
   var h = '<div class="field"><span>Fai altri sport, oltre alla palestra?</span>' +
-    '<p class="dim">Nei giorni in cui li fai l’obiettivo di calorie sale; gli altri giorni resta quello di sempre. Se non ne fai, lascia vuoto.</p>';
+    '<p class="dim">Nei giorni in cui li fai l’obiettivo di calorie sale; gli altri giorni resta quello di sempre.</p>';
   el.forEach(function (v, i) {
     h += '<div class="luogo"><b>' + esc(nome(v.sport)) + '</b><span class="dim">' + esc(gg(v.giorni)) + ' · ' + v.minuti + ' min · +' +
       kcalSport(v, S.profilo.peso || 70) + ' kcal quei giorni</span><button class="link" data-sport-via="' + i + '">togli</button></div>';
