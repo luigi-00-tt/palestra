@@ -2774,6 +2774,31 @@ button.rq:active .rq-f { transform: scale(1.04); }
 .coach-av .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .coach-av .row .primary { flex: 1; }
 .disp-cerca #coach-q { flex: 1; min-width: 0; width: 100%; background: none; border: 0; }
+/* ---------- il riepilogo delle sedute (24/12) ---------- */
+.viste.filtri { margin-bottom: 12px; }
+.viste.filtri button { background: none; padding: 0 12px; }
+.viste.filtri button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+.sed-letto { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+.sed-letto b { font-size: 26px; font-weight: 800; }
+.sed-letto span { font-size: 14px; color: var(--text-dim); }
+.sed-col { position: relative; display: flex; gap: 2px; height: 150px; margin-top: 22px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.sed-col button { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
+.sed-col i { display: block; width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--accent); opacity: .5; }
+.sed-col button[aria-pressed="true"] i { opacity: 1; }
+.sed-max { position: absolute; right: 0; top: -18px; font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.sed-tab tr[data-passata] { cursor: pointer; }
+.sed-tab td, .sed-tab th { padding: 11px 4px; vertical-align: top; }
+.sed-tab td button { border: 0; background: none; padding: 0; color: var(--text); font: inherit; font-weight: 650; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent); cursor: pointer; }
+.sed-tab td:nth-child(2) { color: var(--text-dim); }
+table.hist th.num { text-align: right; }
+.sed-es .gr-diff { margin: 0 0 8px; }
+.sed-es .hist { font-size: 15px; }
+.sed-mini { display: flex; align-items: flex-end; gap: 6px; margin-top: 16px; }
+.sed-mini span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.sed-mini b { font-weight: 500; }
+.sed-mini i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--accent); opacity: .5; }
+.sed-mini i.on { opacity: 1; }
+.sed-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icona-192.png">
@@ -44773,7 +44798,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmy1yq2j8';
+var BUILD = 'vmy1yy9dc';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -45200,7 +45225,7 @@ document.addEventListener('keydown', function (e) {
 });
 
 /* vista -> sezione del design (app/design/DESIGN.md); impostazioni, questionario e account nel chiaro (chiaro.md) */
-var SEZIONE_DI = { cucina: 'nutrizione', spesa: 'nutrizione', alimento: 'nutrizione', preferiti: 'nutrizione', caricadieta: 'nutrizione', nutrizione: 'nutrizione', ricetta: 'nutrizione', dispensa: 'nutrizione', assistente: 'nutrizione', diario: 'nutrizione', progressi: 'progressi', grafico: 'progressi', checkin: 'progressi',
+var SEZIONE_DI = { passata: 'progressi', cucina: 'nutrizione', spesa: 'nutrizione', alimento: 'nutrizione', preferiti: 'nutrizione', caricadieta: 'nutrizione', nutrizione: 'nutrizione', ricetta: 'nutrizione', dispensa: 'nutrizione', assistente: 'nutrizione', diario: 'nutrizione', progressi: 'progressi', grafico: 'progressi', checkin: 'progressi',
   impostazioni: 'chiaro', esporta: 'chiaro', promemoria: 'chiaro', 'trainer-permessi': 'chiaro', 'admin-utenti': 'chiaro', questionario: 'chiaro', account: 'chiaro', legale: 'chiaro' };
 function render() {
   var app = document.getElementById('app');
@@ -45522,12 +45547,12 @@ function collega() {
   if (S.vista === 'libreria') collegaLibreria();
   if (S.vista === 'esercizio') collegaEsercizio();
   if (S.vista === 'extra') collegaExtra();
-  collegaRiscaldamento(); collegaCoach();
+  collegaRiscaldamento(); collegaCoach(); collegaSedute();
   document.querySelectorAll('[data-tieni]').forEach(function (n) { n.onclick = function () { avviaTimer(+n.dataset.tieni, true); }; });
   if (S.vista === 'nutrizione') collegaNutrizione();
   if (S.vista === 'diario') collegaDiario();
   if (S.vista === 'dispensa') collegaDispensa();
-  if (S.vista === 'progressi') collegaProgressi();
+  if (S.vista === 'progressi' || S.vista === 'passata') collegaProgressi();
   collegaCheckin();
   /* scarico su richiesta (v14): lo stesso pulsante vive in Home e in Impostazioni */
   var sct = document.getElementById('scarico-toggle');
@@ -46807,38 +46832,6 @@ function collegaCrono() {
     delete l.fine;
     save(); toast('Il cronometro riprende da dove era partito'); render();
   };
-}
-
-/* ---------- 24/11 sera: una seduta già fatta ----------
-   Luigi: «se voglio vedere la seduta che ho fatto prima, perché non me la fa vedere?». Una giornata del registro:
-   seduta, durata, ogni esercizio con le serie; sotto le altre giornate, per andare indietro. */
-function vPassata() {
-  var date = Object.keys(S.log).sort().reverse().filter(function (d) {
-    var l = S.log[d]; return l && Object.keys(l.serie || {}).some(function (k) { return (l.serie[k] || []).some(function (x) { return x && x.fatto; }); });
-  });
-  var d = S.ctx.data && S.log[S.ctx.data] ? S.ctx.data : date[0];
-  var h = testata('Sedute fatte', 'Registro', 1);
-  h += '<main>';
-  if (!d) return h + '<p class="dim">Non hai ancora registrato nessuna serie.</p></main>';
-  var l = S.log[d], g = giornoDi(l.giorno);
-  var min = l.inizio && l.fine ? Math.round((l.fine - l.inizio) / 60000) : 0;
-  h += '<h2>' + esc(g ? g.nome : 'Seduta') + '</h2><p class="dim">' + giornoEData(d) + ' ' + d.slice(0, 4) + (min ? ' · ' + min + ' min' : '') + '</p>';
-  var rp = l.riscP && g ? passiRiscaldamento(g).filter(function (p) { return l.riscP[p.k]; }) : [];
-  if (rp.length) h += '<div class="card es-kv"><div><span><b>Riscaldamento</b></span><span></span></div>' + rp.map(function (p) { var x = l.riscP[p.k]; return '<div><span>' + esc(p.nome) + '</span><span>' + (x.sec ? testoSec(x.sec) : x.rip + ' ripetizioni') + '</span></div>'; }).join('') + '</div>';
-  Object.keys(l.serie || {}).forEach(function (ex) {
-    var ss = (l.serie[ex] || []).filter(function (x) { return x && x.fatto; });
-    if (!ss.length) return;
-    h += '<div class="card es-kv"><div><span><b>' + esc(nomeDi(ex)) + '</b></span><span></span></div>' + ss.map(function (x, i) {
-      return '<div><span>Serie ' + (i + 1) + '</span><span>' + (x.kg ? numIt(x.kg) + ' kg × ' : '') + (x.rip !== undefined ? x.rip : '–') + '</span></div>';
-    }).join('') + '</div>';
-  });
-  var altre = date.filter(function (x) { return x !== d; }).slice(0, 30);
-  if (altre.length) h += '<h2>Le altre</h2><div class="lista">' + altre.map(function (x) {
-    var gx = giornoDi(S.log[x].giorno);
-    return '<div role="button" tabindex="0" class="day" data-passata="' + x + '"><div class="badge">' + esc(S.log[x].giorno || '·') + '</div>' +
-      '<div class="t"><b>' + esc(gx ? gx.focus : 'Seduta') + '</b><span>' + giornoEData(x) + ' ' + x.slice(0, 4) + '</span></div><div class="chev">›</div></div>';
-  }).join('') + '</div>';
-  return h + '</main>';
 }
 
 /* ---------- giorno ---------- */
@@ -51587,7 +51580,7 @@ function vProgressi() {
   }
   /* v29 (Luigi, 19/11): come il canvas WLhTb6, e il resto in viste dalla barra in cima */
   var vista = S.ctx.progTab || 'riepilogo';
-  h += barraViste('progTab', [['riepilogo', 'Riepilogo'], ['peso', 'Peso'], ['carichi', 'Carichi'], ['durate', 'Durate']], vista);
+  h += barraViste('progTab', [['riepilogo', 'Riepilogo'], ['sedute', 'Sedute'], ['peso', 'Peso'], ['carichi', 'Carichi'], ['durate', 'Durate']], vista);
   if (vista === 'riepilogo') {
     h += riquadro({ tema: 'progressi', una: true, titolo: nSed ? nSed + (nSed === 1 ? ' seduta' : ' sedute') : 'Si comincia', cls: 'fascia', dentro: '<span class="rq-s">' + (nSed ? 'fatte fin qui' : 'La prima seduta riempie questa pagina') + '</span>' });
     var adesso = new Date(), mese = dataIso(adesso).slice(0, 7), nMese = 0, settRec = {};
@@ -51613,6 +51606,7 @@ function vProgressi() {
     h += '</main>';
     return h;
   }
+  if (vista === 'sedute') return h + riepilogoSedute() + '</main>';   /* 24/12: vista-sedute.js */
   if (vista === 'peso') {
     h += '<div class="stats"><div class="stat largo"><b>' + (S.profilo.peso ? String(S.profilo.peso).replace('.', ',') + ' kg' : '–') + '</b><span>peso corporeo</span></div></div>';
     h += '<label class="field"><span>Aggiorna il peso corporeo (pesati a digiuno, stesso giorno ogni settimana)</span>' +
@@ -51815,6 +51809,125 @@ function collegaProgressi() {
     var p = parseFloat(document.getElementById('peso').value);
     if (p > 30 && p < 250) { segnaPeso(p); save(); render(); }
   };
+}
+
+
+/* ===== vista-sedute.js ===== */
+/* vista-sedute.js — 24/12/2026 (Luigi: «una sezione in cui vedere tutto il riepilogo delle sedute: pesi, ripetizioni, grafici e tabelle»).
+   Progressi › Sedute: il periodo, i totali, un grafico e la tabella di tutte le sedute. Toccandone una (vista «passata») ogni esercizio
+   con serie, chili e ripetizioni accanto a quelle della volta prima. Tutto si ricava da S.log, niente dati in più da salvare. */
+
+/* a tempo o a ripetizioni: lo dice la scheda di adesso; per un esercizio che non c'è più vale il numero scritto, senza unità */
+function eserciziATempo() {
+  var t = {}; SCHEDA.blocchi.forEach(function (b) { b.giorni.forEach(function (g) { eserciziDi(g).forEach(function (e) { if (aTempo(e)) t[e.ex] = 1; }); }); });
+  return t;
+}
+function serieFatteDi(d, ex) { return ((S.log[d].serie || {})[ex] || []).filter(function (x) { return x && x.fatto; }); }
+/* una riga per seduta, dalla più recente */
+function sommarioSedute() {
+  var tempo = eserciziATempo(), durate = {};
+  durateReali().forEach(function (x) { durate[x.data] = x.min; });
+  return Object.keys(S.log).sort().reverse().map(function (d) {
+    var r = { d: d, id: S.log[d].giorno || '', serie: 0, rip: 0, kg: 0, min: durate[d] || 0, es: 0, gruppi: [] };
+    Object.keys(S.log[d].serie || {}).forEach(function (ex) {
+      var ss = serieFatteDi(d, ex), e = esercizioDi(ex); if (!ss.length) return;
+      r.es++; r.serie += ss.length;
+      if (e && e.gruppo && r.gruppi.indexOf(e.gruppo) < 0) r.gruppi.push(e.gruppo);
+      if (!tempo[ex]) ss.forEach(function (x) { r.rip += +x.rip || 0; r.kg += (+x.kg || 0) * (+x.rip || 0); });
+    });
+    return r;
+  }).filter(function (r) { return r.serie; });
+}
+function migliaia(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+var PERIODI_SED = [['mese', '4 settimane'], ['tre', '3 mesi'], ['tutto', 'Tutte']];
+var MISURE_SED = { kg: ['Chili sollevati', 'kg'], serie: ['Serie', 'serie'], rip: ['Ripetizioni', 'ripetizioni'], min: ['Durata', 'min'] };
+
+/* le colonne: una per seduta nelle 4 settimane, una per settimana nei 3 mesi, una per mese su tutto. Una settimana saltata resta vuota */
+function colonneSedute(righe, periodo, m) {
+  var c = [], per = {};
+  if (periodo === 'mese') return righe.slice().reverse().map(function (r) { return { t: dataBreve(r.d), v: r[m], n: 1 }; });
+  righe.forEach(function (r) { var k = periodo === 'tre' ? lunediDi(r.d) : r.d.slice(0, 7), x = per[k] = per[k] || { v: 0, n: 0 }; x.v += r[m]; x.n++; });
+  if (periodo === 'tre') for (var l = lunediDi(righe[righe.length - 1].d); l <= oggi(); l = piuGiorni(l, 7)) c.push(Object.assign({ t: 'Settimana del ' + dataBreve(l), b: dataBreve(l) }, per[l] || { v: 0, n: 0 }));
+  else {
+    var p = righe[righe.length - 1].d.slice(0, 7).split('-').map(Number), fine = oggi().slice(0, 7);
+    for (var k = ''; k < fine; p = p[1] === 12 ? [p[0] + 1, 1] : [p[0], p[1] + 1]) { k = p[0] + '-' + String(p[1]).padStart(2, '0'); c.push(Object.assign({ t: MESI_NOMI[p[1] - 1] + ' ' + p[0], b: MESI_NOMI[p[1] - 1].slice(0, 3) }, per[k] || { v: 0, n: 0 })); }
+    c = c.slice(-24);
+  }
+  return c;
+}
+function graficoSedute(righe, periodo, m) {
+  var c = colonneSedute(righe, periodo, m), top = Math.max.apply(null, c.map(function (x) { return x.v; })) || 1;
+  var i = Math.min(S.ctx.sedI === undefined ? c.length - 1 : +S.ctx.sedI, c.length - 1), x = c[i];
+  return '<div class="card sed-g"><div class="sed-letto" aria-live="polite"><b>' + migliaia(x.v) + ' ' + MISURE_SED[m][1] + '</b><span>' + esc(x.t) + (periodo === 'mese' ? '' : ', ' + x.n + (x.n === 1 ? ' seduta' : ' sedute')) + '</span></div>' +
+    '<div class="sed-col"><span class="sed-max">' + migliaia(top) + '</span>' + c.map(function (y, j) {
+      return '<button data-sed="sedI:' + j + '" aria-pressed="' + (j === i) + '" aria-label="' + esc(y.t) + ': ' + migliaia(y.v) + ' ' + MISURE_SED[m][1] + '"><i style="height:' + (y.v ? Math.max(2, y.v / top * 100) : 0) + '%"></i></button>';
+    }).join('') + '</div><div class="gr-assi"><span>' + esc(c[0].b || c[0].t) + '</span><span>' + esc(c[c.length - 1].b || c[c.length - 1].t) + '</span></div></div>';
+}
+function sceltaSed(k, voci, attiva, nome) {
+  return '<div class="viste filtri" role="group" aria-label="' + nome + '">' + voci.map(function (v) { return '<button data-sed="' + k + ':' + v[0] + '" aria-pressed="' + (v[0] === attiva) + '">' + v[1] + '</button>'; }).join('') + '</div>';
+}
+function riepilogoSedute() {
+  var tutte = sommarioSedute();
+  if (!tutte.length) return '<p class="dim">Qui trovi ogni seduta con pesi e ripetizioni, appena registri la prima serie.</p>';
+  var periodo = S.ctx.sedP || 'mese', m = S.ctx.sedM || 'kg', da = periodo === 'mese' ? piuGiorni(oggi(), -27) : periodo === 'tre' ? piuGiorni(oggi(), -90) : '';
+  var righe = tutte.filter(function (r) { return r.d >= da; }), h = sceltaSed('sedP', PERIODI_SED, periodo, 'Periodo');
+  if (!righe.length) return h + '<p class="dim">Nessuna seduta in questo periodo. L’ultima è del ' + dataBreve(tutte[0].d) + ' ' + tutte[0].d.slice(0, 4) + '.</p>';
+  var som = function (k) { return righe.reduce(function (a, r) { return a + r[k]; }, 0); }, conMin = righe.filter(function (r) { return r.min; });
+  h += '<h2>' + MISURE_SED[m][0] + (periodo === 'mese' ? ' per seduta' : periodo === 'tre' ? ' a settimana' : ' al mese') + '</h2>' +
+    sceltaSed('sedM', Object.keys(MISURE_SED).map(function (k) { return [k, MISURE_SED[k][0]]; }), m, 'Che cosa mostra il grafico') + graficoSedute(righe, periodo, m);
+  h += '<h2>In tutto il periodo</h2><div class="stats"><div class="stat"><b>' + righe.length + '</b><span>' + (righe.length === 1 ? 'seduta' : 'sedute') + '</span></div><div class="stat"><b>' + migliaia(som('serie')) + '</b><span>serie</span></div>' +
+    '<div class="stat"><b>' + migliaia(som('rip')) + '</b><span>ripetizioni</span></div><div class="stat"><b>' + (conMin.length ? Math.round(som('min') / conMin.length) + ' min' : '–') + '</b><span>durata media</span></div>' +
+    '<div class="stat largo"><b>' + migliaia(som('kg')) + ' kg</b><span>sollevati in tutto</span></div></div>';
+  var viste = S.ctx.sedT ? righe : righe.slice(0, 15);
+  h += '<h2>Tutte le sedute</h2><div class="card"><table class="hist sed-tab"><tr><th>data</th><th>muscoli</th><th class="num">serie</th><th class="num">rip.</th><th class="num">kg</th><th class="num">min</th></tr>' + viste.map(function (r) {
+    return '<tr data-passata="' + r.d + '"><td><button data-passata="' + r.d + '">' + dataBreve(r.d) + '</button></td><td>' + esc(r.gruppi.slice(0, 3).join(', ') + (r.gruppi.length > 3 ? ' e altri ' + (r.gruppi.length - 3) : '')) +
+      '</td><td class="num">' + r.serie + '</td><td class="num">' + (r.rip || '–') + '</td><td class="num">' + (r.kg ? migliaia(r.kg) : '–') + '</td><td class="num">' + (r.min || '–') + '</td></tr>';
+  }).join('') + '</table></div>' + (viste.length < righe.length ? '<button class="ghost" data-sed="sedT:1">Mostra tutte le ' + righe.length + '</button>' : '') +
+    '<p class="dim">Tocca una seduta per vedere ogni esercizio. I chili sono il peso che hai segnato per le ripetizioni; gli esercizi a tempo contano solo nelle serie.</p>';
+  return h;
+}
+
+/* ---------- una seduta sola ---------- */
+/* com'è andata rispetto alla volta prima: prima il peso più alto, poi le ripetizioni a quel peso */
+function confrontoSerie(ora, prima) {
+  var top = function (l) { return Math.max.apply(null, l.map(function (x) { return +x.kg || 0; })); }, a = top(ora), b = top(prima);
+  var rip = function (l, k) { return l.reduce(function (n, x) { return n + ((+x.kg || 0) === k ? +x.rip || 0 : 0); }, 0); }, d = a !== b ? a - b : rip(ora, a) - rip(prima, a);
+  return { d: d, t: !d ? 'come la volta prima' : (d > 0 ? '+' : '−') + numIt(Math.abs(d)) + (a !== b ? ' kg' : '') };
+}
+function vPassata() {
+  var date = sommarioSedute(), i = Math.max(0, date.map(function (r) { return r.d; }).indexOf(S.ctx.data)), r = date[i];
+  if (!r) return testata('Sedute fatte', 'Registro', 1) + '<main><p class="dim">Non hai ancora registrato nessuna serie.</p></main>';
+  var d = r.d, l = S.log[d], g = giornoDi(l.giorno), tempo = eserciziATempo(), giorni = Object.keys(S.log).sort();
+  var h = testata('Seduta del ' + dataBreve(d), r.gruppi.join(', '), 1) + '<main><div class="stats"><div class="stat"><b>' + r.serie + '</b><span>serie</span></div><div class="stat"><b>' + (r.rip || '–') + '</b><span>ripetizioni</span></div>' +
+    '<div class="stat"><b>' + migliaia(r.kg) + ' kg</b><span>sollevati</span></div><div class="stat"><b>' + (r.min ? r.min + ' min' : '–') + '</b><span>durata</span></div></div>';
+  var rp = l.riscP && g ? passiRiscaldamento(g).filter(function (p) { return l.riscP[p.k]; }) : [];
+  if (rp.length) h += '<div class="card es-kv"><div><span><b>Riscaldamento</b></span><span></span></div>' + rp.map(function (p) { var x = l.riscP[p.k]; return '<div><span>' + esc(p.nome) + '</span><span>' + (x.sec ? testoSec(x.sec) : x.rip + ' ripetizioni') + '</span></div>'; }).join('') + '</div>';
+  Object.keys(l.serie || {}).forEach(function (ex) {
+    var ss = serieFatteDi(d, ex); if (!ss.length) return;
+    var storia = giorni.filter(function (x) { return x <= d && serieFatteDi(x, ex).length; }).slice(-8), pd = storia[storia.length - 2], pp = pd ? serieFatteDi(pd, ex) : [], c = pp.length ? confrontoSerie(ss, pp) : null;
+    var kg = ss.some(function (x) { return +x.kg > 0; }), uni = tempo[ex] ? 'secondi' : 'ripetizioni', v = function (x) { return x ? (kg && +x.kg ? numIt(+x.kg) + ' × ' : '') + (x.rip !== undefined ? x.rip : '–') : '–'; };
+    h += '<h2>' + esc(nomeDi(ex)) + '</h2><div class="card sed-es">' + (c ? '<div class="gr-diff' + (c.d <= 0 ? ' giu' : '') + '">' + c.t + (c.d ? (kg && !/kg$/.test(c.t) || !kg ? ' ' + uni : '') + ' rispetto al ' + dataBreve(pd) : '') + '</div>' : '<div class="gr-diff giu">La prima volta che lo registri</div>') +
+      '<table class="hist"><tr><th>serie</th>' + (kg ? '<th class="num">kg</th>' : '') + '<th class="num">' + uni + '</th>' + (pd ? '<th class="num">' + dataBreve(pd) + '</th>' : '') + '</tr>' + ss.map(function (x, j) {
+        return '<tr><td>' + (j + 1) + '</td>' + (kg ? '<td class="num"><b>' + (+x.kg ? numIt(+x.kg) : '–') + '</b></td>' : '') + '<td class="num"><b>' + (x.rip !== undefined ? x.rip : '–') + '</b></td>' + (pd ? '<td class="num dim">' + v(pp[j]) + '</td>' : '') + '</tr>';
+      }).join('') + '</table>';
+    if (storia.length > 2) {
+      /* il massimo di ogni volta: chili se c'è un peso, se no ripetizioni o secondi */
+      var mx = storia.map(function (x) { return Math.max.apply(null, serieFatteDi(x, ex).map(function (y) { return +(kg ? y.kg : y.rip) || 0; })); }), top = Math.max.apply(null, mx) || 1;
+      h += '<div class="sed-mini" role="img" aria-label="' + (kg ? 'Peso' : uni) + ' più alto nelle ultime ' + storia.length + ' volte: ' + mx.map(numIt).join(', ') + '">' + mx.map(function (y, j) { return '<span><b>' + numIt(y) + '</b><i style="height:' + Math.max(3, y / top * 44) + 'px"' + (j === mx.length - 1 ? ' class="on"' : '') + '></i></span>'; }).join('') +
+        '</div><p class="dim">' + (kg ? 'Il peso più alto' : tempo[ex] ? 'I secondi più lunghi' : 'Le ripetizioni più alte') + ' delle ultime ' + storia.length + ' volte</p>';
+    }
+    h += (kg ? '<button class="ghost" data-grafico="' + esc(ex) + '">Vedi tutto l’andamento</button>' : '') + '</div>';
+  });
+  var ext = (S.extraFatti || {})[d] || {}, nx = Object.keys(ext).filter(function (k) { return (ext[k] || []).some(function (x) { return x && x.fatto; }); });
+  if (nx.length) h += '<h2>Postura, addominali e stretching</h2><div class="card es-kv">' + nx.map(function (k) { return '<div><span>' + esc(k) + '</span><span>' + ext[k].filter(function (x) { return x && x.fatto; }).map(function (x) { return x.rip || '–'; }).join(', ') + '</span></div>'; }).join('') + '</div>';
+  h += '<div class="sed-nav">' + (date[i + 1] ? '<button class="ghost" data-passata="' + date[i + 1].d + '">‹ ' + dataBreve(date[i + 1].d) + '</button>' : '<span></span>') + (date[i - 1] ? '<button class="ghost" data-passata="' + date[i - 1].d + '">' + dataBreve(date[i - 1].d) + ' ›</button>' : '') + '</div>';
+  return h + '</main>';
+}
+function collegaSedute() {
+  document.querySelectorAll('[data-sed]').forEach(function (b) { b.onclick = function () {
+    var p = b.dataset.sed.split(':'), y = window.scrollY; if (p[0] !== 'sedI' && p[0] !== 'sedT') delete S.ctx.sedI;
+    S.ctx[p[0]] = p[1]; render(); window.scrollTo(0, y); var n = document.querySelector('[data-sed="' + b.dataset.sed + '"]'); if (n) n.focus({ preventScroll: true });
+  }; });
 }
 
 
