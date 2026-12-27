@@ -29,7 +29,9 @@ export async function monta(tela, dir, id, opz = {}) {
 async function costruisci(tela, dir, id, opz, creato) {
   const v = opz.v ? '?v=' + opz.v : '';
   CORPO = CORPO || apri(dir + 'corpo.bin' + v).catch(e => { CORPO = null; throw e; });
-  const [C, E] = await Promise.all([CORPO, apri(dir + 'es/' + id + '.bin' + v)]);
+  const [C, E] = await Promise.all([CORPO, apri(dir + (opz.zone ? 'fermo' : 'es/' + id) + '.bin' + v)]);
+  /* 27/12: nella dashboard ogni zona ha la sua intensità (0-1), nell'ordine di E.zone */
+  if (opz.zone) for (const k of [0, 1]) { const z = E.v['z' + k], m = new Uint8Array(z.length * 4); for (let i = 0; i < z.length; i++) if (z[i]) m[i * 4] = 255 * (opz.zone[E.zone[z[i] - 1]] || 0); E.v['m' + k] = m; }
   const viste = opz.viste || 1, R = new THREE.WebGLRenderer({ canvas: tela, antialias: !opz.leggero, preserveDrawingBuffer: !!opz.registra, powerPreference: opz.leggero ? 'default' : 'high-performance' }); creato(R);
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; R.setScissorTest(true);
   const S = new THREE.Scene(), gira = new THREE.Group(); S.add(gira); S.background = new THREE.Color(.0105, .0125, .016);
@@ -63,7 +65,8 @@ async function costruisci(tela, dir, id, opz, creato) {
     me.customDepthMaterial.onBeforeCompile = s => { Object.assign(s.uniforms, comuni); s.vertexShader = TESTA + s.vertexShader.replace('#include <begin_vertex>', 'lega(); ' + POS); };
     gira.add(me); return me;
   };
-  forma(0, [.70, .71, .725], .44); forma(1, [.013, .014, .018], .72);
+  forma(0, opz.zone ? [.26, .26, .27] : [.70, .71, .725], .44);   /* dashboard: corpo più scuro, come nell'immagine, così risaltano i muscoli */
+  forma(1, [.013, .014, .018], .72);
 
   /* ---------- tempo: posa fra due pose vicine, curva morbida ---------- */
   const NP = E.np, ciclo = E.ciclo, qo = E.v.q, to = E.v.t;
@@ -131,7 +134,7 @@ async function costruisci(tela, dir, id, opz, creato) {
 
   /* ---------- inquadratura: il riquadro del movimento sta sempre tutto dentro ---------- */
   const mezzo = Math.atan(12 / 70), CAM = Array.from({ length: viste }, () => { const c = new THREE.PerspectiveCamera(2 * mezzo * 180 / Math.PI, 1, .3, 40); c.up.set(0, 0, 1); return c; });
-  let yaw = 0, alza = opz.registra ? 6 : 8, zoom = 1, W = 0, H = 0, primo = true;
+  let yaw = 0, alza = opz.registra ? 6 : 8, zoom = opz.zone ? 1.14 : 1, W = 0, H = 0, primo = true;
   const lontano = (g, asp) => { const lar = opz.gira || viste === 1 ? Math.hypot(bx[0], bx[1]) * .92 : Math.abs(Math.cos(g)) * bx[0] + Math.abs(Math.sin(g)) * bx[1], pro = Math.hypot(bx[0], bx[1]) * .5; return Math.max(2.6, Math.max(lar / (Math.tan(mezzo) * asp), (bx[2] + .10) / Math.tan(mezzo)) * 1.08 + pro); };
   function misura(w, h, dpr) { W = w; H = h; R.setPixelRatio(dpr || Math.min(devicePixelRatio || 1, opz.leggero ? 1 : 1.75)); R.setSize(w, h, false); }
   function disegna(t) {
