@@ -10928,6 +10928,84 @@ var MOVIMENTI = {};
 ].forEach(function (g) { g.forEach(function (id) { MOVIMENTI[id] = g[0]; }); });
 function movimentoDi(id) { return MOVIMENTI[id] || id; }
 
+/* 27/12 (Luigi: «catalogare ogni esercizio che allena quel determinato muscolo»): la porzione del muscolo che ogni esercizio carica di più.
+   Nella settimana il motore copre prima le porzioni diverse, poi ripete. Base: L01 pp. 194-199 (anatomia ed elettromiografia: dicono
+   chi lavora di più, non sempre quanto cresce); dove c'è uno studio sulla crescita è citato. `gia`: serie a settimana già prese da altri esercizi.
+   I capi laterale e mediale del tricipite stanno insieme: nessuna nostra fonte li separa con un esercizio. */
+var PORZIONI = {
+  'pet-alto':    ['Petto', 'parte alta (fascio clavicolare)', 'busto inclinato di 30-45 gradi o presa stretta', ['L01']],
+  'pet-medio':   ['Petto', 'parte centrale e bassa (fascio sternale)', 'panca piana o declinata e aperture', ['L01']],
+  'dor-lati':    ['Dorso', 'gran dorsale', 'tirate dall’alto e pullover', ['L01']],
+  'dor-centro':  ['Dorso', 'trapezio medio e romboidi', 'rematori', ['L01']],
+  'spa-ant':     ['Spalle', 'deltoide anteriore', 'spinte sopra la testa e alzate frontali; lavora già con le spinte del petto', ['L01', 'H17'], 2],
+  'spa-lat':     ['Spalle', 'deltoide laterale', 'alzate laterali', ['L01', 'H16']],
+  'spa-post':    ['Spalle', 'deltoide posteriore', 'aperture inverse e tirate al viso', ['L01']],
+  'bic-lungo':   ['Bicipiti', 'capo lungo', 'braccio dietro il busto: qui il muscolo parte allungato', ['L01', 'A07']],
+  'bic-breve':   ['Bicipiti', 'capo breve e parte vicina al gomito', 'braccio davanti al busto o aperto di lato', ['L01', 'A07']],
+  'bic-tutto':   ['Bicipiti', 'i due capi insieme', 'braccio lungo i fianchi, palmo in su', ['L01']],
+  'bic-brach':   ['Bicipiti', 'brachiale e brachioradiale', 'presa neutra o palmo in giù', ['L01', 'H28']],
+  'tri-lungo':   ['Tricipiti', 'capo lungo', 'braccio davanti o sopra la testa: è l’unico capo che attraversa anche la spalla', ['L01', 'A05']],
+  'tri-corti':   ['Tricipiti', 'capo laterale e capo mediale', 'braccio lungo il busto e spinte', ['L01']],
+  'qua-vasti':   ['Quadricipiti', 'i tre vasti', 'squat, presse e affondi', ['L01']],
+  'qua-retto':   ['Quadricipiti', 'retto femorale', 'si stende solo il ginocchio', ['L01', 'H20']],
+  'fem-ginocchio': ['Femorali', 'bicipite femorale e parte vicina al ginocchio', 'si piega il ginocchio', ['L01', 'A36']],
+  'fem-anca':    ['Femorali', 'semitendinoso e parte vicina all’anca', 'ci si piega dall’anca', ['L01']],
+  'glu-grande':  ['Glutei', 'grande gluteo', 'si spinge il bacino o la gamba indietro', ['L01', 'L17']],
+  'glu-medio':   ['Glutei', 'medio e piccolo gluteo', 'si apre la gamba di lato', ['L01']],
+  'adduttori':   ['Glutei', 'adduttori (interno coscia)', 'si chiude la gamba verso il centro', ['L06']],
+  'pol-gastro':  ['Polpacci', 'gastrocnemio', 'ginocchio disteso', ['L01', 'A48']],
+  'pol-soleo':   ['Polpacci', 'soleo', 'ginocchio piegato', ['L01', 'A48']],
+  'lombari':     ['Femorali', 'muscoli lungo la colonna', 'si raddrizza la schiena', ['L17']],
+  'add-alto':    ['Core', 'retto dell’addome, soprattutto la parte alta', 'il busto va verso il bacino', ['L01']],
+  'add-basso':   ['Core', 'retto dell’addome, soprattutto la parte bassa', 'il bacino va verso il busto', ['L01']],
+  'add-obliqui': ['Core', 'obliqui', 'rotazioni e inclinazioni di lato', ['L01']],
+  'add-stab':    ['Core', 'addome in tenuta', 'la colonna resta ferma', ['L01']]
+};
+/* di norma la porzione segue lo schema; qui sotto le eccezioni, esercizio per esercizio */
+var PORZIONE_SCHEMA = {
+  'spinta-o': 'pet-medio', 'iso-petto': 'pet-medio', 'tirata-v': 'dor-lati', 'tirata-o': 'dor-centro', 'spinta-v': 'spa-ant', 'iso-spalle': 'spa-lat',
+  'spalle-post': 'spa-post', bicipiti: 'bic-tutto', tricipiti: 'tri-corti', squat: 'qua-vasti', unilat: 'qua-vasti', 'quad-iso': 'qua-retto',
+  'femorali-iso': 'fem-ginocchio', 'femorali-ecc': 'fem-ginocchio', hinge: 'fem-anca', ponte: 'glu-grande', 'glutei-iso': 'glu-grande', abduttori: 'glu-medio',
+  adduttori: 'adduttori', polpacci: 'pol-gastro', core: 'add-stab', 'core-flex': 'add-alto', rotazione: 'add-obliqui'
+};
+var PORZIONE_ECCEZIONI = {
+  'pet-alto': ['panca-inclinata-manubri', 'panca-inclinata-bilanciere', 'panca-inclinata-multipower', 'chest-press-inclinata', 'croci-inclinate', 'croci-cavi-bassi', 'push-up-piedi-rialzati'],
+  'spa-ant': ['alzate-frontali'],
+  'bic-lungo': ['incline-curl', 'bayesian-curl'],
+  'bic-breve': ['preacher-curl', 'curl-concentrato', 'spider-curl', 'curl-macchina', 'curl-cavi-alti'],
+  'bic-brach': ['hammer-curl', 'hammer-curl-cavo', 'curl-inverso', 'zottman-curl'],
+  'tri-lungo': ['overhead-extension', 'french-press-manubrio', 'french-press', 'french-press-manubri'],
+  'pol-soleo': ['calf-seduto'],
+  'lombari': ['estensione-schiena-macchina'],
+  'glu-grande': ['pull-through', 'kettlebell-swing', 'step-up-laterale', 'affondi-incrociati'],
+  'qua-vasti': ['wall-sit', 'slitta-indietro'],
+  'add-basso': ['reverse-crunch', 'sollevamento-gambe', 'ginocchia-al-petto-sbarra', 'toes-to-bar', 'ginocchia-petto-palla', 'ginocchia-parallele', 'sforbiciate'],
+  'add-obliqui': ['side-plank', 'inclinazione-laterale', 'crunch-bicicletta', 'tergicristalli', 'trasporto-un-lato']
+};
+var PORZIONE_DI = {};
+Object.keys(PORZIONE_ECCEZIONI).forEach(function (p) { PORZIONE_ECCEZIONI[p].forEach(function (id) { PORZIONE_DI[id] = p; }); });
+function porzioneDi(id) { return PORZIONE_DI[id] || PORZIONE_SCHEMA[(CATALOGO[id] || {}).s] || null; }
+
+/* lo stesso esercizio, fatto in un altro modo, carica un altro muscolo: [porzione, come si fa, fonte con la pagina] */
+var MODI = {
+  'hyperextension-45': [
+    ['fem-anca', 'Schiena dritta e ferma, punte dei piedi in avanti: lavorano insieme femorali, glutei e muscoli della schiena.', 'L17', '894-895'],
+    ['glu-grande', 'Punte dei piedi in fuori di circa 45 gradi, mento verso il petto e schiena curva per tutto il movimento: spingi il bacino contro il cuscino e stringi i glutei.', 'L17', '894-897'],
+    ['lombari', 'Cuscino all’altezza dell’ombelico: in basso la schiena si curva, salendo si raddrizza. Il movimento è della colonna, non dell’anca.', 'L17', '896']],
+  'leg-press': [
+    ['qua-vasti', 'Piedi più in basso sulla pedana: più lavoro ai quadricipiti.', 'L17', '746'],
+    ['fem-anca', 'Piedi più in alto sulla pedana: più lavoro ai femorali.', 'L17', '746']],
+  'split-squat-bulgaro': [
+    ['qua-vasti', 'Passo più corto e busto più dritto: più quadricipiti.', 'L17', '769'],
+    ['glu-grande', 'Passo più lungo e busto inclinato in avanti: più glutei.', 'L17', '769']],
+  'reverse-crunch': [
+    ['add-basso', 'Porta il bacino verso l’ombelico arrotolandolo: senza questo gesto la parte bassa non lavora di più.', 'L01', '199']],
+  'panca-piana': [
+    ['pet-medio', 'Presa poco più larga delle spalle.', 'L01', '194'],
+    ['pet-alto', 'Presa stretta, gomiti vicini al busto: più lavoro al fascio clavicolare.', 'L01', '194']]
+};
+
+
 
 /* ===== esercizi-6.js ===== */
 /* esercizi-6.js — 23/12 sera (Luigi: «rifai la ricerca: tutti gli esercizi, solo movimenti diversi e solo da fonti affidabili»).
@@ -13118,6 +13196,19 @@ function notaRientro(voce, q) {
       REGOLE_RIENTRO.impegnativi + ' Se il fastidio torna sopra 3 su 10, segnalalo con il pulsante qui sotto.';
   }
 }
+/* serie già fatte in settimana per porzione di muscolo (PORZIONI in catalogo.js) */
+function contaPorzione(usati, id, serie) { var p = 'p:' + porzioneDi(id); usati[p] = (usati[p] || 0) + serie; }
+/* per variare si scambiano solo esercizi quasi buoni quanto il primo, non più difficili e che non caricano i glutei se il primo
+   non lo fa (la glute-ham raise al posto del leg curl li portava oltre il massimo) */
+function allaPari(x, primo, q, fam) {
+  var a = CATALOGO[x], b = CATALOGO[primo];
+  return punteggio(x, q, fam) >= punteggio(primo, q, fam) - 2 && a.liv <= Math.max(b.liv, 2) && ((a.ind || []).indexOf('Glutei') < 0 || (b.ind || []).indexOf('Glutei') >= 0);
+}
+function perPorzione(ids, usati, buono) {
+  function fatte(id) { var p = porzioneDi(id); return p ? (usati['p:' + p] || 0) + (PORZIONI[p][4] || 0) : 0; }
+  return ids.map(function (id, i) { return [buono(id) ? 0 : 1, fatte(id), usati['m:' + movimentoDi(id)] ? 1 : 0, i, id]; })
+    .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3]; }).map(function (x) { return x[4]; });
+}
 function costruisciGiorno(tipo, quota, q, fam, blocco, esclusi, perche, occorrenza, usati) {
   usati = usati || {};
   var es = [], primo = true, oggi = {};
@@ -13143,6 +13234,10 @@ function costruisciGiorno(tipo, quota, q, fam, blocco, esclusi, perche, occorren
     if (pr || pochi || sp) while (parti.length > schemi.length && schemi.length < 12) schemi = schemi.concat(schemi);
     /* 17/12 (controllo su 1.920 schede: in 672 mancava il rematore): con un esercizio solo a seduta, dorso e femorali
        alternano i due movimenti nella settimana (tirata verticale e rematore, leg curl e stacco) */
+    /* 27/12: lo stesso per le spalle, che prendevano solo alzate laterali: dopo il laterale il posteriore (l'anteriore lavora già con le spinte del petto).
+       E dopo due sedute di squat o pressa, il retto femorale con la leg extension (L01 p. 197: lo squat da solo non lo fa crescere) */
+    if (parti.length === 1 && g === 'Quadricipiti' && usati['p:qua-vasti'] >= 4 && !usati['s:quad-iso'] && candidati('quad-iso', q, fam, esclusi).length) schemi = ['quad-iso', 'squat', 'unilat'];
+    if (parti.length === 1 && g === 'Spalle' && usati['s:iso-spalle'] && !usati['s:spalle-post'] && candidati('spalle-post', q, fam, esclusi).length) schemi = ['spalle-post', 'iso-spalle', 'spinta-v'];
     if (parti.length === 1 && (g === 'Dorso' || g === 'Femorali') && usati['s:' + schemi[0]] && !usati['s:' + schemi[1]] &&
         candidati(schemi[1], q, fam, esclusi).length) schemi.reverse();
     for (var i = 0; i < schemi.length && scelti.length < parti.length; i++) {
@@ -13160,15 +13255,11 @@ function costruisciGiorno(tipo, quota, q, fam, blocco, esclusi, perche, occorren
          Si prende il primo della rotazione non ancora usato, poi gli altri candidati;
          se lo schema è esaurito si passa allo schema dopo. */
       var id = null;
-      /* 27/12: fra gli equivalenti prima un movimento che in settimana non c'è ancora */
-      for (var k = 0; k < giro && !id; k++) {
-        var c1 = cand[(base + k) % giro];
-        if (!usati[famigliaDi(c1)] && !usati['m:' + movimentoDi(c1)] && libero(c1)) id = c1;
-      }
-      for (k = 0; k < cand.length && !id; k++) {
-        var c2 = k < giro ? cand[(base + k) % giro] : cand[k];
-        if (!usati[famigliaDi(c2)] && libero(c2)) id = c2;
-      }
+      /* 27/12: nella settimana prima le porzioni del muscolo meno allenate (capo lungo, poi laterale e mediale), poi un movimento nuovo,
+         poi la rotazione. Restano fuori i candidati molto peggiori del primo (corpo libero quando ci sono i pesi) */
+      var k, inGiro = cand.map(function (x, j) { return j < giro ? cand[(base + j) % giro] : x; });
+      if (!fisso) inGiro = perPorzione(inGiro, usati, function (x) { return allaPari(x, cand[0], q, fam); });
+      for (k = 0; k < inGiro.length && !id; k++) if (!usati[famigliaDi(inGiro[k])] && libero(inGiro[k])) id = inGiro[k];
       /* stessa famiglia già usata: meglio una variante (altra presa, un braccio) che lo stesso esercizio */
       for (k = 0; k < cand.length && !id; k++)
         if (!usati['#' + cand[k]] && libero(cand[k])) id = cand[k];
@@ -13187,7 +13278,7 @@ function costruisciGiorno(tipo, quota, q, fam, blocco, esclusi, perche, occorren
       perche.mancanti[g] = true;
       return;
     }
-    scelti.forEach(function (s) { usati[famigliaDi(s[0])] = 1; usati['#' + s[0]] = 1; usati['s:' + CATALOGO[s[0]].s] = 1; usati['m:' + movimentoDi(s[0])] = 1; });
+    scelti.forEach(function (s) { usati[famigliaDi(s[0])] = 1; usati['#' + s[0]] = 1; usati['s:' + CATALOGO[s[0]].s] = 1; usati['m:' + movimentoDi(s[0])] = 1; contaPorzione(usati, s[0], s[1]); });
     scelti.forEach(function (s) {
       var id = s[0], c = CATALOGO[id];
       var pr = prescrizione(id, fam, q, blocco, primo && c.m && c.a.indexOf('bilanciere') >= 0);
@@ -13386,7 +13477,7 @@ function seriePerEs(q) { var n = q.seriePer | 0; return n >= 2 && n <= 4 ? n : 0
    quando sono tutti a posto, addome (flessione, stabilità, rotazione), trapezio e avambracci, uno per tipo. Mai un movimento già presente. */
 function aggiungiEsercizi(giorni, tipi, target, minuti, prio, q, fam, blocco, esclusi, altri) {
   var n = seriePerEs(q) || 2, usati = {};
-  giorni.forEach(function (gg) { gg.esercizi.forEach(function (e) { usati[famigliaDi(e.ex)] = usati['#' + e.ex] = 1; }); });
+  giorni.forEach(function (gg) { gg.esercizi.forEach(function (e) { usati[famigliaDi(e.ex)] = usati['#' + e.ex] = usati['m:' + movimentoDi(e.ex)] = 1; contaPorzione(usati, e.ex, e.serie); }); });
   /* un giro alla volta su tutte le sedute: il volume che resta si divide, non lo prende tutto la prima */
   for (var giro = 0, messi = 1; giro < 12 && messi; giro++) {
     messi = 0;
@@ -13400,9 +13491,15 @@ function aggiungiEsercizi(giorni, tipi, target, minuti, prio, q, fam, blocco, es
         gg.esercizi.forEach(function (e) { fatti[movimentoDi(e.ex)] = 1; });
         var gia = function (s) { return gg.esercizi.some(function (e) { return CATALOGO[e.ex].s === s; }) ? 1 : 0; };   /* prima il movimento che oggi manca */
         /* prima un esercizio di una famiglia nuova; se manca, una variante mai usata in settimana */
-        [famigliaDi, function (id) { return '#' + id; }].forEach(function (chiave) { (SCHEMI_GRUPPO[gruppi[k]] || [gruppi[k]]).slice().sort(function (a, b) { return gia(a) - gia(b); }).forEach(function (s) { candidati(s, q, fam, esclusi).forEach(function (id) {
-          if (!trovato && !(altri && (CATALOGO[id].m || pieno(ESERCIZI[id].gruppo))) && !usati[chiave(id)] && !fatti[movimentoDi(id)] && (CATALOGO[id].ind || []).every(function (x) { return !target[x] || v[x] + n / 2 <= target[x][1]; })) trovato = id;
-        }); }); });
+        var tutti = [];
+        (SCHEMI_GRUPPO[gruppi[k]] || [gruppi[k]]).slice().sort(function (a, b) { return gia(a) - gia(b); }).forEach(function (s) {
+          var c = candidati(s, q, fam, esclusi);
+          tutti = tutti.concat(perPorzione(c, usati, function (x) { return allaPari(x, c[0], q, fam); }));
+        });
+        [famigliaDi, function (id) { return '#' + id; }].forEach(function (chiave) { tutti.forEach(function (id) {
+          if (!trovato && !(altri && (CATALOGO[id].m || pieno(ESERCIZI[id].gruppo))) && !usati[chiave(id)] && !fatti[movimentoDi(id)] &&
+            (CATALOGO[id].ind || []).every(function (x) { return !target[x] || v[x] + n / 2 <= target[x][1]; })) trovato = id;
+        }); });
         if (!trovato) continue;
         var pr = prescrizione(trovato, fam, q, blocco, false);
         var voce = { ex: trovato, blocco: nomeBlocco(ESERCIZI[trovato].gruppo), serie: n, rip: pr.rip, rir: pr.rir, rec: conRecMinimo(pr.rec, trovato, q.obiettivo) };
@@ -13410,7 +13507,7 @@ function aggiungiEsercizi(giorni, tipi, target, minuti, prio, q, fam, blocco, es
         notaRientro(voce, q);
         gg.esercizi.push(voce);
         if (durataGiorno(gg, true) > minuti) { gg.esercizi.pop(); continue; }
-        usati[famigliaDi(trovato)] = usati['#' + trovato] = 1; messi++;
+        usati[famigliaDi(trovato)] = usati['#' + trovato] = usati['m:' + movimentoDi(trovato)] = 1; contaPorzione(usati, trovato, n); messi++;
         return;
       }
     });
@@ -44868,7 +44965,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmy6cdpqx';
+var BUILD = 'vmy6dh5gl';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -45386,6 +45483,8 @@ function render() {
   });
   var av = document.getElementById('avvisi-via');
   if (av) av.onclick = function () { S.profilo.avvisiNascosti = oggi(); save(); render(); };
+  var rv = document.getElementById('regole-viste');
+  if (rv) rv.onclick = function () { S.profilo.regoleViste = REGOLE_SCHEDA; save(); render(); };
   collegaDolori();
   collegaFogli();
   collegaScelta();
@@ -46247,6 +46346,29 @@ function prossimaSeduta() {
   if (sch) ultimo = ultimaDiScheda(sch);
   return ultimo && ordine.indexOf(ultimo) >= 0 ? ordine[(ordine.indexOf(ultimo) + 1) % ordine.length] : ordine[0];
 }
+/* 27/12 (Luigi): quale parte del muscolo lavora di più, e come cambia se l'esercizio si fa in un altro modo (PORZIONI e MODI in catalogo.js) */
+function cartaMuscolo(id) {
+  var p = PORZIONI[porzioneDi(id)];
+  if (!p) return '';
+  var modi = MODI[id] || [];
+  return '<h2>Che cosa alleni</h2><div class="card es-kv"><div><span>Soprattutto</span><span><b>' + esc(p[0] === 'Core' ? 'Addome' : p[0]) + ':</b> ' + esc(p[1]) + '</span></div>' +
+    '<div><span>Perché</span><span>' + esc(p[2]) + fonti(p[3]) + '</span></div></div>' +
+    (modi.length ? '<details class="card"><summary>Cambia il modo, cambia il muscolo</summary><div class="es-kv">' + modi.map(function (m) {
+      return '<div><span>' + esc(PORZIONI[m[0]][1]) + '</span><span>' + esc(m[1]) + fonti([m[2]]) + ' <span class="dim">pag. ' + esc(m[3]) + '</span></span></div>';
+    }).join('') + '</div></details>' : '');
+}
+
+/* le regole della scheda sono cambiate a metà programma (27/12, deciso con Luigi: subito per tutti, ma detto). Da qui in poi per
+   cambiare scheda si rifà il questionario */
+var REGOLE_SCHEDA = 'porzioni-27-12';
+function riquadroRegole() {
+  if (!S.questionario || suMisura() || S.questionario.mia || S.profilo.regoleViste === REGOLE_SCHEDA || S.questionario.compilato >= '2026-12-28') return '';
+  return '<div class="card"><b>La tua scheda è stata migliorata</b><p>In una seduta non trovi più due versioni dello stesso esercizio, e nella settimana ogni muscolo ' +
+    'si allena nelle sue diverse parti: per il tricipite, il capo lungo e i capi laterale e mediale.' + fonti(['L01', 'A05']) + '</p>' +
+    '<p class="dim">Pesi e storico sono al loro posto. Se vuoi una scheda diversa, rifai il questionario dalle Impostazioni.</p>' +
+    '<button class="ghost" id="regole-viste">Ho capito</button></div>';
+}
+
 function vHome() {
   var fatti = {};
   for (var d in S.log) if (sedutaVera(S.log[d])) fatti[S.log[d].giorno] = d;
@@ -46274,6 +46396,7 @@ function vHome() {
       '<a href="#" data-go="impostazioni">rientra dalle Impostazioni</a> per salvarli anche nel cloud.</div>';
   /* v21: a ogni cambio di blocco, due domande sui dolori */
   h += riquadroControlloDolori();
+  h += riquadroRegole();
   h += riquadroRinnovo();   /* v28: alla scadenza, continuare, caricarne un'altra o farla fare */
 
   /* v15: il conteggio delle settimane scorre sul calendario, non sulle sedute
@@ -47450,6 +47573,7 @@ function vEsercizio() {
   h += pannelloFastidio(e, g);
   if (e.proprio) h += '<button class="ghost" id="proprio-via">' + (e.alPosto ? 'Rimetti ' + esc(((esercizioDi(e.alPosto) || {}).nome || '').toLowerCase()) : 'Togli dalla seduta') + '</button>';
   h += cartaVideo(e.ex, ex);
+  h += cartaMuscolo(e.ex);
   if (ex.setup) {
     var righeSetup = ex.setup.filter(function (r) { return ha('reflusso') || !/reflusso/i.test(r[0] + ' ' + r[1]); });
     if (ex.attrezzo) righeSetup.unshift(['Attrezzo', ex.attrezzo]);
