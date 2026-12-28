@@ -38,20 +38,28 @@ async function costruisci(tela, dir, id, opz, creato) {
 
   /* ---------- corpo ---------- */
   const nb = E.nb, comuni = { forza: { value: .16 }, forza2: { value: .06 }, oq: { value: new Float32Array(nb * 4) }, od: { value: new Float32Array(nb * 4) } };
-  const TESTA = `attribute vec4 ossoI,ossoW,fibra,acceso;uniform vec4 oq[${nb}],od[${nb}];varying vec3 vFib,vMas;vec4 Bq,Bd;
+  const TESTA = `attribute vec4 ossoI,ossoW,fibra,acceso;attribute vec3 corrP,corrN;uniform vec4 oq[${nb}],od[${nb}];varying vec3 vFib,vMas;vec4 Bq,Bd;
     void lega(){ ivec4 i=ivec4(ossoI+.5); vec4 a=oq[i.x]; Bq=a*ossoW.x; Bd=od[i.x]*ossoW.x; float s;
       s=dot(oq[i.y],a)<0.?-ossoW.y:ossoW.y; Bq+=oq[i.y]*s; Bd+=od[i.y]*s; s=dot(oq[i.z],a)<0.?-ossoW.z:ossoW.z; Bq+=oq[i.z]*s; Bd+=od[i.z]*s; s=dot(oq[i.w],a)<0.?-ossoW.w:ossoW.w; Bq+=oq[i.w]*s; Bd+=od[i.w]*s;
       float l=length(Bq); Bq/=l; Bd/=l; }
     vec3 ruota(vec3 v){ return v+2.*cross(Bq.xyz,cross(Bq.xyz,v)+Bq.w*v); }\n`;
-  const POS = 'vec3 q0=position*2.; vec3 transformed=ruota(q0)+2.*(Bq.w*Bd.xyz-Bd.w*Bq.xyz+cross(Bq.xyz,Bd.xyz)); transformed.z=max(transformed.z,.001); vFib=fibra.xyz*64.; vMas=acceso.xyz;';
+  const POS = 'vec3 q0=position*2.+corrP; vec3 transformed=ruota(q0)+2.*(Bq.w*Bd.xyz-Bd.w*Bq.xyz+cross(Bq.xyz,Bd.xyz)); transformed.z=max(transformed.z,.001); vFib=fibra.xyz*64.; vMas=acceso.xyz;';
+  /* 28/12: la pelle simulata (campione/lat_3d.py). Pochi modi sommati punto per punto, solo dove servono; gli esercizi che non li hanno restano come prima */
+  const CORR = [];
+  const correggi = (j, w) => { for (const c of CORR) { const m = c.C[0].length; c.P.fill(0); c.N.fill(0);
+    for (let i = 0; i < m; i++) { let a = 0, b = 0; for (let k = 0; k < 4; k++) { a += c.C[j[k]][i] * w[k]; b += c.D[j[k]][i] * w[k]; } a /= 32767; b /= 127;
+      for (let v = 0, h = c.ci.length, o = i * h * 3; v < h; v++, o += 3) { const d = c.ci[v] * 3; c.P[d] += c.cp[o] * a; c.P[d + 1] += c.cp[o + 1] * a; c.P[d + 2] += c.cp[o + 2] * a; c.N[d] += c.cn[o] * b; c.N[d + 1] += c.cn[o + 1] * b; c.N[d + 2] += c.cn[o + 2] * b; } }
+    c.aP.needsUpdate = c.aN.needsUpdate = true; } };
   const forma = (k, colore, ruv) => {
     const g = new THREE.BufferGeometry(), V = C.v, at = (n, x, norm) => g.setAttribute(n, new THREE.BufferAttribute(x, 4, norm));
     at('position', V['p' + k], true); at('normal', V['n' + k], true); at('fibra', V['f' + k], true); at('ossoI', V['i' + k], false); at('ossoW', V['w' + k], true); at('acceso', E.v['m' + k], true);
+    { const n = V['p' + k].length / 4 * 3, P = new Float32Array(n), N = new Float32Array(n), aP = new THREE.BufferAttribute(P, 3), aN = new THREE.BufferAttribute(N, 3); g.setAttribute('corrP', aP); g.setAttribute('corrN', aN);
+      if (E.corr) { aP.setUsage(THREE.DynamicDrawUsage); aN.setUsage(THREE.DynamicDrawUsage); CORR.push({ P, N, aP, aN, ci: E.v['ci' + k], cp: E.v['cp' + k], cn: E.v['cn' + k], C: E.corr[k][0], D: E.corr[k][1] }); } }
     g.setIndex(new THREE.BufferAttribute(V['t' + k], 1));
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(...colore), roughness: ruv });
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, comuni);
-      s.vertexShader = TESTA + s.vertexShader.replace('#include <beginnormal_vertex>', 'lega(); vec3 objectNormal=ruota(normalize(normal));').replace('#include <begin_vertex>', POS);
+      s.vertexShader = TESTA + s.vertexShader.replace('#include <beginnormal_vertex>', 'lega(); vec3 objectNormal=ruota(normalize(normalize(normal)+corrN));').replace('#include <begin_vertex>', POS);
       s.fragmentShader = 'varying vec3 vFib,vMas;uniform float forza,forza2;\n' + RUMORE + '\n' + s.fragmentShader
         .replace('#include <color_fragment>', `float fr=.5; if(max(vMas.x,vMas.y)>.002) fr=(gn(vFib)+.30*gn(vFib*2.+7.))*.52*(1.-smoothstep(.45,1.5,length(fwidth(vFib))))+.5; float fi=clamp((fr-.30)/.30,0.,1.); float fo=clamp(vMas.x,0.,1.),li=clamp(vMas.y,0.,1.),so=clamp(vMas.z,0.,1.);
           vec3 c1=mix(mix(vec3(.62,.035,.002),vec3(1.,.17,.010),fi),vec3(.22,.008,.001),so),c2=mix(mix(vec3(.60,.13,.045),vec3(.95,.36,.15),fi),vec3(.35,.06,.02),so);
@@ -73,7 +81,7 @@ async function costruisci(tela, dir, id, opz, creato) {
   const vicini = x => { let f = ciclo ? ((x % 1) + 1) % 1 * NP : x * (NP - 1), i = Math.min(Math.floor(f), ciclo ? NP - 1 : NP - 2); f -= i;
     const w = [.5 * (-f + 2 * f * f - f ** 3), .5 * (2 - 5 * f * f + 3 * f ** 3), .5 * (f + 4 * f * f - 3 * f ** 3), .5 * (-f * f + f ** 3)], j = [i - 1, i, i + 1, i + 2].map(k => ciclo ? (k + NP) % NP : Math.max(0, Math.min(NP - 1, k))); return [j, w]; };
   function ossa(x) {
-    const [j, w] = vicini(x), Q = comuni.oq.value, D = comuni.od.value;
+    const [j, w] = vicini(x), Q = comuni.oq.value, D = comuni.od.value; correggi(j, w);
     for (let b = 0; b < nb; b++) {
       const q = [0, 0, 0, 0], t = [0, 0, 0], r = (j[1] * nb + b) * 4;
       for (let k = 0; k < 4; k++) { const o = (j[k] * nb + b) * 4, p = (j[k] * nb + b) * 3; let s = 0; for (let c = 0; c < 4; c++) s += qo[o + c] * qo[r + c]; s = s < 0 ? -w[k] : w[k];
