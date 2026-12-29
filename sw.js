@@ -1,7 +1,7 @@
 /* Service worker: cache-first sull'app, che e' un file solo.
    Il nome della cache cambia a ogni build, quindi una versione nuova
    sostituisce sempre la precedente invece di restare in coda. */
-var CACHE = 'palestra-vmy7t33ms';
+var CACHE = 'palestra-vmy8w3cjq';
 /* Le animazioni degli esercizi fuori scheda arrivano dal CDN e stanno in una
    cache SENZA versione: scaricate una volta, restano anche dopo le build
    successive. Sarebbe un peccato rifarle scaricare a ogni pubblicazione. */
@@ -52,7 +52,7 @@ self.addEventListener('fetch', function (e) {
   if (e.request.url.indexOf('https://cdn.jsdelivr.net/npm/@huggingface/transformers') === 0 ||
       e.request.url.indexOf('https://cdn.jsdelivr.net/npm/onnxruntime-web') === 0) return daCachePermanente(e, CACHE_LIB);
   if (u.origin === location.origin && u.pathname.indexOf('/foto/') >= 0) return daCachePermanente(e, CACHE_FOTO);
-  if (u.origin === location.origin && u.pathname.indexOf('/film/') >= 0) return daCachePermanente(e, CACHE_LIB);   /* nome con l'impronta: non cambia mai */
+  if (u.origin === location.origin && /\/(film|lezioni)\//.test(u.pathname)) return daCachePermanente(e, CACHE_LIB);   /* nome con l'impronta: non cambia mai */
   if (u.origin === location.origin && u.pathname.indexOf('/tre/') >= 0) return daCachePermanente(e, CACHE_TRE);
   /* Le richieste a Open Food Facts non vanno mai in cache: devono passare
      direttamente in rete, e se non c'e' rete deve fallire subito perche'
