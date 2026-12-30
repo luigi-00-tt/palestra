@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
       if (imp.trainer) {
         const s = (await leggi('schede_trainer?select=aggiornata_il&cliente_id=eq.' + u.utente_id))[0];
         if (s && s.aggiornata_il !== ultimo.trainer) {
-          if (ultimo.trainer) messaggi.push({ t: 'Scheda nuova', b: 'Il tuo trainer ti ha mandato la scheda aggiornata.' });
+          if (ultimo.trainer) messaggi.push({ t: 'Scheda nuova', b: 'Chi ti segue ti ha mandato la scheda aggiornata.' });
           ultimo.trainer = s.aggiornata_il;
         }
         // 09/12/2026 (v31, punto 3): anche il menù e i messaggi del trainer; solo se arrivati negli ultimi 30 minuti,
@@ -67,12 +67,12 @@ Deno.serve(async (req) => {
         const recente = (iso: string) => Date.now() - new Date(iso).getTime() < 30 * 60000;
         const d = (await leggi('diete_trainer?select=aggiornata_il&cliente_id=eq.' + u.utente_id))[0];
         if (d && d.aggiornata_il !== ultimo.dieta) {
-          if (recente(d.aggiornata_il)) messaggi.push({ t: 'Menù nuovo', b: 'Il tuo trainer ti ha mandato il menù aggiornato.' });
+          if (recente(d.aggiornata_il)) messaggi.push({ t: 'Menù nuovo', b: 'Chi ti segue ti ha mandato il menù aggiornato.' });
           ultimo.dieta = d.aggiornata_il;
         }
         const msg = (await leggi('messaggi_trainer?select=id,creato_il&dal_trainer=eq.true&cliente_id=eq.' + u.utente_id + '&order=id.desc&limit=1'))[0];
         if (msg && msg.id > (ultimo.msg || 0)) {
-          if (recente(msg.creato_il)) messaggi.push({ t: 'Messaggio dal trainer', b: 'Il tuo trainer ti ha scritto: apri l’app per leggerlo.' });
+          if (recente(msg.creato_il)) messaggi.push({ t: 'Messaggio da chi ti segue', b: 'Apri l’app per leggerlo.' });
           ultimo.msg = msg.id;
         }
       }
