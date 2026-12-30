@@ -43987,29 +43987,9 @@ function radiciMia(t) {
   return normMia(t).split(' ').filter(function (w) { return w.length > 1 && PAROLE_VUOTE_MIA.indexOf(w) < 0; })
     .map(function (w) { return w.length > 4 ? w.replace(/[aeiou]$/, '') : w; });
 }
-var INDICE_MIA = null;
-/* Il nome scritto → l'esercizio del catalogo che gli somiglia di più, o null.
-   Devono esserci quasi tutte le parole del nome dell'app («panca piana») e almeno
-   metà di quelle scritte («panca piana con bilanciere, presa media»). */
-function trovaEsercizio(nome) {
-  var a = radiciMia(nome);
-  if (!a.length) return null;
-  if (!INDICE_MIA) INDICE_MIA = Object.keys(ESERCIZI).map(function (id) {
-    var x = ESERCIZI[id];
-    return { id: id, t: radiciMia(x.nome), tutto: radiciMia(x.nome + ' ' + (x.en || '') + ' ' + id.replace(/-/g, ' ')), lung: x.nome.length };
-  });
-  var c = function (w, lista) { return lista.some(function (z) { return z === w || (w.length > 3 && z.length > 3 && (z.indexOf(w) === 0 || w.indexOf(z) === 0)); }); };
-  var meglio = null;
-  INDICE_MIA.forEach(function (x) {
-    var hitA = a.filter(function (w) { return c(w, x.tutto); }).length / a.length;
-    var hitT = x.t.filter(function (w) { return c(w, a); }).length / Math.max(1, x.t.length);
-    if (!((hitT >= 0.67 && hitA >= 0.5) || (hitA === 1 && hitT >= 0.5))) return;
-    /* a pari merito vince il bilanciere: «panca piana» o «stacco rumeno» senza altro, in palestra, sono col bilanciere */
-    var s = hitA + hitT + (x.t.indexOf('bilancier') >= 0 && a.indexOf('bilancier') < 0 ? 0.05 : 0);
-    if (!meglio || s > meglio.s || (s === meglio.s && x.lung < meglio.lung)) meglio = { id: x.id, s: s, lung: x.lung };
-  });
-  return meglio && meglio.id;
-}
+/* Il nome scritto → l'esercizio del catalogo, o null se non c'è o è ambiguo («leg curl»): allora resta com'è scritto.
+   31/12: lo fa impTrova (importa-schede.js). La somiglianza a parole di prima sbagliava 17 nomi comuni su 125 («deadlift» → dead bug). */
+function trovaEsercizio(nome) { return impTrova(nome) || null; }
 
 /* (?![a-zà-ù]) invece di \b: in JavaScript «ì» non è una lettera per \b */
 var MIA_GIORNI_SETT = /^(luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?![a-zà-ù])/i;
@@ -46758,7 +46738,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmyasbijn';
+var BUILD = 'vmyasm6dn';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -49609,10 +49589,13 @@ function collegaEsercizio() {
   function nuovoBil(n) {
     if (!(n >= 0 && n <= 50) || n === bil) return;
     /* la sbarra del multipower è sempre quella: il peso vale anche per le sedute passate, altrimenti i progressi farebbero un salto finto */
+    var visti = [], sposta = function (l) { (l || []).forEach(function (x) { if (x && x.kg !== undefined && visti.indexOf(x) < 0) { visti.push(x); x.kg = Math.max(0, x.kg - bil + n); } }); };
     (sbarraGuidata(e.ex) ? Object.keys(S.log) : [oggi()]).forEach(function (k) {
       var d = S.log[k];
-      ((d && d.serie && d.serie[e.ex]) || []).forEach(function (x) { if (x && x.kg !== undefined) x.kg = Math.max(0, x.kg - bil + n); });
+      if (d && d.serie) sposta(d.serie[e.ex]);
+      if (d && d.ultimoPrima && sbarraGuidata(e.ex)) sposta(d.ultimoPrima[e.ex]);
     });
+    if (sbarraGuidata(e.ex)) sposta(S.ultimo[e.ex]);   /* da qui escono «l'ultima volta» e il carico consigliato */
     prefEx(e.ex).bil = n;
     save(); render();
   }
