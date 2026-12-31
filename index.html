@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CRwU5puPWDe39gNv96bpOledDw8+GUctSwjJTB4eojc=' 'sha256-oPgqsNMcxbb6pqg2EhVSGknn6JaiTxUGQovx2ndb708=' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/@huggingface/; style-src 'unsafe-inline'; font-src data:; worker-src 'self' blob:; manifest-src 'self'; img-src 'self' data: blob: https://cdn.jsdelivr.net/gh/hasaneyldrm/exercises-dataset@main/ https://musclewiki.com; media-src 'self' blob:; connect-src 'self' blob: data: https://rohltzoghuvzexyvqpwm.supabase.co https://world.openfoodfacts.org https://cdn.jsdelivr.net/npm/@huggingface/ https://huggingface.co https://*.hf.co; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-OtKc61QUsiHICKPUyNlQHERnoxIjx36cKxPutjQZolw=' 'sha256-oPgqsNMcxbb6pqg2EhVSGknn6JaiTxUGQovx2ndb708=' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/@huggingface/; style-src 'unsafe-inline'; font-src data:; worker-src 'self' blob:; manifest-src 'self'; img-src 'self' data: blob: https://cdn.jsdelivr.net/gh/hasaneyldrm/exercises-dataset@main/ https://musclewiki.com; media-src 'self' blob:; connect-src 'self' blob: data: https://rohltzoghuvzexyvqpwm.supabase.co https://world.openfoodfacts.org https://cdn.jsdelivr.net/npm/@huggingface/ https://huggingface.co https://*.hf.co; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0e13">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1854,6 +1854,8 @@ main.es-main { padding-top: 16px; }
 .es-serie-t span { font-size: 13px; text-align: right; }
 .es-serie .serie { background: var(--surface-2); }
 .primary:disabled { opacity: .4; }
+.cap-l { display: grid; gap: 10px; margin-top: 10px; } .cap-r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; } .cap-r > span:first-child { flex: 1 1 130px; display: flex; flex-direction: column; }
+.cap-r input, .cap-r select { color: inherit; font-size: 16px; } .cap-r option { color: initial; } .cap-r input { width: 84px; min-height: 44px; } .cap-r select { min-height: 44px; max-width: 150px; }
 .es-rec { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; margin: 0 0 12px; border: 0;
   color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .es-rec > svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
@@ -37700,7 +37702,7 @@ var AZIONI_COACH = {
   libero: function () { metodiOggi(sedutaCorpoLibero(), 'Seduta a corpo libero, senza attrezzi'); },
   leggera: function () { var g = sedutaDelCoach(), l = logDi(oggi(), true); l.leggera = true; save(); vai('giorno', { giorno: g.id }); toast('Seduta leggera: una serie in meno e più margine'); },
   torna: function () { var l = logDi(oggi(), true); delete l.coach; save(); render(); },
-  scarico: function () { S.profilo.scaricoSett = statoCiclo().settimana; save(); render(); toast('Questa settimana è di scarico: metà delle serie, stessi carichi'); },
+  scarico: function () { S.profilo.scaricoSett = statoCiclo().settimana; save(); render(); toast('Scarico attivo per questa settimana'); },
   kcal: function (d) { correggiKcal(+d); },
   extra: function (k) {
     var q = S.questionario; q.aggiunte = q.aggiunte || {};
@@ -41037,7 +41039,7 @@ function vFine() {
     var r = recordDi(id, oggi());
     /* senza un massimale di prima (serie oltre 10 ripetizioni) o se quelle ripetizioni con quel peso c'erano già, non è un record */
     var gia = Object.keys(S.log).some(function (d) { return d !== oggi() && ((S.log[d].serie || {})[id] || []).some(function (s) { return s && s.fatto && s.kg >= meglio.kg && s.rip >= meglio.rip; }); });
-    if (r.kg && !gia && (meglio.kg > r.kg || (r.rm && meglio.rip <= 10 && Math.round(meglio.kg * (1 + meglio.rip / 30)) > r.rm)))
+    if (r.kg && !gia && (meglio.kg > r.kg || (r.rm && meglio.rip <= 10 && Math.round(meglio.kg * (1 + meglio.rip / 30) * 2) / 2 > r.rm)))
       rec.push([(esercizioDi(id) || { nome: id }).nome, numIt(meglio.kg) + ' kg × ' + meglio.rip]);
   });
   var min = l.inizio && l.fine ? Math.round((l.fine - l.inizio) / 60000) : 0;
@@ -45061,15 +45063,21 @@ function bilancioScheda() {
   });
   var settimane = Math.max(1, Math.floor(giorniTra(inizio, oggi()) / 7)), media = function (l) { return l.reduce(function (a, b) { return a + b; }, 0) / l.length; };
   var voci = [], visti = {};
-  giorniCorrenti().forEach(function (g) { g.esercizi.forEach(function (e) {
+  /* 31/12: gli esercizi dei blocchi fatti davvero. Dopo sei settimane la scheda passa da sola al blocco dopo: guardando solo quello, gli esercizi mai
+     proposti risultavano «saltati spesso» e quelli appena fatti tornavano nella scheda nuova. Un blocco dura meno del periodo: si conta il suo tempo */
+  var tempo = {};
+  for (var w = 1; w <= settimane; w++) { var ib = posizioneSettimana(w).indice; tempo[ib] = (tempo[ib] || 0) + 1; }
+  var fatti = date.map(function (x) { return posizioneSettimana(settAllaData(x)).indice; }), quali = Object.keys(tempo).filter(function (i) { return fatti.indexOf(+i) >= 0; });
+  if (!quali.length) quali = [statoCiclo().indice];
+  quali.forEach(function (i) { SCHEDA.blocchi[i].giorni.forEach(function (g) { g.esercizi.forEach(function (e) {
     if (visti[e.ex]) return; visti[e.ex] = 1;
     var v = es[e.ex] || [], stato = 'poco', delta = 0;
     if (v.length >= 3) {
       delta = media(v.slice(-2)) / media(v.slice(0, v.length > 3 ? 2 : 1)) - 1;
       stato = delta > REGOLE_RINNOVO.soglia ? 'sale' : delta < -REGOLE_RINNOVO.soglia ? 'scende' : 'fermo';
-    } else if (v.length < settimane / 3) stato = 'saltato';
+    } else if (v.length < (tempo[i] || 1) / 3) stato = 'saltato';
     voci.push({ ex: e.ex, orig: e.scambiato || e.ex, volte: v.length, stato: stato, delta: delta, scambiato: e.scambiato });
-  }); });
+  }); }); });
   var n = function (s) { return voci.filter(function (v) { return s.indexOf(v.stato) >= 0; }).length; };
   return { inizio: inizio, settimane: settimane, sedute: sedute, attese: settimane * Math.min(7, giorniCorrenti().length),
            voci: voci, valutati: n(['sale', 'fermo', 'scende']), sale: n(['sale']), fermi: n(['fermo', 'scende']) };
@@ -45081,9 +45089,9 @@ function quandoRinnovare(b) {
   if (b.settimane >= REGOLE_RINNOVO.min && b.settimane < REGOLE_RINNOVO.base && b.valutati >= 4 && b.fermi / b.valutati >= 0.6)
     return { sett: b.settimane, perche: 'Te lo propongo prima delle 6 settimane: ' + b.fermi + ' esercizi su ' + b.valutati + ' sono fermi o in calo.' };
   if (b.settimane >= REGOLE_RINNOVO.base && b.attese && b.sedute / b.attese < 0.6)
-    return { sett: REGOLE_RINNOVO.max, perche: 'Hai fatto ' + b.sedute + ' sedute su circa ' + b.attese + ': la scheda ha ancora da darti, la allungo a 8 settimane.' };
+    return { sett: REGOLE_RINNOVO.max, perche: 'Hai fatto ' + b.sedute + ' sedute su circa ' + b.attese + ': la scheda ha ancora da darti' + (b.settimane < REGOLE_RINNOVO.max ? ', la allungo a 8 settimane.' : '.') };
   if (b.settimane >= REGOLE_RINNOVO.base && b.valutati >= 4 && b.sale / b.valutati >= 0.7)
-    return { sett: REGOLE_RINNOVO.max, perche: 'Stai ancora migliorando in ' + b.sale + ' esercizi su ' + b.valutati + ': la allungo a 8 settimane.' };
+    return { sett: REGOLE_RINNOVO.max, perche: 'Stai ancora migliorando in ' + b.sale + ' esercizi su ' + b.valutati + (b.settimane < REGOLE_RINNOVO.max ? ': la allungo a 8 settimane.' : ', ma dopo ' + b.settimane + ' settimane variare aiuta.') };
   return { sett: REGOLE_RINNOVO.base, perche: '' };
 }
 
@@ -46631,7 +46639,7 @@ function chatRecord(n, q) {
   var R = recordDi(id), nome = esercizioDi(id).nome;
   if (!R.kg) return { html: 'Per <b>' + esc(nome) + '</b> non hai ancora serie registrate con il peso.' };
   return { html: 'Record di <b>' + esc(nome) + '</b>: ' + virgola(R.kg) + ' kg, il ' + dataIt(R.data) + '.' +
-    (R.rm ? ' Il massimale stimato è circa <b>' + R.rm + ' kg</b> (formula di Epley, solo dalle serie fino a 10 ripetizioni)' + fonti(['A50']) + '.' : ''),
+    (R.rm ? ' Il massimale stimato è circa <b>' + virgola(R.rm) + ' kg</b> (formula di Epley, solo dalle serie fino a 10 ripetizioni)' + fonti(['A50']) + '.' : ''),
     azioni: [azioneChat('Apri Progressi', 'progressi')] };
 }
 
@@ -47185,7 +47193,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmybhpebb';
+var BUILD = 'vmybuuslt';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -47951,7 +47959,7 @@ function collega() {
   if (sct) sct.onclick = function () {
     var c = statoCiclo();
     if (c.scarico) { S.profilo.scaricoSett = null; toast('Scarico tolto: serie complete'); }
-    else { S.profilo.scaricoSett = c.settimana; toast('Scarico attivo per questa settimana: metà delle serie'); }
+    else { S.profilo.scaricoSett = c.settimana; toast('Scarico attivo per questa settimana'); }
     save(); render();
   };
 
@@ -48608,9 +48616,11 @@ function riquadroRegole() {
     '<button class="ghost" id="regole-viste">Ho capito</button></div>';
 }
 
+function dalQuestionario() { return (S.questionario && !suMisura() && S.questionario.compilato) || ''; }
 function vHome() {
   var fatti = {};
-  for (var d in S.log) if (sedutaVera(S.log[d])) fatti[S.log[d].giorno] = d;
+  /* con una scheda nuova le lettere sono le stesse ma le sedute no: «l'ultima volta» conta da quando c'è questa */
+  for (var d in S.log) if (sedutaVera(S.log[d]) && d >= dalQuestionario()) fatti[S.log[d].giorno] = d;
   var ultimaData = ultimaDataLog();
   var schedaOggi = schedaDiOggi(), prossimo = prossimaSeduta();
 
@@ -48703,7 +48713,7 @@ function vHome() {
       if (s && s.fatto) { nS++; vol += (+s.kg || 0) * (+s.rip || 0); }
     });
     var minU = lu.inizio && lu.fine ? Math.round((lu.fine - lu.inizio) / 60000) : 0;
-    var gU = giorniCorrenti().filter(function (g) { return g.id === lu.giorno; })[0];
+    var gU = ultimaData >= dalQuestionario() ? giorniCorrenti().filter(function (g) { return g.id === lu.giorno; })[0] : null;
     /* v29 (canvas): quanti esercizi di quella seduta chiedono di salire di carico la prossima volta */
     var daAlzare = gU ? gU.esercizi.filter(function (e) { var sg = sugDi(e); return sg && sg.tipo === 'sali' && sg.kg; }).length : 0;
     h += '<div class="card ultima" role="button" tabindex="0" data-passata="' + ultimaData + '"><div class="riga-t"><b>' + (gU ? /^Seduta /.test(gU.nome) ? 'La ' + esc(gU.nome.charAt(0).toLowerCase() + gU.nome.split(' — ')[0].slice(1)) + ' dell\'ultima volta' : 'L’ultima volta: ' + esc(gU.nome) : 'L\'ultima seduta') +
@@ -48728,8 +48738,9 @@ function vHome() {
        giorniCorrenti().length + ' fatte</span></div><div class="sett7">' + pallini + '</div>';
 
   if (c.scarico) {
-    h += '<div class="hint warm"><b>Settimana di scarico, scelta da te.</b> Stessi carichi, <b>metà ' +
-         'delle serie</b>: le trovi già dimezzate qui sotto. ' +
+    var ridotte = giorniCorrenti().some(function (g) { return g.esercizi.some(function (e) { return serieDi(e) < e.serie; }); });
+    h += '<div class="hint warm"><b>Settimana di scarico, scelta da te.</b> ' + (ridotte ? 'Stessi carichi, <b>metà delle serie</b>: le trovi già dimezzate qui sotto. '
+      : 'La tua scheda ha già 2 serie per esercizio: restano quelle, e questa settimana <b>usa carichi più leggeri</b>. ') +
          '<button class="ghost" id="scarico-toggle">Ho cambiato idea: serie complete</button></div>';
   } else if (c.verifica) {
     h += '<div class="hint warm"><b>Sesta settimana: vuoi lo scarico?</b> Non è più automatico: due ' +
@@ -49021,10 +49032,10 @@ function apriFoto(id, indice) {
 var VIDEO3D_FONTE = 'Corpo: Z-Anatomy / BodyParts3D, licenza CC BY-SA 4.0; pose e attrezzi nostri';
 /* 23/12/2026 (Luigi: «fai in modo che si possa girare in tre dimensioni»): lo stesso corpo dal vivo (tre/corpo3d.js, scritto da
    strumenti/anatomia/web/). MODELLI3D lo scrive build.js: { v: impronta, id: { esercizio: 1 } }. */
-var MODELLI3D = {"v":"efd790f6","id":{"ab-wheel":2,"abductor":2,"abduzione-cavo":2,"abduzione-fianco":2,"adductor-macchina":2,"adduzione-a-terra":2,"adduzione-cavo":2,"affondi-camminati":2,"affondi-fermi":2,"affondi-incrociati":2,"affondi-indietro":2,"affondi-laterali":2,"affondi-sacco":2,"affondi":2,"air-bike":2,"alzate-cavo":2,"alzate-frontali":2,"alzate-laterali-inclinate":2,"alzate-laterali-macchina":2,"alzate-laterali":2,"alzate-scapolari":2,"alzate-y-cavi":2,"aperture-prono":2,"arnold-press":2,"back-lever":2,"balzi-una-gamba":2,"band-pull-apart":2,"bayesian-curl":2,"bear-crawl":2,"belt-squat":2,"bird-dog":2,"body-saw":2,"box-jump":2,"burpee-salto":2,"burpee":2,"calf-donkey":2,"calf-in-piedi-macchina":2,"calf-multipower":2,"calf-pressa":2,"calf-raise":2,"calf-seduto":2,"calf-una-gamba":2,"camminata-inclinata":2,"camminata-laterale-elastico":2,"chest-press-cavo":2,"chest-press-inclinata":2,"chest-press":2,"chest-supported-row":2,"chin-up":2,"clamshell":2,"collo-estensione":2,"collo-flessione":2,"collo-laterale":2,"copenhagen":2,"corde":2,"corsa-facile":2,"corsa-ripetute":2,"corsa-soglia":2,"corsa-tratti":2,"cossack-squat":2,"croci-cavi-bassi":2,"croci-cavi-panca":2,"croci-cavi":2,"croci-inclinate":2,"croci-manubri":2,"crunch-bicicletta":2,"crunch-cavo":2,"crunch-macchina":2,"crunch":2,"curl-alternato":2,"curl-bilanciere":2,"curl-cavi-alti":2,"curl-cavo-basso":2,"curl-cavo-seduto":2,"curl-concentrato":2,"curl-inverso":2,"curl-macchina":2,"curl-manubri":2,"curl-polsi-inverso":2,"curl-polsi":2,"cyclette-reclinata":2,"cyclette":2,"dead-bug":2,"dip-macchina":2,"dip-negativi":2,"dip-panca":2,"dip-petto":2,"dip":2,"drop-jump":2,"ellittica":2,"equilibrio-una-gamba":2,"estensione-in-ginocchio":2,"estensione-schiena-macchina":2,"estensione-tricipiti-macchina":2,"extrarotazione-cavo":2,"extrarotazione-elastico":2,"extrarotazione-manubrio":2,"face-pull":2,"farmer-walk":2,"fire-hydrant":2,"flessione-anca":2,"floor-press-manubri":2,"french-press-manubri":2,"french-press-manubrio":2,"french-press":2,"frog-pump":2,"frog-stand":2,"front-lever-raccolto":2,"front-squat":2,"ginocchia-al-petto-sbarra":2,"ginocchia-parallele":2,"ginocchia-petto-palla":2,"girata":2,"glute-bridge-una-gamba":2,"glute-bridge":2,"glute-ham-raise":2,"goblet-squat":2,"good-morning":2,"hack-squat":2,"hammer-curl-alternato":2,"hammer-curl-cavo":2,"hammer-curl":2,"high-row":2,"hip-hitch":2,"hip-thrust-macchina":2,"hip-thrust":2,"hollow-hold":2,"hop-laterale-una-gamba":2,"hop-ostacoli":2,"hyperextension-45":2,"inclinazione-laterale":2,"incline-curl-alternato":2,"incline-curl":2,"intrarotazione-cavo":2,"inverted-row":2,"jm-press":2,"kettlebell-swing":2,"kickback-cavo":2,"kickback-manubrio":2,"l-sit":2,"lancio-petto":2,"lancio-rotazione":2,"landmine-press":2,"landmine-squat":2,"lat-machine-neutra":2,"lat-machine-supina":2,"lat-machine":2,"leg-curl-cavo":2,"leg-curl-in-piedi":2,"leg-curl-palla":2,"leg-curl-scivolando":2,"leg-curl-sdraiato":2,"leg-curl-seduto":2,"leg-extension-una-gamba":2,"leg-extension":2,"leg-press-orizzontale":2,"leg-press-una-gamba":2,"leg-press":2,"low-row":2,"military-press":2,"mountain-climber":2,"muscle-up-progressione":2,"navetta-cono":2,"nordic-curl":2,"overhead-extension":2,"pallof-press":2,"panca-declinata-manubri":2,"panca-declinata":2,"panca-inclinata-bilanciere":2,"panca-inclinata-manubri":2,"panca-inclinata-multipower":2,"panca-manubri-neutra":2,"panca-manubri":2,"panca-multipower":2,"panca-piana":2,"panca-presa-stretta":2,"pec-deck":2,"pendulum-squat":2,"pike-push-up":2,"pistol-squat":2,"planche-inclinata":2,"plank":2,"po-ago-filo":2,"po-bacino":2,"po-bird-dog":2,"po-caviglia":2,"po-cerniera":2,"po-chin-tuck":2,"po-dentato":2,"po-elevatore":2,"po-equilibrio":2,"po-estensione-panca":2,"po-fianco-bambino":2,"po-flessori-collo":2,"po-flessori":2,"po-foam-roller":2,"po-gatto":2,"po-ginocchia-petto":2,"po-ponte":2,"po-pull-apart":2,"po-punte":2,"po-retrazione":2,"po-rotazione-fianco":2,"po-rotazione-muro":2,"po-rotazione-toracica":2,"po-sbarra":2,"po-scapular-pull-up":2,"po-stipite":2,"po-wall-slide":2,"po-y-panca":2,"preacher-curl-manubrio":2,"preacher-curl":2,"pull-through":2,"pulldown-braccia-tese":2,"pulley-basso":2,"pulley-largo":2,"pullover-macchina":2,"pullover-manubrio":2,"push-jerk":2,"push-press":2,"push-up-arciere":2,"push-up-esplosivo":2,"push-up-inclinati":2,"push-up-piedi-rialzati":2,"push-up-scapolari":2,"push-up-stretti":2,"push-up":2,"pushdown-inverso":2,"pushdown-una-mano":2,"pushdown":2,"rack-pull":2,"rematore-bilanciere":2,"rematore-landmine":2,"rematore-macchina":2,"rematore-manubrio":2,"rematore-mono-cavo":2,"rematore-supino":2,"rematore-t-macchina":2,"reverse-crunch":2,"reverse-fly-cavi":2,"reverse-fly-manubri":2,"reverse-fly":2,"reverse-hyper":2,"ribalta-gomma":2,"risc-affondo-rotazione":2,"risc-cammina":2,"risc-cerchi":2,"risc-yt":2,"rotazione-cavo":2,"rotazione-landmine":2,"rotazione-macchina":2,"russian-twist":2,"salita-fune":2,"saltelli-corda":2,"salti-laterali":2,"salto-in-lungo":2,"scrollate-bilanciere":2,"scrollate-cavo":2,"scrollate-manubri":2,"seal-row":2,"sforbiciate":2,"shoulder-press-macchina":2,"shoulder-press-multipower":2,"shoulder-press":2,"shrimp-squat":2,"side-plank":2,"sissy-squat":2,"sit-up":2,"skierg":2,"skip-sprint":2,"slam-palla":2,"slancio-glutei-cavo":2,"slancio-glutei-macchina":2,"slancio-quadrupedia":2,"slitta-indietro":2,"slitta-spinta":2,"slitta-tirata":2,"sollevamento-anca-fianco":2,"sollevamento-gambe":2,"spider-curl":2,"split-jump":2,"split-squat-bulgaro":2,"squat-bilanciere":2,"squat-corpo-libero":2,"squat-jump":2,"squat-multipower":2,"st-adduttori":2,"st-avambracci":2,"st-bambino":2,"st-cobra":2,"st-collo":2,"st-dorsale-muro":2,"st-dorsali-sbarra":2,"st-femorali":2,"st-flessori-anca":2,"st-glutei":2,"st-obliqui":2,"st-pettorali":2,"st-polpacci":2,"st-quadricipiti":2,"st-spalla":2,"st-tricipiti":2,"stacco-rumeno-manubri":2,"stacco-rumeno":2,"stacco-sumo":2,"stacco-trap-bar":2,"stacco-una-gamba":2,"stacco":2,"step-down":2,"step-up-laterale":2,"step-up":2,"stepper":2,"strappo-manubrio":2,"strappo":2,"superman":2,"tergicristalli":2,"thruster-kettlebell":2,"tibiale":2,"tirata-meta-coscia":2,"tirate-al-mento":2,"toes-to-bar":2,"trasporto-sacco":2,"trasporto-sopra-testa":2,"trasporto-un-lato":2,"trazioni-arciere":2,"trazioni-assistite":2,"trazioni-l-sit":2,"trazioni-negative":2,"trazioni-scapolari":2,"trazioni-zavorrate":2,"trazioni":2,"tuck-jump":2,"turkish-get-up":2,"v-squat":2,"v-up":2,"verticale-muro":2,"verticale-spinte":2,"vogatore":2,"wall-ball":2,"wall-sit":2,"woodchop":2,"wrist-roller":2,"y-sospensione":2,"yoke":2,"zercher-carry":2,"zercher-squat":2,"zottman-curl":2}};
-var VIDEOLEZIONI = {"chest-press-cavo":"chest-press-cavo-5e3b1e35.mp4","chest-press-inclinata":"chest-press-inclinata-d8b18706.mp4","chest-press":"chest-press-75a4ef7c.mp4","croci-cavi-bassi":"croci-cavi-bassi-23c3376e.mp4","croci-cavi-panca":"croci-cavi-panca-52d6e841.mp4","croci-cavi":"croci-cavi-632d0469.mp4","croci-inclinate":"croci-inclinate-4cf4bc70.mp4","croci-manubri":"croci-manubri-82cedc8a.mp4","curl-bilanciere":"curl-bilanciere-c5e2affe.mp4","dip-negativi":"dip-negativi-f0771000.mp4","dip-petto":"dip-petto-2ade56e9.mp4","dip":"dip-de62de15.mp4","floor-press-manubri":"floor-press-manubri-2279a947.mp4","french-press-manubri":"french-press-manubri-610ee2d1.mp4","intrarotazione-cavo":"intrarotazione-cavo-5ff02535.mp4","kickback-manubrio":"kickback-manubrio-68016e77.mp4","lancio-petto":"lancio-petto-033c2718.mp4","overhead-extension":"overhead-extension-e25623f0.mp4","panca-declinata-manubri":"panca-declinata-manubri-be09ca16.mp4","panca-declinata":"panca-declinata-134e9fba.mp4","panca-inclinata-bilanciere":"panca-inclinata-bilanciere-2eba3ed5.mp4","panca-inclinata-manubri":"panca-inclinata-manubri-d4eca2ca.mp4","panca-inclinata-multipower":"panca-inclinata-multipower-f241ded9.mp4","panca-manubri-neutra":"panca-manubri-neutra-3a2182ea.mp4","panca-manubri":"panca-manubri-2303deb7.mp4","panca-multipower":"panca-multipower-f59d1846.mp4","panca-piana":"panca-piana-b29b848f.mp4","pec-deck":"pec-deck-4cfc97c1.mp4","push-up-arciere":"push-up-arciere-71a64f2a.mp4","push-up-inclinati":"push-up-inclinati-72f944cd.mp4","push-up-piedi-rialzati":"push-up-piedi-rialzati-d1035e27.mp4","push-up":"push-up-51f47f41.mp4","pushdown-inverso":"pushdown-inverso-6613a3c1.mp4","pushdown-una-mano":"pushdown-una-mano-99a62d7c.mp4","pushdown":"pushdown-1f256f14.mp4","squat-bilanciere":"squat-bilanciere-3633fea4.mp4"};   /* 29/12: come FILMATI, per lezioni/: 30 secondi con la voce, l'errore e la correzione (campione/lezioni.py) */
+var MODELLI3D = {"v":"0333c912","id":{"ab-wheel":2,"abductor":2,"abduzione-cavo":2,"abduzione-fianco":2,"adductor-macchina":2,"adduzione-a-terra":2,"adduzione-cavo":2,"affondi-camminati":2,"affondi-fermi":2,"affondi-incrociati":2,"affondi-indietro":2,"affondi-laterali":2,"affondi-sacco":2,"affondi":2,"air-bike":2,"alzate-cavo":2,"alzate-frontali":2,"alzate-laterali-inclinate":2,"alzate-laterali-macchina":2,"alzate-laterali":2,"alzate-scapolari":2,"alzate-y-cavi":2,"aperture-prono":2,"arnold-press":2,"back-lever":2,"balzi-una-gamba":2,"band-pull-apart":2,"bayesian-curl":2,"bear-crawl":2,"belt-squat":2,"bird-dog":2,"body-saw":2,"box-jump":2,"burpee-salto":2,"burpee":2,"calf-donkey":2,"calf-in-piedi-macchina":2,"calf-multipower":2,"calf-pressa":2,"calf-raise":2,"calf-seduto":2,"calf-una-gamba":2,"camminata-inclinata":2,"camminata-laterale-elastico":2,"chest-press-cavo":2,"chest-press-inclinata":2,"chest-press":2,"chest-supported-row":2,"chin-up":2,"clamshell":2,"collo-estensione":2,"collo-flessione":2,"collo-laterale":2,"copenhagen":2,"corde":2,"corsa-facile":2,"corsa-ripetute":2,"corsa-soglia":2,"corsa-tratti":2,"cossack-squat":2,"croci-cavi-bassi":2,"croci-cavi-panca":2,"croci-cavi":2,"croci-inclinate":2,"croci-manubri":2,"crunch-bicicletta":2,"crunch-cavo":2,"crunch-macchina":2,"crunch":2,"curl-alternato":2,"curl-bilanciere":2,"curl-cavi-alti":2,"curl-cavo-basso":2,"curl-cavo-seduto":2,"curl-concentrato":2,"curl-inverso":2,"curl-macchina":2,"curl-manubri":2,"curl-polsi-inverso":2,"curl-polsi":2,"cyclette-reclinata":2,"cyclette":2,"dead-bug":2,"dip-macchina":2,"dip-negativi":2,"dip-panca":2,"dip-petto":2,"dip":2,"drop-jump":2,"ellittica":2,"equilibrio-una-gamba":2,"estensione-in-ginocchio":2,"estensione-schiena-macchina":2,"estensione-tricipiti-macchina":2,"extrarotazione-cavo":2,"extrarotazione-elastico":2,"extrarotazione-manubrio":2,"face-pull":2,"farmer-walk":2,"fire-hydrant":2,"flessione-anca":2,"floor-press-manubri":2,"french-press-manubri":2,"french-press-manubrio":2,"french-press":2,"frog-pump":2,"frog-stand":2,"front-lever-raccolto":2,"front-squat":2,"ginocchia-al-petto-sbarra":2,"ginocchia-parallele":2,"ginocchia-petto-palla":2,"girata":2,"glute-bridge-una-gamba":2,"glute-bridge":2,"glute-ham-raise":2,"goblet-squat":2,"good-morning":2,"hack-squat":2,"hammer-curl-alternato":2,"hammer-curl-cavo":2,"hammer-curl":2,"high-row":2,"hip-hitch":2,"hip-thrust-macchina":2,"hip-thrust":2,"hollow-hold":2,"hop-laterale-una-gamba":2,"hop-ostacoli":2,"hyperextension-45":2,"inclinazione-laterale":2,"incline-curl-alternato":2,"incline-curl":2,"intrarotazione-cavo":2,"inverted-row":2,"jm-press":2,"kettlebell-swing":2,"kickback-cavo":2,"kickback-manubrio":2,"l-sit":2,"lancio-petto":2,"lancio-rotazione":2,"landmine-press":2,"landmine-squat":2,"lat-machine-neutra":2,"lat-machine-supina":2,"lat-machine":2,"leg-curl-cavo":2,"leg-curl-in-piedi":2,"leg-curl-palla":2,"leg-curl-scivolando":2,"leg-curl-sdraiato":2,"leg-curl-seduto":2,"leg-extension-una-gamba":2,"leg-extension":2,"leg-press-orizzontale":2,"leg-press-una-gamba":2,"leg-press":2,"low-row":2,"military-press":2,"mountain-climber":2,"muscle-up-progressione":2,"navetta-cono":2,"nordic-curl":2,"overhead-extension":2,"pallof-press":2,"panca-declinata-manubri":2,"panca-declinata":2,"panca-inclinata-bilanciere":2,"panca-inclinata-manubri":2,"panca-inclinata-multipower":2,"panca-manubri-neutra":2,"panca-manubri":2,"panca-multipower":2,"panca-piana":2,"panca-presa-stretta":2,"pec-deck":2,"pendulum-squat":2,"pike-push-up":2,"pistol-squat":2,"planche-inclinata":2,"plank":2,"po-ago-filo":2,"po-bacino":2,"po-bird-dog":2,"po-caviglia":2,"po-cerniera":2,"po-chin-tuck":2,"po-dentato":2,"po-elevatore":2,"po-equilibrio":2,"po-estensione-panca":2,"po-fianco-bambino":2,"po-flessori-collo":2,"po-flessori":2,"po-foam-roller":2,"po-gatto":2,"po-ginocchia-petto":2,"po-ponte":2,"po-pull-apart":2,"po-punte":2,"po-retrazione":2,"po-rotazione-fianco":2,"po-rotazione-muro":2,"po-rotazione-toracica":2,"po-sbarra":2,"po-scapular-pull-up":2,"po-stipite":2,"po-wall-slide":2,"po-y-panca":2,"preacher-curl-manubrio":2,"preacher-curl":2,"pull-through":2,"pulldown-braccia-tese":2,"pulley-basso":2,"pulley-largo":2,"pullover-macchina":2,"pullover-manubrio":2,"push-jerk":2,"push-press":2,"push-up-arciere":2,"push-up-esplosivo":2,"push-up-inclinati":2,"push-up-piedi-rialzati":2,"push-up-scapolari":2,"push-up-stretti":2,"push-up":2,"pushdown-inverso":2,"pushdown-una-mano":2,"pushdown":2,"rack-pull":2,"rematore-bilanciere":2,"rematore-landmine":2,"rematore-macchina":2,"rematore-manubrio":2,"rematore-mono-cavo":2,"rematore-supino":2,"rematore-t-macchina":2,"reverse-crunch":2,"reverse-fly-cavi":2,"reverse-fly-manubri":2,"reverse-fly":2,"reverse-hyper":2,"ribalta-gomma":2,"risc-affondo-rotazione":2,"risc-cammina":2,"risc-cerchi":2,"risc-yt":2,"rotazione-cavo":2,"rotazione-landmine":2,"rotazione-macchina":2,"russian-twist":2,"salita-fune":2,"saltelli-corda":2,"salti-laterali":2,"salto-in-lungo":2,"scrollate-bilanciere":2,"scrollate-cavo":2,"scrollate-manubri":2,"seal-row":2,"sforbiciate":2,"shoulder-press-macchina":2,"shoulder-press-multipower":2,"shoulder-press":2,"shrimp-squat":2,"side-plank":2,"sissy-squat":2,"sit-up":2,"skierg":2,"skip-sprint":2,"slam-palla":2,"slancio-glutei-cavo":2,"slancio-glutei-macchina":2,"slancio-quadrupedia":2,"slitta-indietro":2,"slitta-spinta":2,"slitta-tirata":2,"sollevamento-anca-fianco":2,"sollevamento-gambe":2,"spider-curl":2,"split-jump":2,"split-squat-bulgaro":2,"squat-bilanciere":2,"squat-corpo-libero":2,"squat-jump":2,"squat-multipower":2,"st-adduttori":2,"st-avambracci":2,"st-bambino":2,"st-cobra":2,"st-collo":2,"st-dorsale-muro":2,"st-dorsali-sbarra":2,"st-femorali":2,"st-flessori-anca":2,"st-glutei":2,"st-obliqui":2,"st-pettorali":2,"st-polpacci":2,"st-quadricipiti":2,"st-spalla":2,"st-tricipiti":2,"stacco-rumeno-manubri":2,"stacco-rumeno":2,"stacco-sumo":2,"stacco-trap-bar":2,"stacco-una-gamba":2,"stacco":2,"step-down":2,"step-up-laterale":2,"step-up":2,"stepper":2,"strappo-manubrio":2,"strappo":2,"superman":2,"tergicristalli":2,"thruster-kettlebell":2,"tibiale":2,"tirata-meta-coscia":2,"tirate-al-mento":2,"toes-to-bar":2,"trasporto-sacco":2,"trasporto-sopra-testa":2,"trasporto-un-lato":2,"trazioni-arciere":2,"trazioni-assistite":2,"trazioni-l-sit":2,"trazioni-negative":2,"trazioni-scapolari":2,"trazioni-zavorrate":2,"trazioni":2,"tuck-jump":2,"turkish-get-up":2,"v-squat":2,"v-up":2,"verticale-muro":2,"verticale-spinte":2,"vogatore":2,"wall-ball":2,"wall-sit":2,"woodchop":2,"wrist-roller":2,"y-sospensione":2,"yoke":2,"zercher-carry":2,"zercher-squat":2,"zottman-curl":2}};
+var VIDEOLEZIONI = {"chest-press-cavo":"chest-press-cavo-7af086f2.mp4","chest-press-inclinata":"chest-press-inclinata-6e3e337e.mp4","chest-press":"chest-press-75a4ef7c.mp4","croci-cavi-bassi":"croci-cavi-bassi-fc3ebb3f.mp4","croci-cavi-panca":"croci-cavi-panca-5d7893a8.mp4","croci-cavi":"croci-cavi-b6f8d242.mp4","croci-inclinate":"croci-inclinate-620312aa.mp4","croci-manubri":"croci-manubri-8c33100d.mp4","curl-bilanciere":"curl-bilanciere-c5e2affe.mp4","dip-negativi":"dip-negativi-f0771000.mp4","dip-petto":"dip-petto-2ade56e9.mp4","dip":"dip-de62de15.mp4","floor-press-manubri":"floor-press-manubri-086a975a.mp4","french-press-manubri":"french-press-manubri-729225cb.mp4","french-press-manubrio":"french-press-manubrio-4b22c125.mp4","intrarotazione-cavo":"intrarotazione-cavo-457ad171.mp4","kickback-cavo":"kickback-cavo-a2024487.mp4","kickback-manubrio":"kickback-manubrio-68535ed9.mp4","lancio-petto":"lancio-petto-4d477d66.mp4","overhead-extension":"overhead-extension-e25623f0.mp4","panca-declinata-manubri":"panca-declinata-manubri-eaa512be.mp4","panca-declinata":"panca-declinata-7874042c.mp4","panca-inclinata-bilanciere":"panca-inclinata-bilanciere-a33282aa.mp4","panca-inclinata-manubri":"panca-inclinata-manubri-d9a8ef4e.mp4","panca-inclinata-multipower":"panca-inclinata-multipower-7bfebfc0.mp4","panca-manubri-neutra":"panca-manubri-neutra-ee328dd3.mp4","panca-manubri":"panca-manubri-c479dae1.mp4","panca-multipower":"panca-multipower-d515530d.mp4","panca-piana":"panca-piana-0c387c7b.mp4","pec-deck":"pec-deck-4cfc97c1.mp4","push-up-arciere":"push-up-arciere-71a64f2a.mp4","push-up-inclinati":"push-up-inclinati-72f944cd.mp4","push-up-piedi-rialzati":"push-up-piedi-rialzati-42df66c6.mp4","push-up":"push-up-a262cb0e.mp4","pushdown-inverso":"pushdown-inverso-dfa69795.mp4","pushdown-una-mano":"pushdown-una-mano-25c4b3dc.mp4","pushdown":"pushdown-1f256f14.mp4","squat-bilanciere":"squat-bilanciere-3633fea4.mp4"};   /* 29/12: come FILMATI, per lezioni/: 30 secondi con la voce, l'errore e la correzione (campione/lezioni.py) */
 var nostri = function (id) { return !!VIDEOLEZIONI[id] && location.protocol !== 'file:'; };
-var FILMATI = {"chest-press-cavo":"chest-press-cavo-ab86adff.mp4","chest-press-inclinata":"chest-press-inclinata-04647d65.mp4","chest-press":"chest-press-ee2490c9.mp4","croci-cavi-bassi":"croci-cavi-bassi-9d637159.mp4","croci-cavi-panca":"croci-cavi-panca-f309ef7e.mp4","croci-cavi":"croci-cavi-e577b847.mp4","croci-inclinate":"croci-inclinate-4d56490f.mp4","croci-manubri":"croci-manubri-7febf009.mp4","curl-bilanciere":"curl-bilanciere-8f367995.mp4","dip-negativi":"dip-negativi-37acc67b.mp4","dip-petto":"dip-petto-2eca5ad7.mp4","dip":"dip-110c8951.mp4","floor-press-manubri":"floor-press-manubri-34511482.mp4","french-press-manubri":"french-press-manubri-27e266f9.mp4","intrarotazione-cavo":"intrarotazione-cavo-5c3fa137.mp4","kickback-manubrio":"kickback-manubrio-1a3a60f2.mp4","lancio-petto":"lancio-petto-c28a273c.mp4","overhead-extension":"overhead-extension-835fe189.mp4","panca-declinata-manubri":"panca-declinata-manubri-bd5d0109.mp4","panca-declinata":"panca-declinata-7372200f.mp4","panca-inclinata-bilanciere":"panca-inclinata-bilanciere-9edc6362.mp4","panca-inclinata-manubri":"panca-inclinata-manubri-db9d29ab.mp4","panca-inclinata-multipower":"panca-inclinata-multipower-09e5001c.mp4","panca-manubri-neutra":"panca-manubri-neutra-b9f22d4f.mp4","panca-manubri":"panca-manubri-735d982e.mp4","panca-multipower":"panca-multipower-1858a372.mp4","panca-piana":"panca-piana-ce1e322a.mp4","pec-deck":"pec-deck-ab9ab80e.mp4","push-up-arciere":"push-up-arciere-961e9f36.mp4","push-up-inclinati":"push-up-inclinati-851fa919.mp4","push-up-piedi-rialzati":"push-up-piedi-rialzati-2b924af9.mp4","push-up":"push-up-552262b3.mp4","pushdown-inverso":"pushdown-inverso-b9c30e2f.mp4","pushdown-una-mano":"pushdown-una-mano-dd321445.mp4","pushdown":"pushdown-2d349b1a.mp4","squat-bilanciere":"squat-bilanciere-e36021af.mp4"};   /* 28/12: { esercizio: nome del file in film/ }, lo scrive build.js. Filmati nostri fatti in Blender (strumenti/anatomia/campione) */
+var FILMATI = {"chest-press-cavo":"chest-press-cavo-ab86adff.mp4","chest-press-inclinata":"chest-press-inclinata-04647d65.mp4","chest-press":"chest-press-ee2490c9.mp4","croci-cavi-bassi":"croci-cavi-bassi-9d637159.mp4","croci-cavi-panca":"croci-cavi-panca-f309ef7e.mp4","croci-cavi":"croci-cavi-e577b847.mp4","croci-inclinate":"croci-inclinate-4d56490f.mp4","croci-manubri":"croci-manubri-7febf009.mp4","curl-bilanciere":"curl-bilanciere-8f367995.mp4","dip-negativi":"dip-negativi-37acc67b.mp4","dip-petto":"dip-petto-2eca5ad7.mp4","dip":"dip-110c8951.mp4","floor-press-manubri":"floor-press-manubri-34511482.mp4","french-press-manubri":"french-press-manubri-27e266f9.mp4","french-press-manubrio":"french-press-manubrio-73f4aca1.mp4","intrarotazione-cavo":"intrarotazione-cavo-5c3fa137.mp4","kickback-cavo":"kickback-cavo-a144afc5.mp4","kickback-manubrio":"kickback-manubrio-1a3a60f2.mp4","lancio-petto":"lancio-petto-c28a273c.mp4","overhead-extension":"overhead-extension-835fe189.mp4","panca-declinata-manubri":"panca-declinata-manubri-bd5d0109.mp4","panca-declinata":"panca-declinata-7372200f.mp4","panca-inclinata-bilanciere":"panca-inclinata-bilanciere-9edc6362.mp4","panca-inclinata-manubri":"panca-inclinata-manubri-db9d29ab.mp4","panca-inclinata-multipower":"panca-inclinata-multipower-09e5001c.mp4","panca-manubri-neutra":"panca-manubri-neutra-b9f22d4f.mp4","panca-manubri":"panca-manubri-735d982e.mp4","panca-multipower":"panca-multipower-1858a372.mp4","panca-piana":"panca-piana-ce1e322a.mp4","pec-deck":"pec-deck-ab9ab80e.mp4","push-up-arciere":"push-up-arciere-961e9f36.mp4","push-up-inclinati":"push-up-inclinati-851fa919.mp4","push-up-piedi-rialzati":"push-up-piedi-rialzati-f831ab21.mp4","push-up":"push-up-3d1ba4f7.mp4","pushdown-inverso":"pushdown-inverso-b9c30e2f.mp4","pushdown-una-mano":"pushdown-una-mano-dd321445.mp4","pushdown":"pushdown-2d349b1a.mp4","squat-bilanciere":"squat-bilanciere-e36021af.mp4"};   /* 28/12: { esercizio: nome del file in film/ }, lo scrive build.js. Filmati nostri fatti in Blender (strumenti/anatomia/campione) */
 var VIVO3D = null;   /* { id, tela, api } il corpo sullo schermo: a ogni render() si rimette la stessa tela, non si ricomincia */
 function avvia3d() {
   var posto = document.querySelector('[data-tre]');
@@ -49331,7 +49342,7 @@ function vGiorno() {
   h += '<main>' + riquadro({ tema: 'seduta', posto: giorniCorrenti().indexOf(g), titolo: g.focus.split(' · ').length > 3 ? (/Gambe/.test(g.focus) ? 'Tutto il corpo' : 'Parte alta') : g.focus.replace(/ · /g, ' '), cls: 'fascia', dentro: '<span class="rq-s"></span>' }) + rigaLuogo() + avvisoCoach(g);
   if (altra) h += '<div class="hint">Oggi stai facendo la <b>seduta ' + esc(corso) + '</b>: questa la stai solo guardando.' +
     '<div class="row" style="margin-top:10px"><button class="ghost" data-giorno="' + esc(corso) + '">Torna alla seduta ' + esc(corso) + '</button></div></div>';
-  var ultimaQui = Object.keys(S.log).sort().reverse().filter(function (d) { return d !== oggi() && S.log[d].giorno === g.id; })[0];
+  var ultimaQui = Object.keys(S.log).sort().reverse().filter(function (d) { return d !== oggi() && d >= dalQuestionario() && S.log[d].giorno === g.id; })[0];
   if (ultimaQui) h += '<button class="card es-ult" data-passata="' + ultimaQui + '"><span><b>L’ultima volta</b><span class="dim">' +
     giornoEData(ultimaQui) + ': carichi e ripetizioni</span></span><i>Vedi ›</i></button>';
   var serieTot = 0, serieFatte = 0, exFatti = 0, prossimoEx = null, segmenti = '';
@@ -52468,8 +52479,10 @@ function pannelloPiatto(id) {
     '<p class="dim">Sono ' + virgola(Math.round(f * 100) / 100) + ' porzioni. Dentro: ' +
     ing.map(function (i) { return esc(i[0].toLowerCase()) + ' ' + i[1] + ' g'; }).join(', ') + '.' +
     (pes === 'pronto' ? ' Il peso del piatto cotto è stimato: ' + (P.amido ? esc(P.amido.nome) + ' cuocendo assorbe acqua (resa dalle tabelle CREA)' : 'quello degli ingredienti') + '.' : '') + '</p>' +
-    '<button class="primary" id="piatto-add">Aggiungi alla giornata</button></div>';
+    '<button class="primary" id="piatto-add">Aggiungi ' + aQuando() + '</button></div>';
 }
+/* «ieri a pranzo pasta al sugo»: il piatto o l'alimento scelto dopo va su ieri, e il pulsante lo dice */
+function aQuando() { var d = S.ctx.dataAgg; return !d ? 'alla giornata' : d === piuGiorni(oggi(), -1) ? 'a ieri' : 'al ' + dataIt(d); }
 
 /* Pannello con cui si sceglie quanti grammi: il calcolo e' in proporzione,
    quindi 50 g di pomodori piu' 50 g di mozzarella danno la somma esatta.
@@ -52500,7 +52513,7 @@ function pannelloQuantita(a, i, mod) {
     '<div id="calc-out">' + pastiglieMacro(v) + '</div>' +
     (avv ? '<div class="dim att-r">' + avv + '</div>' : '') +
     '<button class="primary" id="calc-add">' +
-      (mod ? 'Aggiorna la quantit&agrave;' : 'Aggiungi alla giornata') + '</button>' +
+      (mod ? 'Aggiorna la quantit&agrave;' : 'Aggiungi ' + aQuando()) + '</button>' +
     (mod ? '<button class="link-x tolgi" id="calc-del">Togli dalla giornata</button>' : '') +
     '</div>';
 }
@@ -52776,7 +52789,7 @@ function panoramicaDiario(f) {
 function collegaPanoramicaDiario() {
   if (S.vista !== 'diario') return;
   var clic = function (sel, fn) { document.querySelectorAll(sel).forEach(function (n) { n.onclick = function () { fn(n); }; }); };
-  clic('#dr-agg', function () { S.ctx.aggiungi = true; S.ctx.dData = null; render(); window.scrollTo(0, 0); });
+  clic('#dr-agg', function () { S.ctx.aggiungi = true; S.ctx.dData = null; S.ctx.dataAgg = undefined; render(); window.scrollTo(0, 0); });
   clic('#dr-chiudi', function () { S.ctx.aggiungi = false; S.ctx.modifica = undefined; render(); window.scrollTo(0, 0); });
   clic('[data-dr-data]', function (n) { S.ctx.dData = n.dataset.drData === oggi() ? null : n.dataset.drData; render(); });
   clic('[data-pasto-agg]', function (n) { S.ctx.pastoAgg = n.dataset.pastoAgg; render(); });
@@ -53535,8 +53548,9 @@ function collegaDiario() {
         toast(vMod.n + ': ora ' + q + ' g, ' + v.k + ' kcal');
         S.ctx.modifica = undefined;
       } else {
-        g.cibo.push({ n: a.n, q: q, k: v.k, pr: v.pr, c: v.c, f: v.f, fi: v.fi, h: oraPasto() });
-        toast(a.n + ': ' + q + ' g, ' + v.k + ' kcal');
+        (S.ctx.dataAgg ? giornoDiario(S.ctx.dataAgg) : g).cibo.push({ n: a.n, q: q, k: v.k, pr: v.pr, c: v.c, f: v.f, fi: v.fi, h: oraPasto() });
+        toast(a.n + (S.ctx.dataAgg ? ' ' + aQuando() : '') + ': ' + q + ' g, ' + v.k + ' kcal');
+        S.ctx.dataAgg = undefined;
         S.ctx.alim = undefined;
       }
       save();
@@ -53579,9 +53593,11 @@ function collegaDiario() {
     var qi = document.getElementById('q-gr'), nq = qi ? Math.max(1, parseInt(qi.value, 10) || 100) : S.ctx.qta;
     if (nq !== S.ctx.qta) { S.ctx.qta = nq; pannelloPiatto(S.ctx.piatto); }   /* ricalcola con i grammi scritti */
     var v = S.ctx.piattoVal;
-    g.cibo.push({ n: v.n, q: v.q, k: v.k, pr: v.pr, c: v.c, f: v.f, fi: v.fi, piatto: { pesato: v.pesato, ing: v.ing }, h: oraPasto() });
+    var gd = S.ctx.dataAgg ? giornoDiario(S.ctx.dataAgg) : g, ieri = S.ctx.dataAgg ? ' ' + aQuando() : '';
+    S.ctx.dataAgg = undefined;
+    gd.cibo.push({ n: v.n, q: v.q, k: v.k, pr: v.pr, c: v.c, f: v.f, fi: v.fi, piatto: { pesato: v.pesato, ing: v.ing }, h: oraPasto() });
     S.ctx.piatto = undefined; S.ctx.pesato = undefined; S.ctx.qcibo = '';
-    save(); toast(v.n + ' aggiunto: ' + v.k + ' kcal'); render();
+    save(); toast(v.n + ' aggiunto' + ieri + ': ' + v.k + ' kcal'); render();
   };
 
   var cd = document.getElementById('calc-del');
@@ -53753,9 +53769,80 @@ function capisciOra(t) {
   if (!m || +m[1] > 23) return '';
   return String(+m[1]).padStart(2, '0') + ':' + (m[2] || '00');
 }
+/* 31/12: il cibo scritto come si parla. «due uova e una mela» sono due voci; «2 etti», «mezzo litro», «4 gallette» hanno il loro peso;
+   quello che non si capisce si chiede, non si conta 100 g in silenzio. I pesi a pezzo sono quelli delle tabelle (campo ux). */
+var NUMERI_PAROLA = { un: 1, uno: 1, una: 1, mezzo: 0.5, mezza: 0.5, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10 };
+var UNITA_CIBO = [[/^(kg|chil[oi]|kili|kilo)$/, 1000], [/^(etto|etti|hg)$/, 100], [/^(g|gr|grammi|grammo|ml)$/, 1], [/^cl$/, 10], [/^(l|lt|litro|litri)$/, 1000]];
+/* le parole di tutti i giorni che nelle tabelle hanno un nome più lungo */
+var CIBO_COMUNE = { uov: 'Uovo intero', latt: 'Latte intero', past: 'Pasta di semola (cruda)', ris: 'Riso bianco (crudo)', pan: 'Pane comune (bianco)', tonn: 'Tonno al naturale (sgocciolato)', oli: "Olio extravergine d'oliva",
+  yogurt: 'Yogurt bianco intero', poll: 'Petto di pollo', insalat: 'Insalata verde (lattuga)', parmigian: 'Grana o parmigiano', gran: 'Grana o parmigiano', pizz: 'Pizza margherita', salmon: 'Salmone fresco', prosciutt: 'Prosciutto crudo', biscott: 'Biscotti secchi (frollini)' };
+function radiceCibo(w) { return /^pesc[ei]$/.test(w) ? 'pesce!' : w.length > 3 ? w.replace(/[aeiou]$/, '').replace(/h$/, '') : w; }
+function radiciCibo(t) { return senzaAccenti(t).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(function (w) { return w && !/^(di|del|della|dello|dei|delle|degli|d|da|la|il|lo|le|gli|i|un|una|uno|po|piatto|porzione|fett[ae]|scatolett[ae])$/.test(w); }).map(radiceCibo); }
+/* l'alimento delle tabelle (o un tuo prodotto) che corrisponde; null se non c'è una corrispondenza vera */
+function trovaCibo(testo) {
+  var W = radiciCibo(testo), meglio = null, punti = 0, al = catalogo();
+  if (!W.length) return null;
+  if (W.length === 1 && AMIDI[0][0].test(' ' + senzaAccenti(testo))) W = ['past'];
+  var comune = W.length === 1 && CIBO_COMUNE[W[0]];
+  if (comune) return al.filter(function (v) { return v.a.n === comune; })[0] || null;
+  al.forEach(function (v) {
+    var A = radiciCibo(v.a.n), dentro = W.every(function (w) { return A.indexOf(w) >= 0; }), fuori = A.every(function (w) { return W.indexOf(w) >= 0; }), p = 0;
+    if (dentro && fuori) p = 100;
+    else if (dentro && A[0] === W[0]) p = 60 - A.length;
+    else if (fuori && A[0] === W[0]) p = 30 + A.length;
+    if (p > punti) { punti = p; meglio = v; }
+  });
+  return meglio;
+}
+/* un pezzo della frase: { nome, v: voce del catalogo o null, q: grammi o null se non detti, circa } */
+function pezzoCibo(t) {
+  var P = t.trim().replace(/(\d)([a-z])/g, '$1 $2').split(/\s+/), n = null, q = null, circa = false;
+  if (/^\d+(?:[.,]\d+)?$/.test(P[0])) n = parseFloat(P.shift().replace(',', '.')); else if (NUMERI_PAROLA[P[0]] !== undefined) n = NUMERI_PAROLA[P.shift()];
+  var unita = function (w) { var u = UNITA_CIBO.filter(function (x) { return x[0].test(w || ''); })[0]; return u ? u[1] : 0; };
+  if (n !== null && unita(P[0])) { q = n * unita(P.shift()); if (P[0] === 'e' && /^mezz[oa]$/.test(P[1])) { q += q / n / 2; P.splice(0, 2); } }
+  else for (var i = 0; i < P.length - 1 && q === null; i++) if (/^\d+(?:[.,]\d+)?$/.test(P[i]) && unita(P[i + 1])) { q = parseFloat(P[i].replace(',', '.')) * unita(P[i + 1]); P.splice(i, 2); }   /* «petto di pollo 150 g» */
+  var misura = q === null && /^(cucchiai[oi]?|cucchiain[oi]|bicchier[ei]|tazz[ae]|tazzin[ae]|fett[ae]|piatt[oi]|porzion[ei]|scatolett[ae]|manciat[ae]|po)$/.test(P[0] || '') ? P.shift() : '';
+  var nome = P.join(' ').replace(/^(di|del|della|dello|dei|delle|d) /, ''), v = trovaCibo(nome);
+  if (q === null && v && n !== null) {
+    /* a pezzi solo se la tabella dice quanto pesa quel pezzo: «1 mela media ≈ 180 g», «1 cucchiaio ≈ 10 g» */
+    var m = /^1 ([a-zà-ù]+).*?(\d+(?:[.,]\d+)?)\s*(?:g|ml)/i.exec(v.a.ux || '');
+    if (m && (!misura || radiceCibo(senzaAccenti(m[1])) === radiceCibo(misura)) && (misura || !/^(cucchiaio|fetta|tazzina)$/.test(m[1]) || /tazzina/.test(m[1]))) { q = Math.round(n * parseFloat(m[2].replace(',', '.'))); circa = true; }
+  }
+  return { nome: nome, v: v, q: q === null ? null : Math.round(q), circa: circa, alt: v && /crud|cott/.test(nome) ? v.chiave : '' };
+}
+/* pasta e riso pesano il doppio da cotti: se non lo dice, si chiede */
+function versioniCibo(v) {
+  var m = /^(.*) \((crud[ao]|cott[ao])\)$/.exec(v.a.n); if (!m) return null;
+  var l = catalogo().filter(function (x) { return /\((crud[ao]|cott[ao])\)$/.test(x.a.n) && x.a.n.replace(/ \([^)]*\)$/, '') === m[1]; });
+  return l.length > 1 ? l.map(function (x) { return [x.chiave, /crud/.test(x.a.n) ? 'pesato crudo' : 'pesato cotto']; }) : null;
+}
+function capisciPasto(t) {
+  var pasto = (/\b(colazione|pranzo|cena|spuntino|merenda)\b/.exec(t) || [])[1] || (/\bieri sera\b|\bstasera\b/.test(t) ? 'cena' : /stamattina|ieri mattina/.test(t) ? 'colazione' : ''), h = capisciOra(t);
+  if (pasto === 'spuntino') pasto = 'merenda';
+  var corpo = t.replace(/\b(l'altro ieri|altro ieri|ieri|oggi|stasera|stamattina|sera|mattina)\b/g, ' ').replace(/\b(?:alle|ore|verso le)\s+\d{1,2}(?:[:.,]\d{2})?\b/g, ' ').replace(/\b(a |per |di )?(colazione|pranzo|cena|spuntino|merenda)\b:?/g, ' ')
+    .replace(/\b(ho|abbiamo)? ?(mangiato|bevuto|preso|fatto)\b/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(con|a|per) /, '').replace(/[.!]$/, '');
+  if (corpo.length < 3) return null;
+  var intero = pezzoCibo(corpo), pezzi = corpo.replace(/\be mezz([oa])\b/g, '§$1').split(/\s*(?:,(?!\d)|;|\+|\be\b|\bcon\b|\bpiu\b|\bpoi\b)\s*/).filter(Boolean).map(function (x) { return pezzoCibo(x.replace(/§/g, 'e mezz')); });
+  var uguale = intero.v && radiciCibo(intero.nome).sort().join() === radiciCibo(intero.v.a.n).sort().join();
+  if (pezzi.length < 2 || uguale) pezzi = [intero];
+  /* «salmone e patate», «pasta al sugo»: se è il nome di un piatto e non un elenco con le quantità, si sceglie fra i piatti */
+  var trovati = pezzi.filter(function (x) { return x.v; }).length, quanti = pezzi.filter(function (x) { return x.q !== null; }).length;
+  var preparato = / (al|allo|alla|alle|agli|ai|all) |all'/.test(' ' + corpo + ' ') && !uguale;
+  if (preparato && pezzi.length === 1 || trovati < pezzi.length && quanti < 2 || pezzi.length > 1 && quanti < 2) {
+    var nome = pezzi.length > 1 ? corpo.replace(/^[\d.,]+\s*[a-z]*\s+(di )?/, '') : intero.nome, np = piattiTrovati(nome).length;
+    if (np) return { tipo: 'piatti', nome: nome, q: (pezzi[0].q || intero.q) || null, np: np, pasto: pasto, h: h };
+  }
+  return trovati ? { tipo: 'pasto', voci: pezzi, pasto: pasto, h: h } : null;
+}
+function quandoPasto(c) { var o = oggi(); return (c.d === o ? '' : c.d === piuGiorni(o, -1) ? 'ieri' : 'il ' + dataIt(c.d)) + (c.pasto ? (c.d === o ? '' : ', ') + (c.pasto === 'merenda' ? 'spuntino' : c.pasto) : ''); }
+
 function capisciTesto(frase) {
   var t = senzaAccenti(frase).trim();
   if (!t) return null;
+  var quando = /altro ieri|avantieri/.test(t) ? piuGiorni(oggi(), -2) : /\bieri\b/.test(t) ? piuGiorni(oggi(), -1) : oggi(), giornoT = quando === oggi() ? 'oggi' : quando === piuGiorni(oggi(), -1) ? 'ieri' : dataIt(quando);
+  /* 0. il peso: «peso 61,5», «ieri pesavo 62 kg» */
+  var kgp = t.match(/\bpes(?:o|avo|ato)\b\D{0,12}(\d{2,3}(?:[.,]\d+)?)\s*(?:kg|chili)?$/);
+  if (kgp) { var kp = parseFloat(kgp[1].replace(',', '.')); if (kp > 30 && kp < 250) return { tipo: 'peso', kg: kp, d: quando, testo: 'Peso: ' + numIt(kp) + ' kg, ' + giornoT }; }
   /* 1. allenamento: «panca 4x8 60 kg» */
   var sr = t.match(/(\d+)\s*[x×*]\s*(\d+)/);
   if (sr && typeof giorniCorrenti === 'function') {
@@ -53768,37 +53855,39 @@ function capisciTesto(frase) {
       return { tipo: 'serie', ex: ex, serie: +sr[1], rip: +sr[2], kg: kg ? parseFloat(kg[1].replace(',', '.')) : undefined,
         testo: esercizioDi(ex).nome + ': ' + sr[1] + ' serie da ' + sr[2] + (kg ? ' con ' + kg[1] + ' kg' : '') + ', registrate oggi' };
     }
+    /* «panca 3x8» con la panca fuori scheda non è un pancake */
+    if (parole.length && !/\d\s*[x×*]\s*\d+\s*(g|gr|grammi|ml)\b/.test(t)) return { tipo: 'niente', testo: 'Non trovo «' + parole.join(' ') + '» nella tua scheda: apri l’esercizio e segna lì le serie.' };
   }
   /* 2. sintomo */
   var s = PAROLE_SINTOMI.filter(function (p) { return t.indexOf(p[0]) >= 0; })[0];
-  if (s && !PAROLE_AGENDA.test(t)) return { tipo: 'sintomo', nome: s[1], ora: capisciOra(t) || oraAdesso(), frase: frase.trim(),
-    testo: 'Sintomo: ' + s[1] + ', alle ' + (capisciOra(t) || oraAdesso()) + ', nelle note di oggi' };
-  /* 3. impegno o promemoria */
-  var d = capisciData(t), h = capisciOra(t);
+  if (s && !PAROLE_AGENDA.test(t)) { var os = capisciOra(t) || (quando === oggi() ? oraAdesso() : '');
+    return { tipo: 'sintomo', nome: s[1], ora: os, d: quando, frase: frase.trim(), testo: 'Sintomo: ' + s[1] + (os ? ', alle ' + os : '') + ', nelle note di ' + giornoT }; }
+  /* 3. impegno o promemoria. «Cena con Marco» è un impegno, «cena con pollo e patate» no */
+  var d = capisciData(t), h = capisciOra(t), pp = capisciPasto(t);
   var cibo = /\b(\d+)\s*(g|gr|grammi)\b|colazione|pranzo|cena|spuntino|merenda|mangiat|bevut/.test(t) && !/ con /.test(t);
-  if (PAROLE_AGENDA.test(t) || ((d || h) && !cibo)) {
+  var conCibo = pp && !h && /(cena|pranzo) con/.test(t) && !PAROLE_AGENDA.test(t.replace(/(cena|pranzo) con/g, ' '));
+  if (!conCibo && quando === oggi() && (PAROLE_AGENDA.test(t) || ((d || h) && !cibo && !pp))) {
     d = d || dataIso(new Date());
     var testo = frase.trim().replace(/^(ricordami di|ricordami|promemoria:?)\s*/i, '');
     return { tipo: 'agenda', d: d, h: h, t: testo.charAt(0).toUpperCase() + testo.slice(1),
       testo: 'In agenda: «' + testo + '», ' + (d === dataIso(new Date()) ? 'oggi' : dataIt(d)) + (h ? ' alle ' + h : '') };
   }
-  /* 4. cibo: i grammi e il piatto o l'alimento che combacia (R24) */
-  var gr = t.match(/(\d+)\s*(?:g|gr|grammi)\b/), q = gr ? +gr[1] : 100;
-  var nome = t.replace(/\b(\d+)\s*(?:g|gr|grammi)\b/, ' ').replace(/\b(a |per )?(colazione|pranzo|cena|spuntino|merenda)\b|\bho mangiato\b|\bho bevuto\b|\bdi\b|\bun[ao]?\b|\bdel(la|lo)?\b/g, ' ').replace(/\s+/g, ' ').trim();
-  if (nome.length >= 3) {
-    /* un alimento che comincia con quelle parole vince («yogurt greco»); poi un piatto con tutte le parole; poi un alimento simile */
-    var pulisci = function (x) { return senzaAccenti(x).replace(/\b(di|del|della|dello|un|una|uno)\b/g, ' ').replace(/\s+/g, ' ').trim(); };
-    var al = catalogo(), esatto = al.filter(function (v) { return pulisci(v.a.n).indexOf(nome) === 0; })[0];
-    var np = !esatto ? piattiTrovati(nome).length : 0;
+  /* 4. cibo */
+  if (pp) {
+    pp.d = quando; var qp = quandoPasto(pp);
     /* i piatti li sceglie la persona fra quelli che combaciano (deciso con Luigi il 3/11) */
-    if (np) return { tipo: 'piatti', nome: nome, q: q, testo: 'Cibo: «' + nome + '», ' + q + ' g. ' + (np === 1 ? 'C’è un piatto che combacia: toccalo' : 'Scegli il piatto fra i ' + np + ' che combaciano') + ', poi di’ che cosa hai pesato.' };
-    var a = esatto || al.filter(function (v) { return senzaAccenti(v.a.n).indexOf(nome) >= 0 || nome.indexOf(senzaAccenti(v.a.n).split(' ')[0]) >= 0; })[0];
-    if (a) return { tipo: 'alimento', chiave: a.chiave, q: q, testo: 'Cibo: ' + a.a.n + ', ' + q + ' g' };
+    pp.testo = pp.tipo === 'piatti' ? 'Cibo' + (qp ? ' (' + qp + ')' : '') + ': «' + pp.nome + '»' + (pp.q ? ', ' + pp.q + ' g' : '') + '. ' + (pp.np === 1 ? 'C’è un piatto che combacia: toccalo' : 'Scegli il piatto fra i ' + pp.np + ' che combaciano') + ', poi di’ che cosa hai pesato.'
+      : 'Ho capito' + (qp ? ' (' + qp + ')' : '') + ':';
+    return pp;
   }
-  return { tipo: 'niente', testo: 'Non ho capito. Prova così: «pranzo 100 g di pasta al sugo», «domani dentista alle 10», «bruciore dopo cena», «panca 4x8 60 kg».' };
+  return { tipo: 'niente', testo: 'Non ho capito. Prova così: «pranzo 100 g di pasta al sugo», «due uova e una mela», «domani dentista alle 10», «bruciore dopo cena», «panca 4x8 60 kg».' };
 }
 function eseguiCapito(c) {
   var d = oggi();
+  if (c.tipo === 'peso') {
+    if (c.d === d) segnaPeso(c.kg); else (S.profilo.pesate = S.profilo.pesate || {})[c.d] = c.kg;
+    save(); toast('Peso segnato: ' + numIt(c.kg) + ' kg'); return;
+  }
   if (c.tipo === 'serie') {
     if (!S.log[d]) S.log[d] = { giorno: null, serie: {} };
     /* v28: se oggi non c'è ancora una seduta, vale la prima della scheda che ha questo esercizio */
@@ -53806,30 +53895,67 @@ function eseguiCapito(c) {
       var gg = giorniCorrenti().filter(function (x) { return x.esercizi.some(function (e) { return e.ex === c.ex; }); })[0];
       if (gg) S.log[d].giorno = gg.id;
     }
+    if (!S.log[d].serie) S.log[d].serie = {};
     var arr = S.log[d].serie[c.ex] = S.log[d].serie[c.ex] || [];
     for (var i = 0; i < c.serie; i++) arr.push({ kg: c.kg, rip: c.rip, fatto: true, t: Date.now() });
+    /* come dalla pagina dell'esercizio: da qui escono «l'ultima volta» e il carico consigliato */
+    var up = S.log[d].ultimoPrima = S.log[d].ultimoPrima || {};
+    if (!(c.ex in up)) up[c.ex] = S.ultimo[c.ex] || null;
+    S.ultimo[c.ex] = arr.filter(function (x) { return x && x.fatto; }).map(function (x) { return { kg: x.kg, rip: x.rip }; });
     save(); toast('Registrate ' + c.serie + ' serie'); return;
   }
   if (c.tipo === 'sintomo') {
-    var g = giornoDiario(d);
-    g.note = (g.note ? g.note + '\n' : '') + c.ora + ' ' + c.frase;
-    save(); toast('Messo nelle note di oggi'); return;
+    var g = giornoDiario(c.d || d);
+    g.note = (g.note ? g.note + '\n' : '') + (c.ora ? c.ora + ' ' : '') + c.frase;
+    save(); toast('Messo nelle note di ' + (c.d && c.d !== d ? (c.d === piuGiorni(d, -1) ? 'ieri' : dataIt(c.d)) : 'oggi')); return;
   }
   if (c.tipo === 'agenda') {
     S.agenda = (S.agenda || []).concat([{ id: Date.now().toString(36), d: c.d, h: c.h, t: c.t, fatto: false }]);
     save(); toast('Messo in agenda'); return;
   }
   S.ctx.qcibo = '';
-  if (c.tipo === 'piatti') { S.ctx.qcibo = c.nome; S.ctx.qtaPiatto = c.q; }
-  if (c.tipo === 'alimento') { S.ctx.alim = c.chiave; S.ctx.qta = c.q; }
+  if (c.tipo === 'piatti') { S.ctx.qcibo = c.nome; S.ctx.qtaPiatto = c.q || undefined; if (c.pasto) S.ctx.pastoAgg = c.pasto; S.ctx.dataAgg = c.d === d ? undefined : c.d; }
+  if (c.tipo === 'pasto') {
+    var dove = giornoDiario(c.d), tot = 0, messe = 0, ora = c.h || (c.pasto ? { colazione: '08:00', pranzo: '13:00', merenda: '17:00', cena: '20:00' }[c.pasto] : oraPasto());
+    if (c.pasto && c.d === d && !c.h && c.pasto === pastoDiAdesso()) ora = oraAdesso();
+    c.voci.forEach(function (x) {
+      if (!x.v || !x.q) return;
+      var v = calcolaAlimento(x.v.a, x.q);
+      dove.cibo.push({ n: x.v.a.n, q: x.q, k: v.k, pr: v.pr, c: v.c, f: v.f, fi: v.fi, h: ora }); tot += v.k; messe++;
+    });
+    save(); toast((messe === 1 ? '1 cibo aggiunto' : messe + ' cibi aggiunti') + (c.d === d ? '' : ' a ' + (c.d === piuGiorni(d, -1) ? 'ieri' : dataIt(c.d))) + ': ' + tot + ' kcal');
+  }
+}
+/* le voci capite, una per riga, coi grammi da correggere: vuoti dove non li ha detti */
+function righePasto(c) {
+  return '<div class="cap-l">' + c.voci.map(function (x, i) {
+    if (!x.v) return '<p class="cap-r"><span>«' + esc(x.nome) + '»</span><span class="dim">non lo trovo: cercalo qui sotto</span></p>';
+    var alt = versioniCibo(x.v);
+    return '<div class="cap-r"><span><b>' + esc(x.v.a.n.replace(/ \((crud|cott)[ao]\)$/, alt ? '' : '/*__JS__*/')) + '</b>' + (x.circa ? '<span class="dim">peso medio, correggilo se serve</span>' : '') + '</span>' +
+      (alt ? '<select data-cap-alt="' + i + '" aria-label="Pesato crudo o cotto?">' + (x.alt ? '' : '<option value="">crudo o cotto?</option>') + alt.map(function (y) { return '<option value="' + y[0] + '"' + (x.alt === y[0] ? ' selected' : '') + '>' + y[1] + '</option>'; }).join('') + '</select>' : '') +
+      '<label><input type="number" inputmode="numeric" min="1" data-cap-g="' + i + '" value="' + (x.q || '') + '" placeholder="quanti?" aria-label="Grammi di ' + esc(x.v.a.n) + '"> g</label></div>';
+  }).join('') + '</div>';
+}
+/* legge le caselle; torna la prima cosa che manca, o '' */
+function leggiPasto(c) {
+  var manca = '';
+  c.voci.forEach(function (x, i) {
+    if (!x.v) return;
+    var g = document.querySelector('[data-cap-g="' + i + '"]'), a = document.querySelector('[data-cap-alt="' + i + '"]');
+    if (g) x.q = Math.round(+g.value) || null;
+    if (a && a.value) { x.alt = a.value; x.v = { chiave: a.value, a: voceCatalogo(a.value) }; }
+    if (!manca && !x.q) manca = 'Scrivi quanti grammi di ' + x.v.a.n.toLowerCase().replace(/ \(.*/, '');
+    if (!manca && a && !a.value) manca = 'Dimmi se l’hai pesato crudo o cotto: cambia il conto';
+  });
+  return manca;
 }
 function riquadroCapisci() {
   var c = S.ctx.capito;
   return '<div class="card capisci"><label class="field"><span>Scrivi cosa è successo</span>' +
-    '<input type="text" id="capisci-t" placeholder="es. pranzo 100 g di pasta al sugo" value="' + esc(S.ctx.capisciT || '') + '"></label>' +
+    '<input type="text" id="capisci-t" placeholder="es. due uova e una mela" value="' + esc(S.ctx.capisciT || '') + '"></label>' +
     pulsanteVoce() +   /* v29: Whisper nostro (voce.js), non più il microfono della tastiera */
-    (c ? '<div class="hint">' + esc(c.testo) + '</div>' + (c.tipo !== 'niente' ?
-      '<div class="pan-azioni"><button class="primary" id="capisci-ok">Va bene</button><button class="ghost" id="capisci-no">Annulla</button></div>' : '') :
+    (c ? '<div class="hint">' + esc(c.testo) + (c.tipo === 'pasto' ? righePasto(c) : '') + '</div>' + (c.tipo !== 'niente' ?
+      '<div class="pan-azioni"><button class="primary" id="capisci-ok">' + (c.tipo === 'pasto' ? 'Aggiungi' : 'Va bene') + '</button><button class="ghost" id="capisci-no">Annulla</button></div>' : '') :
       '<button class="ghost" id="capisci-vai">Capisci</button>') + '</div>';
 }
 function vAgenda() {
@@ -53860,7 +53986,10 @@ function collegaCapisci() {
   inp.oninput = function () { S.ctx.capisciT = inp.value; if (S.ctx.capito) { S.ctx.capito = null; } };
   var b = document.getElementById('capisci-vai'); if (b) b.onclick = vai;
   var ok = document.getElementById('capisci-ok');
-  if (ok) ok.onclick = function () { eseguiCapito(S.ctx.capito); S.ctx.capito = null; S.ctx.capisciT = ''; render(); };
+  if (ok) ok.onclick = function () {
+    var manca = S.ctx.capito.tipo === 'pasto' ? leggiPasto(S.ctx.capito) : '';
+    if (manca) return toast(manca);
+    eseguiCapito(S.ctx.capito); S.ctx.capito = null; S.ctx.capisciT = ''; render(); };
   var no = document.getElementById('capisci-no');
   if (no) no.onclick = function () { S.ctx.capito = null; render(); };
 }
@@ -54034,7 +54163,8 @@ function serieFatteSettimana() { return serieFra(piuGiorni(oggi(), -6), oggi()).
 /* il valore di un esercizio, seduta per seduta: massimale stimato se in quella storia c'è sempre (serie fino a 10 ripetizioni, A50), se no il peso più alto */
 function andamentoForza(id, da) {
   var st = storiaEsercizio(id).filter(function (x) { return x.d >= da; }), rm = st.every(function (x) { return x.rm; });
-  return { rm: rm, p: st.map(function (x) { return { d: x.d, v: rm ? x.rm : x.kg }; }) };
+  if (st.some(function (x) { return x.kg; })) st = st.filter(function (x) { return x.kg; });   /* chi aggiunge una zavorra riparte da lì */
+  return { rm: rm, p: st.map(function (x) { return { d: x.d, v: rm ? x.rm : x.kg || x.rip }; }) };
 }
 /* per ogni esercizio fatto almeno 3 volte nel periodo: variazione fra la media delle prime due e delle ultime due volte (una giornata storta non decide) */
 function variazioni(da) {
@@ -54143,7 +54273,7 @@ function recordDi(id, salta) {
     ((S.log[d].serie || {})[id] || []).forEach(function (s) {
       if (!s || !s.fatto || !(s.kg > 0)) return;
       if (s.kg > r.kg) { r.kg = s.kg; r.data = d; }
-      if (s.rip >= 1 && s.rip <= 10) r.rm = Math.max(r.rm, Math.round(s.kg * (1 + s.rip / 30)));
+      if (s.rip >= 1 && s.rip <= 10) r.rm = Math.max(r.rm, Math.round(s.kg * (1 + s.rip / 30) * 2) / 2);
     });
   });
   return r;
@@ -54273,7 +54403,7 @@ function vistaForza() {
   var resto = Object.keys(S.ultimo).filter(function (id) { return esercizioDi(id) && !l.some(function (x) { return x.id === id; }); });
   if (resto.length) h += '<details class="card"><summary>Altri esercizi registrati, ' + resto.length + '</summary><div class="pr-lista">' + resto.map(function (id) { return rigaForza({ id: id, ex: esercizioDi(id), p: [], rm: 0 }); }).join('') + '</div></details>';
   var tot = sommarioSedute().reduce(function (a, r) { return [a[0] + r.kg, a[1] + r.serie]; }, [0, 0]);
-  return h + '<p class="dim">Il confronto è fra le prime due e le ultime due volte del periodo. Fino a 10 ripetizioni si usa il massimale stimato' + fonteSpan(['A50']) + ', altrimenti il peso più alto.' + (!tot[0] ? '' : ' In tutto hai sollevato ' + virgola((tot[0] / 1000).toFixed(1)) + ' tonnellate in ' + migliaia(tot[1]) + ' serie.') + '</p>';
+  return h + '<p class="dim">Il confronto è fra le prime due e le ultime due volte del periodo. Fino a 10 ripetizioni si usa il massimale stimato' + fonteSpan(['A50']) + ', altrimenti il peso più alto; a corpo libero le ripetizioni.' + (!tot[0] ? '' : ' In tutto hai sollevato ' + virgola((tot[0] / 1000).toFixed(1)) + ' tonnellate in ' + migliaia(tot[1]) + ' serie.') + '</p>';
 }
 function rigaForza(x) {
   var s = S.ultimo[x.id] || [], kg = Math.max.apply(null, s.map(function (y) { return +y.kg || 0; }).concat(0)), r = recordDi(x.id);
@@ -54317,7 +54447,12 @@ function vistaCorpo() {
    seduta per seduta, i record in giallo, le ultime sedute con carico e ripetizioni. */
 function storiaEsercizio(id) {
   return Object.keys(S.log).sort().map(function (d) {
-    var ss = ((S.log[d].serie || {})[id] || []).filter(function (x) { return x && x.fatto && x.kg > 0; });
+    var fatte = ((S.log[d].serie || {})[id] || []).filter(function (x) { return x && x.fatto; }), ss = fatte.filter(function (x) { return x.kg > 0; });
+    /* a corpo libero e a tempo i chili non ci sono: contano ripetizioni o secondi, altrimenti chi si allena così non vede mai un progresso */
+    if (!ss.length && senzaChili(id)) {
+      fatte = fatte.filter(function (x) { return x.rip > 0; });
+      return fatte.length ? { d: d, g: S.log[d].giorno, kg: 0, rm: 0, rip: Math.max.apply(null, fatte.map(function (x) { return x.rip; })), serie: fatte } : null;
+    }
     if (!ss.length) return null;
     var rm = 0, kg = 0;
     ss.forEach(function (x) { kg = Math.max(kg, x.kg); if (x.rip >= 1 && x.rip <= 10) rm = Math.max(rm, x.kg * (1 + x.rip / 30)); });
@@ -54330,8 +54465,12 @@ function vGrafico() {
   var st = storiaEsercizio(id), conRm = st.filter(function (x) { return x.rm; });
   var h = '<header><button class="back" data-back="1" aria-label="Indietro"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
     '<div class="tt"><span class="sub gr-gruppo"><i style="background:' + (COLORE_GRUPPO[ex.gruppo] || 'var(--accent)') + '"></i>' + esc(ex.gruppo || '') + '</span><h1>' + esc(ex.nome) + '</h1></div></header><main class="pr">';
-  if (!conRm.length) {
-    h += '<p class="dim">Il grafico compare dopo la prima serie fatta con 10 ripetizioni o meno: da lì si stima il massimale ' + fonteSpan(['A50']) + '.</p>';
+  if (!st.length) h += '<p class="dim">Il grafico compare dopo la prima seduta segnata.</p>';
+  else if (!conRm.length) {
+    /* niente massimale: sopra le 10 ripetizioni si guarda il peso, a corpo libero le ripetizioni, nelle tenute i secondi */
+    var conKg = st.filter(function (x) { return x.kg; }), unita = conKg.length ? 'kg' : eserciziATempo()[id] ? 'secondi' : 'ripetizioni';
+    h += '<p class="dim">' + (conKg.length ? 'Il peso più alto di ogni seduta: sopra le 10 ripetizioni il massimale non si stima bene' + fonteSpan(['A50']) + '.' : 'La serie migliore di ogni seduta, in ' + unita + '.') + '</p><div class="card">' +
+      lineaViva('rm', (conKg.length ? conKg : st).slice(-40).map(function (x) { return { d: x.d, v: x.kg || x.rip }; }), { nome: 'La serie migliore, seduta per seduta', unita: unita }) + '</div>';
   } else {
     h += '<p class="dim">Massimale stimato seduta per seduta, in chili' + fonteSpan(['A50']) + '. Tocca la linea per leggere ogni punto.' +
       (CATALOGO[id] && CATALOGO[id].s === 'hinge' ? ' Negli stacchi il massimale vero è spesso più alto: nello studio la formula lo sottostimava di circa il 10%.' : '') + '</p>';
@@ -54342,7 +54481,7 @@ function vGrafico() {
     h += '<h2>Ultime sedute</h2><div class="card gr-sedute">' + st.slice(-6).reverse().map(function (x) {
       var g = giornoDi(x.g), kgs = x.serie.map(function (s) { return s.kg; }), ugu = kgs.every(function (k) { return k === kgs[0]; });
       return '<div class="gr-riga"><span>' + dataBreve(x.d) + (g ? ', ' + esc(g.nome.charAt(0).toLowerCase() + g.nome.slice(1)) : '') + '</span><span class="dim">' +
-        (ugu ? virgola(kgs[0]) + ' kg × ' + x.serie.map(function (s) { return s.rip || '–'; }).join(', ') : x.serie.map(function (s) { return virgola(s.kg) + '×' + (s.rip || '–'); }).join(', ')) + '</span></div>';
+        (!x.kg ? x.serie.map(function (s) { return s.rip; }).join(', ') : ugu ? virgola(kgs[0]) + ' kg × ' + x.serie.map(function (s) { return s.rip || '–'; }).join(', ') : x.serie.map(function (s) { return virgola(s.kg) + '×' + (s.rip || '–'); }).join(', ')) + '</span></div>';
     }).join('') + '</div>';
   }
   return h + '</main>';
