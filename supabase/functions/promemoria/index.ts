@@ -27,6 +27,9 @@ function piuGiorni(iso: string, n: number) {
   const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
 }
 
+// 31/12: l'indirizzo lo scrive il telefono: si manda solo ai servizi push dei browser, e chi non risponde non ferma gli altri
+const PUSH = /^https:\/\/([a-z0-9-]+\.)*(googleapis\.com|google\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//i;
+
 Deno.serve(async (req) => {
   const segreto = Deno.env.get('PROMEMORIA_SEGRETO');
   if (!segreto || req.headers.get('x-segreto') !== segreto) return new Response('no', { status: 401 });
@@ -79,9 +82,9 @@ Deno.serve(async (req) => {
       if (JSON.stringify(ultimo) !== JSON.stringify(u.ultimo || {})) await scrivi('promemoria_imp?utente_id=eq.' + u.utente_id, 'PATCH', { ultimo });
       if (!messaggi.length) continue;
       const iscr: { endpoint: string; p256dh: string; auth: string }[] = await leggi('push_iscrizioni?select=*&utente_id=eq.' + u.utente_id);
-      for (const m of messaggi) for (const i of iscr) {
+      for (const m of messaggi) for (const i of iscr.filter((x) => PUSH.test(x.endpoint))) {
         try {
-          await webpush.sendNotification({ endpoint: i.endpoint, keys: { p256dh: i.p256dh, auth: i.auth } }, JSON.stringify({ titolo: m.t, testo: m.b }), { TTL: 3600 });
+          await webpush.sendNotification({ endpoint: i.endpoint, keys: { p256dh: i.p256dh, auth: i.auth } }, JSON.stringify({ titolo: m.t, testo: m.b }), { TTL: 3600, timeout: 10000 });
           mandati++;
         } catch (e: any) {
           // iscrizione scaduta o revocata: si toglie
