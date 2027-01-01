@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-V/xslUlmbJjDN+Chk/ByIZBN6QDjDjkzsFHtZRdgNo8=' 'sha256-oPgqsNMcxbb6pqg2EhVSGknn6JaiTxUGQovx2ndb708=' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/@huggingface/; style-src 'unsafe-inline'; font-src data:; worker-src 'self' blob:; manifest-src 'self'; img-src 'self' data: blob: https://cdn.jsdelivr.net/gh/hasaneyldrm/exercises-dataset@7455efae41b330c265e7cd4b78dfa848e7ce5ebd/ https://musclewiki.com; media-src 'self' blob:; connect-src 'self' blob: data: https://rohltzoghuvzexyvqpwm.supabase.co https://world.openfoodfacts.org https://cdn.jsdelivr.net/npm/@huggingface/ https://huggingface.co https://*.hf.co; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-joXk79J/Q6CWKUTYXRcmDp3ewy27iRgCP7Mn20x6024=' 'sha256-oPgqsNMcxbb6pqg2EhVSGknn6JaiTxUGQovx2ndb708=' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/@huggingface/; style-src 'unsafe-inline'; font-src data:; worker-src 'self' blob:; manifest-src 'self'; img-src 'self' data: blob: https://cdn.jsdelivr.net/gh/hasaneyldrm/exercises-dataset@7455efae41b330c265e7cd4b78dfa848e7ce5ebd/ https://musclewiki.com; media-src 'self' blob:; connect-src 'self' blob: data: https://rohltzoghuvzexyvqpwm.supabase.co https://world.openfoodfacts.org https://cdn.jsdelivr.net/npm/@huggingface/ https://huggingface.co https://*.hf.co; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0e13">
 <meta name="mobile-web-app-capable" content="yes">
@@ -45175,7 +45175,7 @@ function rigaFase(g, f) {
 /* «Alternative da casa» e micro allenamenti della scheda caricata: video dell'istruttore. La seduta fatta col video si segna a mano */
 function riquadroCasa(g) {
   var h = '', c = g.casa, id = c && videoMio(c.video), att = (g.attiva || []).filter(function (x) { return videoMio(x.video); }), l = S.log[chiaveSeduta(g.id)];
-  if (id && !(l && l.giorno === g.id && conSerieFatte(l))) h += '<details class="card sp-casa"><summary><b>Oggi sei a casa?</b><span class="dim">' + esc(c.nome || 'C’è il video') + '</span></summary><p class="dim">La tua scheda ha un video per fare questa seduta da casa.</p>' + linkVideo(id, 'Apri il video') + '<button class="ghost" data-casa-fatta="' + esc(g.id) + '">Fatta: segna la seduta</button></details>';
+  if (id && !(l && l.giorno === g.id && conSerieFatte(l))) h += '<details class="card sp-casa"><summary><b>Oggi sei a casa?</b><span class="dim">' + esc(c.nome || 'C’è il video') + '</span></summary><p class="dim">La tua scheda ha un video per fare questa seduta da casa.</p>' + linkVideo(id, 'Apri il video') + (Array.isArray(g.casaAltre) ? g.casaAltre : []).filter(function (x) { return x && videoMio(x.video); }).map(function (x) { return linkVideo(x.video, esc(x.nome || 'Un altro video')); }).join('') + '<button class="ghost" data-casa-fatta="' + esc(g.id) + '">Fatta: segna la seduta</button></details>';
   if (att.length) h += '<details class="card sp-casa"><summary><b>Attivazione</b><span class="dim">facoltativa, scegline una</span></summary>' + att.map(function (x) { return linkVideo(x.video, esc(x.nome || 'Attivazione')); }).join('') + '</details>';
   return h;
 }
@@ -48539,7 +48539,7 @@ function quantiProcedimenti() {
    a Impostazioni ed e' la stessa che nomina la cache del service worker.
    Il marcatore sotto serve a build.js: non toglierlo. */
 /*__BUILD__*/
-var BUILD = 'vmydm2i4u';
+var BUILD = 'vmydm92dq';
 
 /* Profilo di partenza.
    ATTENZIONE: questa riga viene RISCRITTA da build.js nella copia destinata al
@@ -49723,7 +49723,7 @@ function assistito(id) { return ((CATALOGO[id] || {}).a || []).indexOf('assistit
 function senzaChili(id) { return !!CATALOGO[id] && CATALOGO[id].a.every(function (a) { return /^(sbarra|parallele|elastici|ruota|panca)$/.test(a); }); }
 /* abilità e potenza sono tecnica, e una tenuta fissa non si spinge al massimo: niente «sali» */
 /* serie o settimane diverse fra loro: le ripetizioni e i carichi li decide la scheda, niente doppia progressione */
-function sugDi(e) { return e.per || e.sett || e.fisso && (aTempo(e) || /^(Potenza|Abilità)$/.test(e.blocco)) ? null : suggerimento(e.ex, e.rip, serieDi(e)); }
+function sugDi(e) { return e.per || e.sett || !/\d/.test(e.rip) || e.fisso && (aTempo(e) || /^(Potenza|Abilità)$/.test(e.blocco)) ? null : suggerimento(e.ex, e.rip, serieDi(e)); }
 function aTempo(e) { return /sec|min/.test(String(e.rip)); }
 function secondiTenuta(e) { return (parseInt(e.rip, 10) || 30) * (/min/.test(String(e.rip)) ? 60 : 1); }
 /* sopra il minuto e mezzo si legge e si scrive in minuti («10 min», non «600 sec»), finché uno non sceglie i secondi */
