@@ -1,7 +1,7 @@
 /* Service worker: cache-first sull'app, che e' un file solo.
    Il nome della cache cambia a ogni build, quindi una versione nuova
    sostituisce sempre la precedente invece di restare in coda. */
-var CACHE = 'palestra-vmyd3wfo5';
+var CACHE = 'palestra-vmydcvvmi';
 /* Le animazioni degli esercizi fuori scheda arrivano dal CDN e stanno in una
    cache SENZA versione: scaricate una volta, restano anche dopo le build
    successive. Sarebbe un peccato rifarle scaricare a ogni pubblicazione. */
@@ -63,7 +63,8 @@ self.addEventListener('fetch', function (e) {
      vecchie non sono state cancellate risponderebbe con la pagina di ieri. */
   e.respondWith(
     caches.open(CACHE).then(function (c) {
-      return c.match(e.request).then(function (hit) {
+      /* la pagina è una sola anche con ?code=… (ritorno da Google): senza questo se ne salvava una copia intera a ogni accesso */
+      return c.match(e.request, { ignoreSearch: e.request.mode === 'navigate' }).then(function (hit) {
         return hit || fetch(e.request).then(function (r) {
           var copia = r.clone();
           c.put(e.request, copia).catch(function () {});
